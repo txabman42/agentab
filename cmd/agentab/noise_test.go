@@ -182,6 +182,8 @@ func TestNoiseErrors(t *testing.T) {
 		{name: "error-same-run-two-times", args: []string{"runs.jsonl"}},
 		{name: "error-same-file", args: []string{"run1.jsonl", "./run1.jsonl"}},
 		{name: "error-no-shared-task", args: []string{"run1.jsonl", "run2.jsonl"}},
+		{name: "error-not-utf8", args: []string{"runs.jsonl"}},
+		{name: "error-text-after-object", args: []string{"runs.jsonl"}},
 		{name: "error-unknown-format", args: []string{"results.json"}},
 		{name: "error-not-text", args: []string{"results.csv"}},
 		{name: "error-no-such-file", args: []string{"nothing.jsonl"}},

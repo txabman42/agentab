@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"math"
+	"unicode/utf8"
 )
 
 // maxLine is the largest number of bytes in one line of a plain file. A line
@@ -30,6 +31,11 @@ func readPlain(r io.Reader) ([]Run, error) {
 		line := lines.Bytes()
 		lineNumber++
 		if len(bytes.TrimSpace(line)) > 0 {
+			// The JSON decoder reads each byte that is not UTF-8 as the same character.
+			// Two different tasks would then become one task.
+			if !utf8.Valid(line) {
+				return nil, fmt.Errorf(", line %d: the line is not UTF-8 text. agentab reads UTF-8 text", lineNumber)
+			}
 			run, err := parseLine(line)
 			if err != nil {
 				return nil, fmt.Errorf(", line %d: %w", lineNumber, err)
@@ -75,8 +81,8 @@ func parseLine(line []byte) (Run, error) {
 	if err := dec.Decode(&fields); err != nil || fields == nil {
 		return Run{}, errors.New("the line is not a JSON object")
 	}
-	if dec.More() {
-		return Run{}, errors.New("the line has more than one JSON value. Write one JSON object for each line")
+	if len(bytes.TrimSpace(line[dec.InputOffset():])) > 0 {
+		return Run{}, errors.New("the line has text after the JSON object. Write one JSON object for each line")
 	}
 
 	run := Run{Number: NoNumber}
