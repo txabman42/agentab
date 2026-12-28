@@ -26,7 +26,8 @@ More rules:
 - **A run that is not in the file is a lost run.** agentab takes all run numbers that are in a file. If a task does not have a run with one of these numbers, agentab counts a lost run for it.
 - **Without `run`**, each line of a task is one more run, in the order of the file. agentab then cannot see a run that is not in the file.
 - A field that agentab does not know is ignored. An empty line is ignored. The mark for UTF-8 at the start of a file is accepted.
-- These are errors, with the name of the file and the number of the line: a line that is not one JSON object, a field that is missing or has the wrong type, a file with no runs, and a file that is not UTF-8 text.
+- These are errors, with the name of the file and the number of the line: a line that is not one JSON object, a line with text after its JSON object, a line that is not UTF-8 text, a field that is missing or has the wrong type, and a file with no runs.
+- **The check for UTF-8 is necessary for correct numbers.** The JSON reader of the Go standard library reads each byte that is not valid UTF-8 as the same replacement character. Without the check, two different task identifiers of a file in a different encoding become one task, and the noise numbers are wrong.
 - **Two limits keep a wrong file from using all memory.** A line is not longer than 1 MiB. Not more than 1,000,000 runs of one file can be "not in the file". A file above a limit is an error. The second limit also finds a common mistake: `run` used as the number of the line. Then each task lacks almost all run numbers.
 
 ## Consequences
@@ -34,3 +35,4 @@ More rules:
 - A user with scores from 1 to 5, or with a number of points, must convert them before agentab reads the file. This is on purpose: the user selects the conversion, not agentab.
 - The rule for a run that is not in the file is wrong when the tasks of one file have different numbers of runs by intent. In that case, leave `run` out.
 - A typing error in the name of an optional field is not found, because agentab ignores a field that it does not know.
+- A task identifier that has an escaped half of a character pair (for example `\ud800` alone) is valid UTF-8 text in the file, and the JSON reader changes it to the replacement character. agentab does not find this.

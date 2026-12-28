@@ -40,7 +40,7 @@ $ agentab noise run0.jsonl run1.jsonl run2.jsonl run3.jsonl
                4.1 points with two times the runs
 ```
 
-This is the real output for one version from the public results ([Reproduce the numbers](#reproduce-the-numbers) shows how to get these four files). It tells you if a difference that you saw can be noise. The last lines tell you what these tasks can show at best: with 97 tasks and 4 runs for each task, a comparison cannot find a change that is smaller than about 6 points.
+This is the real output for one version from the public results ([Reproduce the numbers](#reproduce-the-numbers) shows how to get these four files). It tells you if a difference that you saw can be noise. The last lines are an estimate of what these tasks can show at best: with 97 tasks and 4 runs for each task, a comparison finds a change of about 6 points in 80% of the cases, and it finds a smaller change less frequently.
 
 Other tools also report the noise between runs. This command is the first step to the comparison. It is not the part of agentab that is new.
 
@@ -58,7 +58,7 @@ agentab reads two formats, and it finds the format of each file from its content
 
   A run is lost when it has no score because of a fault outside the agent. A lost run is counted and shown, and it is not used as a score. The optional fields are `run`, `agent`, and `version`.
 
-- **The JSON log of [Inspect AI](https://inspect.aisi.org.uk/)**. Write the log as JSON with `inspect eval --log-format json`, or convert a log that you have with `inspect log convert --to json --output-dir DIR FILE`. agentab cannot read the default `.eval` file. The log must have one scorer.
+- **The JSON log of [Inspect AI](https://inspect.aisi.org.uk/)**. Write the log as JSON with `inspect eval --log-format json`, or convert a log that you have with `inspect log convert --to json --output-dir DIR FILE`. agentab cannot read the default `.eval` file. The log must have one scorer. If an eval stopped and you ran it again with a retry, give only the log of the retry: it has all runs, and agentab stops when two logs have the same runs.
 
 Each file is one execution of the eval, so four files give four runs for each task. One file with more than one run for each task is also accepted. [`docs/design.md`](docs/design.md) has all rules.
 
@@ -69,6 +69,7 @@ Each file is one execution of the eval, so four files give four runs for each ta
 - It needs two runs or more for each task. With two runs, a task that changes its result in few runs can look stable.
 - It gives the last four numbers only when 3 or more tasks have different results between their runs. With fewer, the data cannot show the size of the noise, and the report says so.
 - "The smallest change" is the best case: a candidate that changes each task by the same amount. The real number is higher.
+- The test of the noise report is for the size of 95% of the differences. The share "3 points or more" and "the smallest change" are estimates with no test against the truth yet. The test of the smallest change comes with the `compare` command. When few tasks have noise, these two numbers are too high on average ([ADR 0006](docs/adr/0006-the-numbers-of-the-noise-report.md)).
 - It takes the scores as true, and it takes lost runs as lost by chance.
 
 ## Planned: compare two versions

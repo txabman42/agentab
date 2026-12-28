@@ -130,6 +130,8 @@ A test that cannot fail is not evidence. For each change of the statistics, the 
 | Compare the versions without pairing by task | C5 (the necessary number of tasks is wrong), and the second implementation |
 | Give the size of the noise also when fewer than 3 tasks have different scores (set `minMixedTasks` to 0) | C10: 9 of the 90 cells fail, all with 2 runs for each task (measured with `make prove`) |
 | Read a score of the runner wrong (for example `I` as 1), or drop the runs that are not in the log | C8 |
+| Count a difference of exactly 3 points as less than 3 points | The unit test with 100 tasks (`TestNewNoiseADifferenceOfExactly3Points`) |
+| Accept a log with a format version that the reader does not know | The test with a changed copy of a real log (`TestInspectReaderRefusesAChangedLog`) |
 
 If one of these changes passes all tests, the tests are not sufficient, and the change is not merged.
 

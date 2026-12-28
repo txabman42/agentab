@@ -13,13 +13,14 @@ agentab noise FILE... [--format text|json]
 ```
 
 - **The files** are the result files of one version: two executions or more of the same tasks, or one file with two runs or more for each task. The option can be before, between, or after the files.
+- **`-h` and `--help`** print the usage and give exit code 0.
 - **No other option.** The command has no option for the format of the input ([ADR 0005](0005-several-files-for-one-version.md)), for the size "3 points", or for the confidence.
 
 **Exit codes.** 0 when the command gives a report. 3 for an error. The command gives no verdict, so it does not use the exit codes of a verdict.
 
-**An error** means that agentab cannot give a report that it can stand behind. The message goes to the standard error output, it starts with `agentab noise:`, and the standard output stays empty. These are errors: a file that cannot be read, wrong input ([ADR 0004](0004-the-plain-format.md), [ADR 0008](0008-the-reader-for-inspect-ai.md)), the same file two times, more than one version, agent, eval, or model, a wrong option, and no task with two runs with a score.
+**An error** means that agentab cannot give a report that it can stand behind. The message goes to the standard error output, it starts with `agentab noise:`, and the standard output stays empty. These are errors: a file that cannot be read, wrong input ([ADR 0004](0004-the-plain-format.md), [ADR 0008](0008-the-reader-for-inspect-ai.md)), the same file two times, the same run in two logs, more than one version, agent, eval, model, or scorer, a wrong option, and no task with two runs with a score.
 
-**A warning** is a fact that can make the report wrong, where agentab cannot know. It is in the report (text and JSON), and the exit code stays 0. These are warnings: two files with the same content, and a log of a runner that did not come to its end. When the command stops with the error "no task has two runs", it also writes the warnings to the standard error output, because a warning can give the cause.
+**A warning** is a fact that can make the report wrong, where agentab cannot know. It is in the report (text and JSON), and the exit code stays 0. These are warnings: two files with the same runs, a log of a runner that did not come to its end, and runs that have an error of the runner and also a score. When the command stops with the error "no task has two runs", it also writes the warnings to the standard error output, because a warning can give the cause.
 
 **A note** says why a number is not in the report (too little variation, [ADR 0006](0006-the-numbers-of-the-noise-report.md)).
 
@@ -39,12 +40,12 @@ agentab noise FILE... [--format text|json]
 | `two_runs_of_a_task` | `mean_difference`, `tasks_with_different_scores` |
 | `enough_variation` | `false` when the next two fields are `null` |
 | `one_run_against_one_run` | `method` (`exact` or `normal approximation`), `share_3_points_or_more`, `size_95` |
-| `smallest_change` | `runs_in_files`, `two_times_the_runs` |
+| `smallest_change` | `runs_in_files`, `two_times_the_runs`. With very few tasks, a value can be above 1 ([ADR 0006](0006-the-numbers-of-the-noise-report.md)) |
 | `notes[]`, `warnings[]` | Sentences for a person |
 
 All numbers are in the unit of the score: 0.03 is 3 points, and a share of 0.53 is 53%. They are rounded to 6 decimal places, so that the output is the same on each type of processor.
 
-**Text from a file does not control the terminal.** In the text output and in an error message, a character that is not printable is written in its escaped form.
+**Text from a file does not control the terminal.** In the text output and in an error message, a character that is not printable is written in its escaped form. In the JSON output, such a character is written as `\uXXXX`, so a program reads the same text.
 
 ## Consequences
 

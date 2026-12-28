@@ -73,7 +73,8 @@ The fields `agent` and `version` are optional. agentab uses them only to find mi
 |---|---|
 | The files of one side have more than one `version` | Error |
 | The files of one side have more than one `agent` | Error |
-| The logs of a runner for one side have more than one eval name or more than one model | Error |
+| The logs of a runner for one side have more than one eval name, more than one model, or more than one scorer | Error |
+| Two logs of a runner for one side have the same run (the same identifier of the runner) | Error |
 | The baseline and the candidate have the same `version` | Warning: this is a comparison of a version with itself |
 | The baseline and the candidate have a different `agent` | Warning: this is a comparison of two agents, not of two versions of one agent |
 | The control and the baseline have a different `version` | Error |
