@@ -16,6 +16,9 @@ The data are not in this repository. `fetch.sh` downloads the small result index
 | `one_run_trap.py` | Measures the difference between two single runs of the same version. |
 | `unit_check.py` | Compares two methods where the mean difference is 0 by construction: the task as the unit, and each pair of runs as the unit. |
 | `check_output.txt`, `one_run_trap_output.txt`, `unit_check_output.txt` | The recorded outputs. |
+| `to_plain.py` | Converts one result index to the plain format of agentab: one file for each trial number. |
+| `noise_check.sh`, `noise_check.py` | Run `agentab noise` on each version and compare the numbers with the recorded outputs. |
+| `noise_check_output.txt` | The recorded output of `noise_check.py`. |
 
 Run it:
 
@@ -24,6 +27,22 @@ sh validation/tau2/reproduce.sh
 ```
 
 It takes about 3 minutes. The scripts use fixed seeds. If the public data did not change, the outputs are the same as the recorded outputs, and the script says so.
+
+## The noise report of agentab against the reference
+
+```sh
+sh validation/tau2/noise_check.sh
+```
+
+It needs Go, and it takes about 20 seconds. For each of the 17 versions it compares the noise report of agentab with the reference numbers. `noise_check.py` also calculates "one run against one run" again, exactly, with fractions. That is a second implementation of that part.
+
+| Numbers | Result |
+|---|---|
+| Tasks, lost runs, pass rate (limit 0.1 points), tasks with pass and fail, tasks where two runs differ (limit 1 point), against `check.py` | 17 of 17 versions inside the limits |
+| One run against one run, against the exact calculation with fractions | 17 of 17 versions the same to 0.001 points |
+| One run against one run (limit 1 point), against `one_run_trap.py` | 15 of 17 versions inside the limit |
+
+The two versions outside the limit show the error of `one_run_trap.py`, not an error of agentab. That script uses 4,000 random draws, so its shares have an error of about 0.8 points. For these two versions, `noise_check.py` runs the same method with 100,000 draws, and the result then agrees with agentab. The recorded output shows the numbers.
 
 ## What the recorded outputs show
 
