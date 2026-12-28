@@ -1,9 +1,6 @@
 package stats
 
-import (
-	"math"
-	"slices"
-)
+import "math"
 
 // Pair has the scores of one task for the two versions of a comparison.
 // Each version must have one score or more.
@@ -34,19 +31,32 @@ type Difference struct {
 	// when each version has a task with two runs or more.
 	NoiseVariance float64
 	NoiseKnown    bool
+	// NotConfirmed is true when the interval does not hold 0, but the exact test that
+	// exchanges the two versions on each task (ExchangeTest) gives a probability
+	// above 0.05. The data are then not sufficient for "better" or "worse".
+	NotConfirmed bool
 
-	// The sums that the interval uses: the sum of the task differences, the sum of
-	// their squares, and the sum over the tasks of the share of pairs of one run of
-	// each version with a different score.
-	sum, squares, differ float64
+	// The sums that the interval uses: the sum of the task differences and the sum
+	// of their squares.
+	sum, squares float64
+	// perRun is the mean, over the tasks, of 1 divided by the smaller number of runs
+	// of the two versions. SmallestChange has the reason.
+	perRun float64
 }
+
+// addedWeight is the weight of the tasks that the interval adds to the data.
+const addedWeight = z975 * z975
+
+// exchangeLimit is the largest probability of ExchangeTest with which an interval
+// that does not hold 0 is confirmed.
+const exchangeLimit = 0.05
 
 // NewDifference calculates the numbers of a comparison from the scores of each task.
 // It returns the zero value when pairs is empty.
 //
-// The interval is the Bonett-Price interval for repeated runs (see bonettPrice),
-// made wider at each end to the range that the data cannot exclude if the
-// difference came from tasks that change fully (see fullChangeRange).
+// The interval comes from the mean differences of the tasks, with added tasks
+// (see interval). When it does not hold 0, the exact test that exchanges the two
+// versions must confirm it (see ExchangeTest).
 // docs/adr/0011-the-interval-method.md has the reasons and the source.
 func NewDifference(pairs []Pair) Difference {
 	n := float64(len(pairs))
@@ -69,7 +79,7 @@ func NewDifference(pairs []Pair) Difference {
 		}
 		out.sum += d
 		out.squares += d * d
-		out.differ += crossDifference(p.Baseline, p.Candidate)
+		out.perRun += 1 / float64(min(len(p.Baseline), len(p.Candidate)))
 		if k := len(p.Baseline); k > 1 {
 			noiseBase += Variance(p.Baseline) / float64(k)
 			manyBase++
@@ -91,45 +101,25 @@ func NewDifference(pairs []Pair) Difference {
 		out.NoiseKnown = true
 		out.NoiseVariance = noiseBase/float64(manyBase) + noiseCand/float64(manyCand)
 	}
-	out.Low, out.High = bonettPrice(out.sum, out.squares, out.differ, out.Tasks)
-	low, high := fullChangeRange(out.Mean, out.Tasks)
-	out.Low, out.High = min(out.Low, low), max(out.High, high)
+	out.perRun /= n
+	out.Low, out.High = interval(out.sum, out.squares, out.Tasks, addedWeight)
+	if out.Low > 0 || out.High < 0 {
+		out.NotConfirmed = !exchangeConfirms(pairs, out.sum, out.squares)
+	}
 	return out
 }
 
-// crossDifference returns the mean difference without the sign between one score
-// of a and one score of b, over all pairs. With scores of 0 and 1, this is the
-// share of the pairs with a different result.
-func crossDifference(a, b []float64) float64 {
-	// With scores of 0 and 1 the result has a short form: a pair differs when one
-	// score is 1 and the other is 0.
-	onesA, binaryA := countOnes(a)
-	onesB, binaryB := countOnes(b)
-	if binaryA && binaryB {
-		pa, pb := onesA/float64(len(a)), onesB/float64(len(b))
-		return pa*(1-pb) + pb*(1-pa)
+// exchangeConfirms reports if ExchangeTest gives a probability of 0.05 or less.
+// It is also true when the test is not calculated (see ExchangeTest).
+func exchangeConfirms(pairs []Pair, sum, squares float64) bool {
+	// A known limit for a sum of values that each have a random sign (Hoeffding):
+	// the probability is not above 2 x exp(-sum^2 / (2 x squares)). When the limit
+	// is small, the exact calculation is not necessary.
+	if 2*math.Exp(-sum*sum/(2*squares)) <= exchangeLimit {
+		return true
 	}
-	// The general form. A loop over all pairs needs a time that grows with the product
-	// of the two lengths. In the order of size of the scores of b, the scores of a that
-	// are below a score y of b are a start of the sorted a. For such a score x the
-	// difference is y - x, and for the others it is x - y.
-	sa, sb := slices.Clone(a), slices.Clone(b)
-	slices.Sort(sa)
-	slices.Sort(sb)
-	total := 0.0
-	for _, x := range sa {
-		total += x
-	}
-	sum := 0.0
-	below, belowSum := 0, 0.0 // the scores of a that are not above y
-	for _, y := range sb {
-		for below < len(sa) && sa[below] <= y {
-			belowSum += sa[below]
-			below++
-		}
-		sum += y*float64(below) - belowSum + (total - belowSum) - y*float64(len(sa)-below)
-	}
-	return sum / (float64(len(a)) * float64(len(b)))
+	p, ok := ExchangeTest(pairs)
+	return !ok || p <= exchangeLimit
 }
 
 // countOnes returns the number of scores that are 1, and if all scores are 0 or 1.
@@ -146,58 +136,29 @@ func countOnes(xs []float64) (ones float64, binary bool) {
 	return ones, true
 }
 
-// bonettPrice returns the Bonett-Price interval for the mean of the task
-// differences, in the form for repeated runs of the Python package evalstats
-// (function bonett_price_paired_ci_multirun_shrunk of evalstats 0.3.4, MIT license,
-// copyright 2026 Ian Arawjo). This is a new implementation from the formula:
+// interval returns the 95% interval for the mean of the task differences:
 //
-//	size^2  = (squares + 2) / (differ + 2)
-//	centre  = sum / (n + 2)
-//	variance = (squares + 2 x size^2) / (n + 2) - centre^2
-//	interval = centre -+ z x root(variance / (n + 2)), limited to the range from -1 to 1
+//	centre   = sum / (n + weight)
+//	variance = (squares + weight) / (n + weight) - centre^2
+//	interval = centre -+ z x root(variance / (n + weight)), limited to the range from -1 to 1
 //
-// The formula adds two tasks that are not real to the data: one with a difference
-// of +size and one with -size. So the variance is not near 0 when few tasks have a
-// difference, and the interval never has zero width. sum is the sum of the task
-// differences, squares the sum of their squares, and differ the sum over the tasks
-// of the share of pairs of one run of each version with a different score.
-func bonettPrice(sum, squares, differ float64, tasks int) (low, high float64) {
-	n := float64(tasks) + 2
-	size2 := (squares + 2) / (differ + 2)
+// The formula adds tasks that are not real to the data, with a total weight of
+// weight: one half with a difference of +1 and one half with -1. So the variance is
+// not near 0 when few tasks have a difference, and the interval never has zero
+// width. sum is the sum of the task differences and squares the sum of their squares.
+//
+// With a weight of 2, this is the Bonett-Price interval for repeated runs of the
+// Python package evalstats (function bonett_price_paired_ci_multirun_cluster of
+// evalstats 0.3.4, MIT license, copyright 2026 Ian Arawjo). This is a new
+// implementation from the formula. agentab uses a weight of z^2 (addedWeight):
+// with no task that has a difference, the interval is then plus and minus
+// z^2 / (n + z^2), the Wilson limit for "0 of n".
+func interval(sum, squares float64, tasks int, weight float64) (low, high float64) {
+	n := float64(tasks) + weight
 	centre := sum / n
-	variance := max((squares+2*size2)/n-centre*centre, 0)
+	variance := max((squares+weight)/n-centre*centre, 0)
 	half := z975 * math.Sqrt(variance/n)
 	return max(centre-half, -1), min(centre+half, 1)
-}
-
-// fullChangeRange returns the range of values t for the true difference that the
-// data cannot exclude if the whole difference came from tasks that change fully
-// (a task difference of -1 or +1). A share |t| of such tasks gives a variance of
-// |t| x (1 - |t|), so the range is all t with
-//
-//	(t - mean)^2 <= z^2 x |t| x (1 - |t|) / n
-//
-// On the side of the mean, this is the Wilson interval for a share of |mean| of n
-// tasks. For a mean of 0, the range is plus and minus z^2 / (n + z^2): the known
-// limit for "0 of n". When the mean is very near 0, the range also has values on
-// the other side of 0.
-func fullChangeRange(mean float64, tasks int) (low, high float64) {
-	c := z975 * z975 / float64(tasks)
-	m := math.Abs(mean)
-	// The side of the mean: (1 + c) t^2 - (2m + c) t + m^2 <= 0.
-	a := 1 + c
-	b := 2*m + c
-	root := math.Sqrt(max(b*b-4*a*m*m, 0))
-	low, high = (b-root)/(2*a), (b+root)/(2*a)
-	// The other side, with t = -s: (1 + c) s^2 + (2m - c) s + m^2 <= 0.
-	// It has values only when the mean is small against c.
-	if b := c - 2*m; b > 0 && b*b >= 4*a*m*m {
-		low = -(b + math.Sqrt(b*b-4*a*m*m)) / (2 * a)
-	}
-	if mean < 0 {
-		return -high, -low
-	}
-	return low, high
 }
 
 // StandardError returns the standard error of the mean of the task differences:
@@ -211,41 +172,103 @@ func (d Difference) StandardError() float64 {
 	return d.SD / math.Sqrt(float64(d.Tasks))
 }
 
+// shows reports if a comparison with n tasks finds a true difference of the size
+// change in 80% of the cases, when the task differences have the variance variance.
+//
+// The interval excludes 0 when the sum of the task differences is above
+// z x root(squares + weight), where squares is n x variance. The sum has a mean of
+// change x n and a standard deviation of root(squares).
+func shows(change, n, variance float64) bool {
+	squares := n * variance
+	return change*n >= z975*math.Sqrt(squares+addedWeight)+z80*math.Sqrt(squares)
+}
+
+// varianceWith returns the variance of the task differences that "what is missing"
+// uses for a true difference of the size change: the variance in the data, and the
+// noise that the part of the change that is not in the data can add.
+//
+// The reason: when a version passes or fails almost all tasks, the data have
+// almost no variance. A larger true difference then brings variance with it. A
+// pass rate that moves by e from an end of the range adds e x (1 - e) to the
+// variance of one run. This is the largest addition that is possible.
+func (d Difference) varianceWith(change float64) float64 {
+	e := min(max(change-math.Abs(d.Mean), 0), 1)
+	return d.SD*d.SD + d.perRun*e*(1-e)
+}
+
 // SmallestChange returns the smallest true difference that a comparison with these
-// tasks and runs finds in 80% of the cases with a 95% interval: 2.80 multiplied by
-// the standard error of the difference. This is the definition of the noise report
-// (ADR 0006), with the variation that the comparison measured.
+// tasks and runs finds in 80% of the cases or more. It is 0 when these tasks cannot
+// show a difference of any size.
 func (d Difference) SmallestChange() float64 {
-	return (z975 + z80) * d.StandardError()
+	n := float64(d.Tasks)
+	if n == 0 || !shows(1, n, d.varianceWith(1)) {
+		return 0
+	}
+	// Change x n grows faster than the other side, so one value divides the changes
+	// that are found from those that are not.
+	low, high := 0.0, 1.0
+	for range 50 {
+		mid := (low + high) / 2
+		if shows(mid, n, d.varianceWith(mid)) {
+			high = mid
+		} else {
+			low = mid
+		}
+	}
+	return high
 }
 
 // TasksFor returns the number of tasks with which a comparison finds a true
-// difference of the size change in 80% of the cases, with the same runs for each
-// task and the same variation between the tasks. change must be above 0.
+// difference of the size change in 80% of the cases or more, with the same runs for
+// each task and the same variation between the tasks. change must be above 0.
 func (d Difference) TasksFor(change float64) int {
-	k := z975 + z80
-	tasks := math.Ceil(k * k * d.SD * d.SD / (change * change))
-	// A number from a file decides the size of SD. The limit keeps the conversion safe.
-	return int(min(max(tasks, 1), 1e15))
+	variance := d.varianceWith(change)
+	// A number from a file decides the size of the variance. The limit keeps the search short.
+	const limit = 1e15
+	high := 1.0
+	for high < limit && !shows(change, high, variance) {
+		high *= 2
+	}
+	if high >= limit {
+		return limit
+	}
+	low := high / 2 // not sufficient, or 0.5
+	for high-low > 1 {
+		mid := math.Floor((low + high) / 2)
+		if shows(change, mid, variance) {
+			high = mid
+		} else {
+			low = mid
+		}
+	}
+	return int(high)
 }
 
 // RunsFor returns by how much the number of runs for each task must be multiplied,
 // with the same tasks, so that a comparison finds a true difference of the size
-// change in 80% of the cases. More runs make only the noise between runs smaller.
-// ok is false when the noise is not known, or when the variation between the tasks
-// alone is too large: more runs cannot make the data sufficient then.
+// change in 80% of the cases or more. More runs make only the noise between runs
+// smaller. ok is false when the noise is not known, or when the variation between
+// the tasks alone is too large: more runs cannot make the data sufficient then.
 func (d Difference) RunsFor(change float64) (factor float64, ok bool) {
 	if !d.NoiseKnown || d.NoiseVariance <= 0 {
 		return 0, false
 	}
-	k := z975 + z80
-	// The largest variance of a task difference with which the change is found.
-	target := float64(d.Tasks) * change * change / (k * k)
+	// The largest sum of squares s^2 with which the change is found (see shows):
+	// z x root(s^2 + weight) + z80 x s = total, where total is change x n. In s:
+	// (z^2 - z80^2) s^2 + 2 x total x z80 x s + z^2 x weight - total^2 = 0.
+	total := change * float64(d.Tasks)
+	if total <= z975*math.Sqrt(addedWeight) {
+		return 0, false
+	}
+	a := z975*z975 - z80*z80
+	s := (-total*z80 + math.Sqrt(total*total*z80*z80+a*(total*total-z975*z975*addedWeight))) / a
+	target := s * s / float64(d.Tasks)
 	between := max(d.SD*d.SD-d.NoiseVariance, 0)
 	if between >= target {
 		return 0, false
 	}
-	return d.NoiseVariance / (target - between), true
+	// The noise that the change can add is also noise between runs (see varianceWith).
+	return (d.NoiseVariance + d.varianceWith(change) - d.SD*d.SD) / (target - between), true
 }
 
 // Inside reports if the interval is so far inside the range from -margin to

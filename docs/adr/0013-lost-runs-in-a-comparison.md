@@ -25,8 +25,8 @@ The limit of 5 points in item 5 is not from a test. It is the size of difference
 
 ## Consequences
 
-- **Rule 4 is strict.** A score of 0 or 1 for each lost run is the worst case, not a probable case. In the 240 cells of the grid with lost runs (10% in the two versions, or 20% in the candidate only, and no true difference), the final verdict is `better` or `worse` in 0.05% of the comparisons on average, and in 0.50% in the highest cell (`make prove`). With that many lost runs, agentab almost never gives a verdict.
+- **Rule 4 is strict.** A score of 0 or 1 for each lost run is the worst case, not a probable case. In the 240 cells of the grid with lost runs (10% in the two versions, or 20% in the candidate only, and no true difference), the final verdict is `better` or `worse` in 0.01% of the comparisons on average, and in 0.11% in the highest cell (`make prove`). With that many lost runs, agentab almost never gives a verdict.
 - With few lost runs, a verdict stays when the difference is clear. The check on the public results says how frequently this occurs there ([`validation/README.md`](../../validation/README.md)).
-- Claim C1 for the cells with lost runs is counted on the interval from the runs with a score, before rule 4 (ADR 0010). It holds there: the highest cell has 5.27%.
+- Claim C1 for the cells with lost runs is counted on the verdict with no margin from the runs with a score, before rule 4 (ADR 0010, ADR 0018). It holds there: the highest cell has 4.79%.
 - A user who knows that the runs are lost by chance can read the difference and the interval in the output. There is no option to turn rule 4 off. Such an option is a possible later change, and it needs a decision record.
 - A lost run on a task that only one version has is counted in the totals and is not in the two cases.

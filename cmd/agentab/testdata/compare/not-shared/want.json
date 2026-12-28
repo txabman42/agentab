@@ -6,7 +6,7 @@
   "difference": 0.9,
   "interval": {
     "level": 0.95,
-    "low": 0.413286,
+    "low": 0.275861,
     "high": 1
   },
   "standard_error": 0.1,
@@ -71,8 +71,8 @@
       "difference": 0.818182,
       "interval": {
         "level": 0.95,
-        "low": 0.363055,
-        "high": 1
+        "low": 0.247561,
+        "high": 0.965258
       },
       "verdict": "better"
     },
@@ -80,7 +80,7 @@
       "difference": 0.909091,
       "interval": {
         "level": 0.95,
-        "low": 0.456315,
+        "low": 0.321815,
         "high": 1
       },
       "verdict": "better"
@@ -88,6 +88,8 @@
   },
   "next": null,
   "warnings": [
-    "the baseline has 0.0% lost runs and the candidate has 7.7%. When one version loses more runs, the versions can fail in different ways, and the difference can be wrong"
+    "the baseline has 0.0% lost runs and the candidate has 7.7%. When one version loses more runs, the versions can fail in different ways, and the difference can be wrong",
+    "1 of the 12 tasks of the baseline are not in the candidate (8.3%). They are not used. If a version has no result for the tasks where it failed, the difference is wrong",
+    "2 of the 13 tasks of the candidate are not in the baseline (15.4%). They are not used. If a version has no result for the tasks where it failed, the difference is wrong"
   ]
 }

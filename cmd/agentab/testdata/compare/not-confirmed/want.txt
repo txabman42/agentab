@@ -1,0 +1,16 @@
+
+  verdict      not known
+  cause        The interval does not hold 0, but the exact test does not confirm the
+               difference. When few tasks carry the difference, the interval alone is
+               not sufficient.
+  difference   +50.0 points   (95% interval: +0.1 to +80.6)
+  pass rate    25.0% -> 75.0%
+  tasks        16 shared by the baseline and the candidate, 1 run for each task
+  quality      same tasks, one run for each task. Valid, but the interval is wide. The
+               noise is not measured separately.
+  missing      The smallest change that these data can show: 75.2 points.
+               Set a margin (--margin) to get the number of tasks that is necessary to
+               show a change of that size.
+  note         The verdict and the interval are for the kind of work that the tasks are
+               a sample of, not only for the tasks in the files.
+

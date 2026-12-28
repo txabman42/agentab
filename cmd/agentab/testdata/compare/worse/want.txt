@@ -1,6 +1,6 @@
 
   verdict      worse
-  difference   -46.7 points   (95% interval: -63.9 to -24.5)
+  difference   -46.7 points   (95% interval: -61.5 to -21.3)
   pass rate    66.7% -> 20.0%
   tasks        30 shared by the baseline and the candidate, 1 run for each task
   quality      same tasks, one run for each task. Valid, but the interval is wide. The

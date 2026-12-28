@@ -2,7 +2,8 @@
 
 This script does not use the code of agentab. It reads the plain input files of
 each case and calculates the comparison again from the formulas of
-docs/adr/0011-the-interval-method.md and docs/adr/0012-the-verdict-rule.md.
+docs/adr/0011-the-interval-method.md, docs/adr/0012-the-verdict-rule.md, and
+docs/adr/0015-what-is-missing.md.
 It needs Python 3 and no other package.
 
 Usage, from this folder:  python3 -I -B check.py
@@ -25,10 +26,11 @@ CASES = {
     "better": (FOUR, None),
     "worse": (TWO, None),
     "not-different": (TWO, 5),
-    "not-known": (FOUR, 5),
+    "not-known": (FOUR, 12),
     "not-known-no-margin": (FOUR, None),
     "more-tasks": (FOUR, 5),
     "few-tasks": (TWO, None),
+    "not-confirmed": (TWO, None),
     "no-difference": (TWO, 5),
     "control": ((["old1.jsonl", "old2.jsonl"], ["cand1.jsonl", "cand2.jsonl"], ["new1.jsonl", "new2.jsonl"]), None),
     "lost-runs": (FOUR, None),
@@ -65,42 +67,105 @@ def variance(xs):
     return sum((x - m) ** 2 for x in xs) / (len(xs) - 1)
 
 
-def wilson_range(m, n):
-    """All t with (t - m)^2 <= Z^2 |t| (1 - |t|) / n, found by a search and not by the formula of the code."""
-    def inside(t):
-        return (t - m) ** 2 <= Z * Z * abs(t) * (1 - abs(t)) / n + 1e-15
+def exchange(pairs):
+    """The exact test that exchanges the two versions on each task: the share of all
+    cases of signs in which the sum of the task differences is as far from 0 as it
+    is, or farther. With fractions, and with all sums in a table: not the way of the code.
+    None when the test is not calculated: a score is not 0 or 1 and more than 20 tasks have a difference."""
+    from fractions import Fraction
 
-    def edge(step):
-        # Go from m in steps while the point is inside, then make the step smaller.
-        t = m
-        while abs(step) > 1e-13:
-            while -1 <= t + step <= 1 and inside(t + step):
-                t += step
-            step /= 2
-        return t
+    def exact(xs):
+        return sum(Fraction(x) for x in xs) / len(xs)
 
-    return edge(-0.01), edge(0.01)
+    d = [exact(b) - exact(a) for a, b in pairs]
+    d = [x for x in d if x != 0]
+    binary = all(x in (0, 1) for a, b in pairs for x in a + b)
+    if not binary and len(d) > 20:
+        return None
+    sums = {Fraction(0): Fraction(1)}
+    for x in d:
+        after = {}
+        for total, share in sums.items():
+            for t in (total + x, total - x):
+                after[t] = after.get(t, 0) + share / 2
+        sums = after
+    far = abs(sum(d))
+    return float(sum(share for total, share in sums.items() if abs(total) >= far))
 
 
 def difference(pairs):
     """pairs: for each task, the scores of the first version and the scores of the candidate."""
     n = len(pairs)
     d = [mean(b) - mean(a) for a, b in pairs]
-    u = [mean([abs(x - y) for x in a for y in b]) for a, b in pairs]
-    total, squares, differ = sum(d), sum(x * x for x in d), sum(u)
-    size2 = (squares + 2) / (differ + 2)
-    centre = total / (n + 2)
-    var = max((squares + 2 * size2) / (n + 2) - centre ** 2, 0)
-    half = Z * math.sqrt(var / (n + 2))
+    total, squares = sum(d), sum(x * x for x in d)
+    weight = Z * Z
+    centre = total / (n + weight)
+    var = max((squares + weight) / (n + weight) - centre ** 2, 0)
+    half = Z * math.sqrt(var / (n + weight))
     low, high = max(centre - half, -1), min(centre + half, 1)
-    wide = wilson_range(total / n, n)
-    out = {"tasks": n, "different": sum(1 for x in d if x != 0), "mean": total / n, "low": min(low, wide[0]), "high": max(high, wide[1]),
+    out = {"tasks": n, "different": sum(1 for x in d if x != 0), "mean": total / n, "low": low, "high": high,
            "first": mean([mean(a) for a, _ in pairs]), "second": mean([mean(b) for _, b in pairs])}
+    out["not_confirmed"] = False
+    if low > 0 or high < 0:
+        p = exchange(pairs)
+        out["not_confirmed"] = p is not None and p > 0.05
     out["sd"] = math.sqrt(variance(d)) if n > 1 else 0.0
+    out["per_run"] = mean([1 / min(len(a), len(b)) for a, b in pairs])
     many_a = [variance(a) / len(a) for a, _ in pairs if len(a) > 1]
     many_b = [variance(b) / len(b) for _, b in pairs if len(b) > 1]
     out["noise"] = mean(many_a) + mean(many_b) if many_a and many_b else None
     return out
+
+
+def added(d, change):
+    """The noise that the part of a change that is not in the data can add (docs/adr/0015)."""
+    e = min(max(change - abs(d["mean"]), 0), 1)
+    return d["per_run"] * e * (1 - e)
+
+
+def shows(d, change, n, noise_factor=1.0):
+    """If n tasks find a true difference of the size change in 80% of the cases.
+    noise_factor: by how much the number of runs for each task is multiplied."""
+    var = d["sd"] ** 2 + added(d, change)
+    if noise_factor != 1.0:
+        var = max(d["sd"] ** 2 - d["noise"], 0) + (d["noise"] + added(d, change)) / noise_factor
+    squares = n * var
+    return change * n >= Z * math.sqrt(squares + Z * Z) + POWER * math.sqrt(squares)
+
+
+def smallest_change(d):
+    """A search in steps, not the way of the code."""
+    if not shows(d, 1, d["tasks"]):
+        return None
+    change, step = 1.0, 0.1
+    while step > 1e-13:
+        while change - step > 0 and shows(d, change - step, d["tasks"]):
+            change -= step
+        step /= 10
+    return change
+
+
+def tasks_for(d, change):
+    n, step = 1, 1 << 40
+    while step >= 1:
+        while not shows(d, change, n + step - 1):
+            n += step
+        step //= 2
+    return n
+
+
+def runs_for(d, change):
+    """The smallest factor above 1 for the runs with which these tasks show the change. None if there is none."""
+    if not d["noise"] or shows(d, change, d["tasks"]) or not shows(d, change, d["tasks"], 1e12):
+        return None
+    low, high = 1.0, 1e12
+    for _ in range(200):
+        mid = math.sqrt(low * high)
+        if shows(d, change, d["tasks"], mid):
+            high = mid
+        else:
+            low = mid
+    return high
 
 
 def verdict(d, margin):
@@ -111,6 +176,8 @@ def verdict(d, margin):
     out = Z * Z / (2 * d["tasks"])
     if margin and d["low"] - out > -margin and d["high"] + out < margin:
         return "not different", None
+    if d["not_confirmed"]:
+        return "not known", "not_confirmed"
     if d["low"] > 0:
         return "better", None
     if d["high"] < 0:
@@ -192,21 +259,16 @@ for case, ((base_files, cand_files, control_files), points) in CASES.items():
         check(case, "next", got["next"], None)
     else:
         n = got["next"]
-        k = Z + POWER
-        smallest = k * d["sd"] / math.sqrt(d["tasks"]) if d["sd"] > 0 else None
+        smallest = smallest_change(d) if d["sd"] > 0 else None
         check(case, "next.smallest_change", n["smallest_change"], smallest)
         tasks = runs = None
         if cause == "few_tasks":
             tasks = MIN_TASKS
         elif margin and d["sd"] > 0:
-            tasks = math.ceil(k * k * d["sd"] ** 2 / margin ** 2)
-            if d["noise"]:
-                target = d["tasks"] * margin ** 2 / (k * k)
-                between = max(d["sd"] ** 2 - d["noise"], 0)
-                if between < target and d["noise"] / (target - between) > 1:
-                    runs = d["noise"] / (target - between)
+            tasks = tasks_for(d, margin)
+            runs = runs_for(d, margin)
         check(case, "next.tasks", n["tasks"], tasks)
-        check(case, "next.runs_factor", n["runs_factor"], runs)
+        check(case, "next.runs_factor", n["runs_factor"], runs, 2e-5)
     print("%-24s %-13s %+.6f (%+.6f to %+.6f) on %d tasks: the same" % (case, v, d["mean"], d["low"], d["high"], d["tasks"]))
 
 sys.exit(1 if failed else 0)

@@ -6,8 +6,8 @@
   "difference": -0.032258,
   "interval": {
     "level": 0.95,
-    "low": -0.161941,
-    "high": 0.072048
+    "low": -0.152111,
+    "high": 0.094708
   },
   "standard_error": 0.032258,
   "margin": null,
@@ -71,11 +71,11 @@
     "not_used_only_in_candidate": 0,
     "not_used_no_run_with_a_score": 0
   },
-  "quality": "repeated_runs",
+  "quality": "one_run",
   "lost_runs_counted": null,
   "next": {
     "action": "set_margin",
-    "smallest_change": 0.090374,
+    "smallest_change": 0.272138,
     "change": null,
     "tasks": null,
     "runs_factor": null

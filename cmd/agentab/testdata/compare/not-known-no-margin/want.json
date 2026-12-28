@@ -6,8 +6,8 @@
   "difference": 0.05,
   "interval": {
     "level": 0.95,
-    "low": -0.036355,
-    "high": 0.165039
+    "low": -0.061584,
+    "high": 0.152822
   },
   "standard_error": 0.034899,
   "margin": null,
@@ -89,7 +89,7 @@
   "lost_runs_counted": null,
   "next": {
     "action": "set_margin",
-    "smallest_change": 0.097773,
+    "smallest_change": 0.18278,
     "change": null,
     "tasks": null,
     "runs_factor": null

@@ -43,21 +43,27 @@ const (
 // cell is one shape of data of the grid.
 type cell struct {
 	index        uint64
-	set          string // null, shifted, uneven, lost, continuous, control
+	set          string // null, shifted, uneven, lost, continuous, control, review
 	tasks        int
 	runsA, runsB int     // runs for each task: baseline, candidate
 	mean         float64 // mean score of the baseline
-	kind         string  // equal, mixed, break5, break2
-	differ       string  // same, swapped, shifted, uneven
+	kind         string  // equal, mixed, break5, break2, few, full
+	differ       string  // same, swapped, shifted, uneven, breaks, breaks01
 	shift        float64 // the true difference of a shifted cell, without the sign
 	continuous   bool
 	lost         string  // "", both10, cand20
 	environment  float64 // control cells: how much the environment changed
+	lambda       float64 // review cells with breaks: the mean number of tasks that break
+	spread       float64 // review cells with a continuous score: the standard deviation of the noise
 }
 
 func (c cell) String() string {
-	return fmt.Sprintf("%4d %-10s tasks %3d runs %2d/%-2d mean %.2f %-6s %-7s shift %.3f lost %-6s env %.2f",
+	out := fmt.Sprintf("%4d %-10s tasks %3d runs %2d/%-2d mean %.2f %-6s %-7s shift %.3f lost %-6s env %.2f",
 		c.index, c.set, c.tasks, c.runsA, c.runsB, c.mean, c.kind, c.differ, c.shift, c.lost, c.environment)
+	if c.lambda > 0 {
+		out += fmt.Sprintf(" breaks %.2f spread %.2f", c.lambda, c.spread)
+	}
+	return out
 }
 
 func gridCells() []cell {
@@ -136,11 +142,70 @@ func gridCells() []cell {
 			}
 		}
 	}
+	// The shapes that the review of M2 found (docs/adr/0010): 58 cells. The two
+	// versions have no difference on average in each of them.
+	// Few tasks break (1 to 0) and all others get a little better, with a score
+	// between 0 and 1 and little noise: 24 cells.
+	for _, n := range []int{100, 400, 2000} {
+		for _, lambda := range []float64{2, 4, 6, 13} {
+			add(cell{set: "review", tasks: n, runsA: 1, runsB: 1, kind: "few", differ: "breaks", lambda: lambda, continuous: true})
+			add(cell{set: "review", tasks: n, runsA: 4, runsB: 4, kind: "few", differ: "breaks", lambda: lambda, continuous: true, spread: 0.02})
+		}
+	}
+	// The same with pass or fail and 50 runs: 4 cells.
+	for _, n := range []int{100, 400} {
+		for _, lambda := range []float64{3.8, 4} {
+			add(cell{set: "review", tasks: n, runsA: 50, runsB: 50, kind: "few", differ: "breaks01", lambda: lambda})
+		}
+	}
+	// Each task changes fully, in a direction that has a probability of 1/2: 12 cells.
+	for _, n := range []int{10, 11, 16, 19, 24, 31, 43, 66, 93} {
+		add(cell{set: "review", tasks: n, runsA: 1, runsB: 1, kind: "full", differ: "swapped"})
+	}
+	for _, n := range []int{10, 11, 30} {
+		add(cell{set: "review", tasks: n, runsA: 1, runsB: 10, kind: "full", differ: "swapped"})
+	}
+	// Equal versions with a pass rate near 0 or 1, and many more runs for one version: 18 cells.
+	for _, shape := range []struct {
+		mean  float64
+		tasks int
+	}{{0.99, 400}, {0.98, 200}, {0.02, 200}, {0.95, 50}, {0.90, 40}, {0.10, 40}} {
+		for _, r := range [][2]int{{50, 1}, {1, 50}, {20, 1}} {
+			add(cell{set: "review", tasks: shape.tasks, runsA: r[0], runsB: r[1], mean: shape.mean, kind: "equal", differ: "same"})
+		}
+	}
 	return out
 }
 
 // probabilities draws the pass probability of one task for the baseline and for the candidate.
 func (c cell) probabilities(rng *rand.Rand) (base, candidate float64) {
+	switch {
+	case c.differ == "breaks":
+		// A share q of the tasks goes from 1 to 0. The others go from 0.5 up by q / (1 - q).
+		q := c.lambda / float64(c.tasks)
+		if rng.Float64() < q {
+			return 1, 0
+		}
+		return 0.5, 0.5 + q/(1-q)
+	case c.differ == "breaks01":
+		// A share q goes from 1 to 0, and 20 times that share goes from 0 to 0.05.
+		q := c.lambda / float64(c.tasks)
+		u := rng.Float64()
+		switch {
+		case u < q:
+			return 1, 0
+		case u < 21*q:
+			return 0, 0.05
+		case u < 0.6:
+			return 1, 1
+		}
+		return 0, 0
+	case c.kind == "full":
+		if rng.Float64() < 0.5 {
+			return 0, 1
+		}
+		return 1, 0
+	}
 	if c.differ == "uneven" {
 		// The shares of the tasks that go from 1 to 0, that go from 0 to 0.25, and that stay at 1.
 		small, some, pass := 0.05, 0.20, 0.40
@@ -215,6 +280,13 @@ func (c cell) truth() float64 {
 }
 
 func (c cell) score(rng *rand.Rand, p float64) float64 {
+	if c.continuous && c.set == "review" {
+		// A task that breaks has the scores 1 and 0 with no noise.
+		if p == 0 || p == 1 || c.spread == 0 {
+			return p
+		}
+		return min(1, max(0, p+c.spread*rng.NormFloat64()))
+	}
 	if c.continuous {
 		return min(1, max(0, p+0.15*rng.NormFloat64()))
 	}
@@ -293,7 +365,7 @@ func (c cell) compare(rng *rand.Rand, d *data) (Report, error) {
 // rates are the counts of one cell.
 type rates struct {
 	n            int
-	not0         int // the interval does not hold 0
+	not0         int // the verdict with no margin is better or worse, before the rule for lost runs
 	miss         int // the interval does not hold the true difference
 	notDifferent int // the verdict is "not different"
 	verdict      int // the verdict is "better" or "worse"
@@ -316,7 +388,7 @@ func (c cell) run(n int) rates {
 			continue
 		}
 		d := r.Difference
-		if d.Low > 0 || d.High < 0 {
+		if v, _ := Decide(d, 0); v == Better || v == Worse {
 			out.not0++
 		}
 		if truth < d.Low || truth > d.High {
@@ -375,7 +447,7 @@ func TestGrid(t *testing.T) {
 	for _, c := range all {
 		counts[c.set]++
 	}
-	want := map[string]int{"null": 700, "shifted": 1050, "uneven": 70, "lost": 240, "continuous": 120, "control": 18}
+	want := map[string]int{"null": 700, "shifted": 1050, "uneven": 70, "lost": 240, "continuous": 120, "control": 18, "review": 58}
 	for set, n := range want {
 		if counts[set] != n {
 			t.Fatalf("the set %s has %d cells, want %d", set, counts[set], n)
@@ -386,11 +458,13 @@ func TestGrid(t *testing.T) {
 		// A small fixed part for make check: each 100th cell, the first cell with a control,
 		// and 5 cells of case 2 of the invariant where the versions differ much on single
 		// tasks (swapped, mixed, 4 runs, a mean of 0.50). These 5 cells find a method that
-		// counts each run as a unit.
+		// counts each run as a unit. Also 17 cells of the review of M2: those with 40
+		// tasks or fewer, and those with 100 tasks where 2 tasks break on average.
 		cells = nil
 		for _, c := range all {
 			unit := c.differ == "swapped" && c.kind == "mixed" && c.runsA == 4 && c.runsB == 4 && c.mean == 0.50 && c.set == "null"
-			if c.index%100 == 0 || c.index == 2180 || unit {
+			review := c.set == "review" && (c.tasks <= 40 || c.tasks == 100 && c.lambda == 2)
+			if c.index%100 == 0 || c.index == 2180 || unit || review {
 				cells = append(cells, c)
 			}
 		}
@@ -411,7 +485,7 @@ func TestGrid(t *testing.T) {
 	lowest, highest := 1.0, 0.0
 	for i, c := range cells {
 		r := results[i]
-		t.Logf("%s | interval not 0 %5.2f%% miss %5.2f%% not different %5.2f%% | better or worse %5.2f%% not known %6.2f%% by a rule %6.2f%%",
+		t.Logf("%s | better or worse with no margin %5.2f%% miss %5.2f%% not different %5.2f%% | better or worse %5.2f%% not known %6.2f%% by a rule %6.2f%%",
 			c, 100*r.share(r.not0), 100*r.share(r.miss), 100*r.share(r.notDifferent),
 			100*r.share(r.verdict), 100*r.share(r.notKnown), 100*r.share(r.byRule))
 		if r.noInterval > 0 {
@@ -426,24 +500,24 @@ func TestGrid(t *testing.T) {
 				rerun(c, "C3 (not different)", func(r rates) int { return r.notDifferent }, limitNotDiffRe)
 			}
 		default:
-			name := "C1 (the interval does not hold 0)"
+			name := "C1 (better or worse with no margin)"
 			if c.set == "control" {
-				name = "C7 (the interval does not hold 0, with a control)"
+				name = "C7 (better or worse with no margin, with a control)"
 			}
 			if r.share(r.not0) > limitAlarm {
 				rerun(c, name, func(r rates) int { return r.not0 }, limitAlarmRe)
 			}
-			// The verdict is never more frequent than the count of C1: the rules after the
-			// interval only take verdicts away.
+			// The verdict is never more frequent than the count of C1: the margin and the
+			// rule for lost runs only take verdicts away.
 			if r.verdict > r.not0 {
-				t.Errorf("%s: %d verdicts of better or worse, and the interval does not hold 0 in %d", c, r.verdict, r.not0)
+				t.Errorf("%s: %d verdicts of better or worse, and %d with no margin", c, r.verdict, r.not0)
 			}
 		}
 		if c.careful() {
 			lowest, highest = min(lowest, r.share(r.not0)), max(highest, r.share(r.not0))
 			// The rule "not too careful" has all its cells in make prove only.
 			if prove() && r.share(r.not0) < carefulLow {
-				t.Errorf("%s: not too careful: the interval does not hold 0 in %.2f%%, want %.1f%% or more",
+				t.Errorf("%s: not too careful: better or worse with no margin in %.2f%%, want %.1f%% or more",
 					c, 100*r.share(r.not0), 100*carefulLow)
 			}
 			if r.byRule > 0 {
@@ -459,14 +533,20 @@ func TestGrid(t *testing.T) {
 // C5: the number of tasks that agentab gives as necessary is correct. With that
 // number of tasks, a shift of the size of the margin is found in 70% to 90% of the comparisons.
 func TestTasksNecessary(t *testing.T) {
+	// The 4 cells of the claim.
+	claim := func(c cell) bool {
+		return c.runsA == 4 && c.runsB == 4 && (c.mean == 0.30 || c.mean == 0.50)
+	}
 	var cells []cell
 	for _, c := range gridCells() {
-		if c.set == "shifted" && c.tasks == 100 && c.runsA == 4 && c.runsB == 4 && (c.mean == 0.30 || c.mean == 0.50) && c.shift == 0.05 {
+		// make prove also runs the other 66 cells with 100 tasks and a shift of 0.05,
+		// for the lower limit (the review of M2).
+		if c.set == "shifted" && c.tasks == 100 && c.shift == 0.05 && (claim(c) || prove()) {
 			cells = append(cells, c)
 		}
 	}
-	if len(cells) != 4 {
-		t.Fatalf("%d cells, want 4", len(cells))
+	if want := map[bool]int{false: 4, true: 70}[prove()]; len(cells) != want {
+		t.Fatalf("%d cells, want %d", len(cells), want)
 	}
 	type result struct {
 		median int
@@ -494,8 +574,16 @@ func TestTasksNecessary(t *testing.T) {
 			slices.Sort(necessary)
 			median := necessary[len(necessary)/2]
 			// The same cell with that number of tasks.
+			if median > len(simIDs) {
+				results[i].err = fmt.Errorf("%s: the median of the tasks necessary is %d, more than the test can simulate", c, median)
+				return
+			}
 			larger := c
 			larger.tasks = median
+			found := Better
+			if c.truth() < 0 {
+				found = Worse
+			}
 			better := 0
 			d = data{}
 			for range comparisons {
@@ -504,7 +592,7 @@ func TestTasksNecessary(t *testing.T) {
 					results[i].err = err
 					return
 				}
-				if r.Verdict == Better {
+				if r.Verdict == found {
 					better++
 				}
 			}
@@ -517,9 +605,12 @@ func TestTasksNecessary(t *testing.T) {
 		if r.err != nil {
 			t.Fatal(r.err)
 		}
-		t.Logf("%s | median of the tasks necessary %d, better with that number %.2f%%", c, r.median, 100*r.rate)
-		if r.rate < 0.70 || r.rate > 0.90 {
-			t.Errorf("%s: with %d tasks the verdict is better in %.2f%%, want 70%% to 90%%", c, r.median, 100*r.rate)
+		t.Logf("%s | median of the tasks necessary %d, found with that number %.2f%%", c, r.median, 100*r.rate)
+		if r.rate < 0.70 {
+			t.Errorf("%s: with %d tasks the change is found in %.2f%%, want 70%% or more", c, r.median, 100*r.rate)
+		}
+		if claim(c) && r.rate > 0.90 {
+			t.Errorf("%s: with %d tasks the change is found in %.2f%%, want 70%% to 90%%", c, r.median, 100*r.rate)
 		}
 	}
 }

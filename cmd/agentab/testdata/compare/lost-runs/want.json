@@ -6,8 +6,8 @@
   "difference": 0.3,
   "interval": {
     "level": 0.95,
-    "low": 0.071267,
-    "high": 0.518973
+    "low": 0.02907,
+    "high": 0.474255
   },
   "standard_error": 0.091766,
   "margin": null,
@@ -91,8 +91,8 @@
       "difference": 0.1,
       "interval": {
         "level": 0.95,
-        "low": -0.062393,
-        "high": 0.301034
+        "low": -0.111928,
+        "high": 0.279703
       },
       "verdict": "not known"
     },
@@ -100,15 +100,15 @@
       "difference": 0.3,
       "interval": {
         "level": 0.95,
-        "low": 0.071267,
-        "high": 0.518973
+        "low": 0.02907,
+        "high": 0.474255
       },
       "verdict": "better"
     }
   },
   "next": {
     "action": "repeat_lost_runs",
-    "smallest_change": 0.257091,
+    "smallest_change": 0.364502,
     "change": null,
     "tasks": null,
     "runs_factor": null

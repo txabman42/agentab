@@ -2,18 +2,19 @@
   verdict      not known
   cause        The baseline and the candidate have the same runs. This is not a
                comparison of two versions.
-  difference   +12.5 points   (95% interval: -34.4 to +60.4)
+  difference   +12.5 points   (95% interval: -44.0 to +56.7)
   pass rate    37.5% -> 50.0%
   tasks        4 shared by the baseline and the candidate, 1 to 2 (baseline) and 2
                (candidate) runs with a score for each task
   lost runs    baseline: 3 of 8 runs (37.5%), candidate: 0 of 8 runs
                the difference with each lost run counted
-               against the candidate: -12.5 points (-60.4 to +33.9), not known
-               for the candidate:     +25.0 points (-26.7 to +69.9), not known
+               against the candidate: -12.5 points (-56.7 to +44.0), not known
+               for the candidate:     +25.0 points (-38.6 to +64.1), not known
   noise        two runs of one version differ on 100% (baseline) and 50% (candidate) of
-               the tasks. This is for the tasks with two runs or more with a score
-  quality      same tasks, repeated runs, no control. Strong: the noise is measured.
-               agentab cannot see if the environment changed.
+               the tasks. This is for the tasks with two runs or more with a score: 1
+               task (baseline) and 4 tasks (candidate) of 4
+  quality      same tasks, repeated runs for half of the tasks or fewer. Valid, but the
+               interval is wide. The noise is measured on few tasks only.
   missing      Give the result files of different runs for the two versions.
   note         The verdict and the interval are for the kind of work that the tasks are
                a sample of, not only for the tasks in the files.

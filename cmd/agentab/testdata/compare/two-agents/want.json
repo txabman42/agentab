@@ -6,8 +6,8 @@
   "difference": 0.75,
   "interval": {
     "level": 0.95,
-    "low": 0.323176,
-    "high": 0.962539
+    "low": 0.22418,
+    "high": 0.912079
   },
   "standard_error": 0.130558,
   "margin": null,

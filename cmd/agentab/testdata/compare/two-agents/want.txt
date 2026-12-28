@@ -1,6 +1,6 @@
 
   verdict      better
-  difference   +75.0 points   (95% interval: +32.3 to +96.3)
+  difference   +75.0 points   (95% interval: +22.4 to +91.2)
   pass rate    16.7% -> 91.7%
   baseline     version v1 of the agent refund-agent
   candidate    version v7 of the agent billing-agent

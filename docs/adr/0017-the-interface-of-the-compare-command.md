@@ -16,7 +16,8 @@ agentab compare --baseline FILE... --candidate FILE... [--control FILE...] [--ma
 
 - `--baseline`, `--candidate`, and `--control` each take one file or more: all arguments up to the next option. Each file is one execution of the eval, so more files are more runs for each task. An option can be given more than one time, and the files add up. `--baseline=FILE` is also accepted.
 - `--baseline` and `--candidate` are necessary. A file with no option before it is an error: agentab does not guess the side of a file.
-- `--margin POINTS`: a number above 0 and not above 100, in points ([ADR 0012](0012-the-verdict-rule.md)). There is no default.
+- `--margin POINTS`: a number from 0.1 to 100, in points, written with digits and not more than one decimal place ([ADR 0012](0012-the-verdict-rule.md)). There is no default.
+- `--control` with no file after it is an error. A script that builds the command from a list that is empty then does not get a comparison without the control.
 - `--format text` (the default) or `--format json`.
 - The options can be in each order. `-h` or `--help` as the only argument prints the usage.
 - The command reads its own arguments, with no `flag` package: that package stops with exit code 2 for a wrong option, and 2 is the code of `not known`.
@@ -47,7 +48,7 @@ Labels in a column of 13 characters, as in the noise report. The lines, in this 
 | `tasks` | The number of tasks that are used, and the runs with a score for each task |
 | `not used` | The tasks that are in one version only, and the tasks with no score in one of the two |
 | `lost runs` | The lost runs of each version, and the difference with each lost run counted against and for the candidate, with the interval and the verdict of each ([ADR 0013](0013-lost-runs-in-a-comparison.md)) |
-| `noise` | How much two runs of one version differ, for each version: the share of the tasks for scores of 0 and 1, the mean difference in points if not. It says when it is for a part of the tasks |
+| `noise` | How much two runs of one version differ, for each version: the share of the tasks for scores of 0 and 1, the mean difference in points if not. It gives the number of tasks with two runs or more when this is a part of the tasks |
 | `drift` | With a control: the control against the baseline, with its interval |
 | `quality` | The comparison quality of `docs/design.md` |
 | `missing` | For `not known`: the next step and the numbers of [ADR 0015](0015-what-is-missing.md) |
@@ -64,7 +65,7 @@ One object. All numbers are in the unit of the score (0.03 is 3 points) and are 
 |---|---|
 | `report` | `"compare"` |
 | `verdict` | `"better"`, `"worse"`, `"not different"`, or `"not known"` |
-| `cause` | `null`, or for `not known`: `"same_runs"`, `"few_tasks"`, `"no_task_differs"`, `"interval_holds_0"`, or `"lost_runs"` |
+| `cause` | `null`, or for `not known`: `"same_runs"`, `"few_tasks"`, `"no_task_differs"`, `"interval_holds_0"`, `"not_confirmed"` (the interval does not hold 0, and the exact test of [ADR 0011](0011-the-interval-method.md) does not confirm it), or `"lost_runs"` |
 | `candidate_compared_with` | `"baseline"`, or `"control"` when a control is given |
 | `difference` | The candidate minus the version that it is compared with |
 | `interval` | `level` (0.95), `low`, `high` |
@@ -74,7 +75,7 @@ One object. All numbers are in the unit of the score (0.03 is 3 points) and are 
 | `baseline`, `candidate`, `control` | For each side: `agent`, `version`, `files` (as in the noise report), `mean_score` (on the tasks that are used), `runs` (`min_for_each_task`, `max_for_each_task`, `all`, `lost`, `lost_not_in_file`), and `two_runs_of_a_task` (`tasks`, `mean_difference`), which is `null` when no task has two runs. `control` is `null` when no control is given |
 | `drift` | `null`, or `difference`, `interval`, and `tasks` of the control against the baseline |
 | `tasks` | `used`, `with_a_difference`, `not_used_not_in_candidate`, `not_used_only_in_candidate`, `not_used_no_run_with_a_score` |
-| `quality` | `"one_run"`, `"repeated_runs"`, or `"repeated_runs_and_control"` |
+| `quality` | `"one_run"`, `"repeated_runs"`, or `"repeated_runs_and_control"`. It is `"one_run"` unless each version has two runs or more for more than half of the tasks that are used |
 | `lost_runs_counted` | `null`, or `against_the_candidate` and `for_the_candidate`, each with `difference`, `interval`, and `verdict` |
 | `next` | `null` unless the verdict is `not known`. `action` (ADR 0015), `smallest_change`, `change` (the size that `tasks` and `runs_factor` refer to: the margin), `tasks` (the number of tasks in total), `runs_factor` (the number to multiply the runs for each task by). Each number is `null` when agentab cannot give it |
 | `warnings` | A list of sentences |

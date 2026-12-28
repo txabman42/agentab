@@ -72,3 +72,27 @@ func TestCompareOutputHasNoControlCharacters(t *testing.T) {
 		}
 	})
 }
+
+// An end of the interval that is not 0 must not print as 0.0: with the verdict
+// better, "0.0 to +12.8" reads as an interval that holds 0.
+func TestSignedShowsTheSideOfASmallNumber(t *testing.T) {
+	tests := []struct {
+		name string
+		x    float64
+		want string
+	}{
+		{name: "zero has no sign", x: 0, want: "0.0"},
+		{name: "one decimal place is sufficient", x: 0.128, want: "+12.8"},
+		{name: "a negative number", x: -0.0349, want: "-3.5"},
+		{name: "0.0421 points", x: 0.000421, want: "+0.04"},
+		{name: "0.0049 points below 0", x: -0.000049, want: "-0.005"},
+		{name: "too small for three decimal places", x: 1e-9, want: "+0.000"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := signed(tt.x); got != tt.want {
+				t.Errorf("signed(%v) = %q, want %q", tt.x, got, tt.want)
+			}
+		})
+	}
+}

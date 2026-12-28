@@ -4,7 +4,7 @@ Status: proposed
 
 ## Context
 
-Open question 14 of `docs/design.md`: a loop that tries 20 variants of a prompt and keeps the best one selects noise. Each comparison has a false alarm rate of about 5%. With 20 candidates and no true difference, the probability that one or more of them gets `better` is much higher than 5%. The same applies to a user who looks at the result many times and stops when it is good.
+Open question 14 of `docs/design.md`: a loop that tries 20 candidates (for example 20 prompts) and keeps the best one selects noise. Each comparison has a false alarm rate of about 5%. With 20 candidates and no true difference, the probability that one or more of them gets `better` is much higher than 5%. The same applies to a user who looks at the result many times and stops when it is good.
 
 Programs and agents are callers of this tool, so this is a normal use. The owner decided on 2026-12-28 to decide this question together with the `compare` command. The check of the existing tools found three answers: one tool counts the looks, one has a test that permits a look after each round, and one divides the level by the number of candidates.
 

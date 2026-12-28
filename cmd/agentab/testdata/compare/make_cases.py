@@ -57,7 +57,8 @@ t = ids(400, 3)
 write("not-different", "base.jsonl", passes(t, span(1, 200, 3)))
 write("not-different", "cand.jsonl", passes(t, span(3, 202, 3)))
 
-# not-known and not-known-no-margin: 40 tasks, 2 runs for each version.
+# not-known and not-known-no-margin: 40 tasks, 2 runs for each version. With a margin
+# of 12 points, more tasks or more runs can make the data sufficient.
 t = ids(40)
 for case in ("not-known", "not-known-no-margin"):
     write(case, "base1.jsonl", passes(t, span(1, 20)))
@@ -76,6 +77,12 @@ write("more-tasks", "cand2.jsonl", passes(t, span(8, 28)))
 t = ids(5)
 write("few-tasks", "base.jsonl", passes(t, []))
 write("few-tasks", "cand.jsonl", passes(t, t))
+
+# not-confirmed: 16 tasks, 1 run. 12 tasks get better and 4 get worse. The interval
+# does not hold 0, and the exact test does not confirm it (docs/adr/0011).
+t = ids(16)
+write("not-confirmed", "base.jsonl", passes(t, span(13, 16)))
+write("not-confirmed", "cand.jsonl", passes(t, span(1, 12)))
 
 # no-difference: 12 tasks that pass in the two versions.
 t = ids(12)
@@ -109,10 +116,10 @@ write("lost-runs-same-verdict", "base2.jsonl", [(task, None) if task == "t20" el
 write("lost-runs-same-verdict", "cand1.jsonl", [(task, None) if task == "t19" else (task, score) for task, score in passes(t, span(1, 16))])
 write("lost-runs-same-verdict", "cand2.jsonl", passes(t, span(1, 17)))
 
-# scores: scores between 0 and 1, 30 tasks, 2 runs in one file for each version.
-t = ids(30)
-base = [0.25, 0.5, 0.0, 0.75, 0.5, 0.25, 1.0, 0.0, 0.5, 0.25] * 3
-cand = [0.75, 1.0, 0.5, 1.0, 0.75, 0.75, 1.0, 0.5, 1.0, 0.5] * 3
+# scores: scores between 0 and 1, 50 tasks, 2 runs in one file for each version.
+t = ids(50)
+base = [0.25, 0.5, 0.0, 0.75, 0.5, 0.25, 1.0, 0.0, 0.5, 0.25] * 5
+cand = [0.75, 1.0, 0.5, 1.0, 0.75, 0.75, 1.0, 0.5, 1.0, 0.5] * 5
 write("scores", "base.jsonl", [(task, s) for task, s in zip(t, base)] + [(task, min(1.0, s + 0.25)) for task, s in zip(t, base)])
 write("scores", "cand.jsonl", [(task, s) for task, s in zip(t, cand)] + [(task, max(0.0, s - 0.25)) for task, s in zip(t, cand)])
 

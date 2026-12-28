@@ -20,17 +20,14 @@ func pairs(baseline, candidate [][]float64) []Pair {
 }
 
 // The expected values of this test come from the Python package evalstats 0.3.4,
-// function bonett_price_paired_ci_multirun_shrunk, with this program:
+// function bonett_price_paired_ci_multirun_cluster, with this program:
 //
 //	import numpy as np
-//	from evalstats.core.resampling import bonett_price_paired_ci_multirun_shrunk as f
+//	from evalstats.core.resampling import bonett_price_paired_ci_multirun_cluster as f
 //	print('%.9f %.9f' % f(np.array(CANDIDATE), np.array(BASELINE), 0.05))
 //
-// The package compares run r of one version with run r of the other. agentab uses
-// all pairs of one run of each version, because the runs of two versions have no
-// order. In the cases below the two give the same result: one run for each task,
-// or a baseline with the same score in all runs of a task.
-func TestBonettPriceAgreesWithEvalstats(t *testing.T) {
+// The package adds two tasks to the data: this is a weight of 2.
+func TestIntervalWithAWeightOf2AgreesWithEvalstats(t *testing.T) {
 	tests := []struct {
 		name      string
 		baseline  [][]float64
@@ -38,8 +35,7 @@ func TestBonettPriceAgreesWithEvalstats(t *testing.T) {
 		low, high float64
 	}{
 		{
-			// By hand: the differences are 0 1 0 0 1 0 0 0 -1 0. Sum 1, sum of squares 3,
-			// 3 tasks with a different result. Size of the two added tasks: (3+2)/(3+2) = 1.
+			// By hand: the differences are 0 1 0 0 1 0 0 0 -1 0. Sum 1, sum of squares 3.
 			// Centre 1/12. Variance (3+2)/12 - 1/144 = 0.409722. Root of 0.409722/12 = 0.184779.
 			// 0.083333 -+ 1.959964 x 0.184779 = -0.278828 and 0.445495.
 			name:      "one run for each task",
@@ -51,7 +47,13 @@ func TestBonettPriceAgreesWithEvalstats(t *testing.T) {
 			name:      "four runs for each task",
 			baseline:  [][]float64{{1, 1, 1, 1}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {1, 1, 1, 1}, {1, 1, 1, 1}},
 			candidate: [][]float64{{1, 1, 0, 1}, {0, 0, 0, 0}, {1, 1, 1, 1}, {0, 1, 0, 0}, {1, 1, 1, 1}, {0, 0, 1, 1}},
-			low:       -0.364049053, high: 0.489049053,
+			low:       -0.385496895, high: 0.510496895,
+		},
+		{
+			name:      "two runs for each task",
+			baseline:  [][]float64{{1, 0}, {0, 0}, {1, 1}, {0, 1}, {1, 1}, {0, 0}, {1, 0}, {1, 1}},
+			candidate: [][]float64{{1, 1}, {0, 1}, {1, 1}, {1, 1}, {1, 0}, {0, 0}, {1, 1}, {0, 1}},
+			low:       -0.261399502, high: 0.461399502,
 		},
 		{
 			// By hand: 1.959964 x root(2/10) / root(10) = 0.277181.
@@ -70,69 +72,111 @@ func TestBonettPriceAgreesWithEvalstats(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			d := NewDifference(pairs(tt.baseline, tt.candidate))
-			low, high := bonettPrice(d.sum, d.squares, d.differ, d.Tasks)
+			low, high := interval(d.sum, d.squares, d.Tasks, 2)
 			if !within(low, tt.low, 2e-6) || !within(high, tt.high, 2e-6) {
-				t.Errorf("bonettPrice = %.6f to %.6f, want %.6f to %.6f", low, high, tt.low, tt.high)
+				t.Errorf("interval = %.6f to %.6f, want %.6f to %.6f", low, high, tt.low, tt.high)
 			}
 		})
 	}
 }
 
-// The Wilson interval for a share of k of n has a known form. By hand, with z = 1.959964:
+// The interval of agentab uses a weight of z^2 = 1.959964^2 = 3.841459. By hand:
 //
-//	centre = (k/n + z^2/(2n)) / (1 + z^2/n)
-//	half   = z x root(k/n x (1 - k/n) / n + z^2/(4 n^2)) / (1 + z^2/n)
-//
-//	0 of 100:  0 to 3.8415/103.8415 = 0.036994
-//	1 of 100:  (0.01 + 0.019207 -+ 1.959964 x root(0.000099 + 0.00009604)) / 1.038415
-//	           = (0.029207 -+ 0.027372) / 1.038415 = 0.001767 and 0.054486
-//	5 of 50:   (0.1 + 0.038415 -+ 1.959964 x root(0.0018 + 0.00038415)) / 1.076829
-//	           = (0.138415 -+ 0.091598) / 1.076829 = 0.043476 and 0.213602
-func TestFullChangeRangeIsTheWilsonInterval(t *testing.T) {
+//	0 1 0 0 1 0 0 0 -1 0 (10 tasks): sum 1, squares 3, n + weight = 13.841459.
+//	  Centre 1/13.841459 = 0.072247. Variance 6.841459/13.841459 - 0.005220 = 0.489053.
+//	  Root of 0.489053/13.841459 = 0.187969. 0.072247 -+ 1.959964 x 0.187969 = -0.296167 and 0.440660.
+//	8 tasks with no difference: variance 3.841459/11.841459 = 0.324408, root of 0.324408/11.841459 = 0.165517,
+//	  1.959964 x 0.165517 = 0.324408. This is z^2 / (n + z^2), the Wilson limit for "0 of 8".
+//	5 tasks from fail to pass: centre 5/8.841459 = 0.565518. Variance 1 - 0.319810 = 0.680190.
+//	  Root of 0.680190/8.841459 = 0.277366. 0.565518 - 1.959964 x 0.277366 = 0.021890. The upper end is limited to 1.
+func TestIntervalByHand(t *testing.T) {
 	tests := []struct {
 		name      string
-		mean      float64
-		tasks     int
+		baseline  [][]float64
+		candidate [][]float64
 		low, high float64
 	}{
-		// With a mean of 0, the range has the same size on the two sides.
-		{name: "no task changed, 100 tasks", mean: 0, tasks: 100, low: -0.036994, high: 0.036994},
-		{name: "5 of 50 tasks changed", mean: 0.1, tasks: 50, low: 0.043476, high: 0.213602},
-		{name: "5 of 50 tasks changed, down", mean: -0.1, tasks: 50, low: -0.213602, high: -0.043476},
+		{
+			name:      "one run for each task",
+			baseline:  [][]float64{{1}, {0}, {1}, {0}, {0}, {0}, {1}, {1}, {1}, {1}},
+			candidate: [][]float64{{1}, {1}, {1}, {0}, {1}, {0}, {1}, {1}, {0}, {1}},
+			low:       -0.296167, high: 0.440660,
+		},
+		{
+			name:      "all scores equal",
+			baseline:  [][]float64{{1, 1}, {1, 1}, {1, 1}, {1, 1}, {1, 1}, {1, 1}, {1, 1}, {1, 1}},
+			candidate: [][]float64{{1, 1}, {1, 1}, {1, 1}, {1, 1}, {1, 1}, {1, 1}, {1, 1}, {1, 1}},
+			low:       -0.324408, high: 0.324408,
+		},
+		{
+			name:      "each task goes from fail to pass, the upper end is limited to 1",
+			baseline:  [][]float64{{0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}},
+			candidate: [][]float64{{1, 1}, {1, 1}, {1, 1}, {1, 1}, {1, 1}},
+			low:       0.021890, high: 1,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			low, high := fullChangeRange(tt.mean, tt.tasks)
-			if !within(low, tt.low, 2e-6) || !within(high, tt.high, 2e-6) {
-				t.Errorf("fullChangeRange(%v, %d) = %.6f to %.6f, want %.6f to %.6f", tt.mean, tt.tasks, low, high, tt.low, tt.high)
+			d := NewDifference(pairs(tt.baseline, tt.candidate))
+			if !within(d.Low, tt.low, 2e-6) || !within(d.High, tt.high, 2e-6) {
+				t.Errorf("interval = %.6f to %.6f, want %.6f to %.6f", d.Low, d.High, tt.low, tt.high)
 			}
 		})
 	}
 }
 
-// With one task of 100 that changed (mean 0.01), the upper end is the Wilson limit
-// 0.054486. The lower end is below 0: the data cannot exclude that the true mean is
-// a little below 0, with tasks that changed in the other direction and are not in
-// the sample. By hand, for t = -s: (s + 0.01)^2 <= 0.038415 x s x (1 - s), so
-// 1.038415 s^2 - 0.018415 s + 0.0001 <= 0. The larger root is
-// (0.018415 + root(0.00033911 - 0.00041537)) / 2.07683: the value below the root is
-// negative, so there is no such s, and the lower end is the Wilson limit 0.001767.
-// With a mean of 0.005 (1 of 200): c = 0.019207, 1.019207 s^2 - 0.009207 s + 0.000025 <= 0,
-// root(0.00008477 - 0.00010192) is not real. With a mean of 0.002 (1 of 500): c = 0.0076829,
-// 1.0076829 s^2 - 0.0036829 s + 0.000004 <= 0, root(0.000013564 - 0.000016123) is not real.
-// So for a mean of k/n with k of 1 or more, the range is the Wilson interval.
-// A mean that is smaller than that comes from scores between 0 and 1: mean 0.001 of 100 tasks:
-// 1.038415 s^2 - 0.036415 s + 0.000001 <= 0, larger root (0.036415 + root(0.0013261 - 0.0000042)) / 2.07683
-// = (0.036415 + 0.036358) / 2.07683 = 0.035040. Upper side: 1.038415 t^2 - 0.040415 t + 0.000001 <= 0,
-// (0.040415 + root(0.0016334 - 0.0000042)) / 2.07683 = 0.038895.
-func TestFullChangeRangeWithASmallMean(t *testing.T) {
-	low, high := fullChangeRange(0.01, 100)
-	if !within(low, 0.001767, 2e-6) || !within(high, 0.054486, 2e-6) {
-		t.Errorf("fullChangeRange(0.01, 100) = %.6f to %.6f, want 0.001767 to 0.054486", low, high)
+// An interval that does not hold 0 needs the confirmation of the exact test.
+// By hand: 10 tasks, each with a difference of +1 or -1.
+//
+//	9 up, 1 down: sum 8, squares 10. Centre 8/13.841459 = 0.577974. Variance 1 - 0.334054 = 0.665946.
+//	  Root of 0.665946/13.841459 = 0.219345. Lower end 0.577974 - 0.429909 = 0.148065: above 0.
+//	  The exact test: 2 x (1 + 10) / 1024 = 0.0215. Confirmed.
+//	8 up, 2 down: sum 6. Centre 0.433480. Variance 1 - 0.187905 = 0.812095. Root of 0.812095/13.841459 = 0.242221.
+//	  Lower end 0.433480 - 0.474745 = -0.041265: the interval holds 0, the test is not necessary.
+//
+// 16 tasks, 13 up and 3 down: sum 10, squares 16, n + weight = 19.841459. Centre 0.503995.
+// Variance 1 - 0.254011 = 0.745989. Root of 0.745989/19.841459 = 0.193901. Lower end 0.503995 - 0.380038 = 0.123957:
+// above 0. The exact test: 2 x (1 + 16 + 120 + 560) / 65536 = 0.0213. Confirmed.
+// 16 tasks, 12 up and 4 down: sum 8. Centre 0.403196. Variance 0.837433. Root of 0.837433/19.841459 = 0.205442.
+// Lower end 0.403196 - 0.402658 = 0.000538: above 0. The exact test:
+// 2 x (1 + 16 + 120 + 560 + 1820) / 65536 = 0.0768. Not confirmed.
+func TestExchangeTestMustConfirmTheInterval(t *testing.T) {
+	updown := func(up, down int) []Pair {
+		var out []Pair
+		for range up {
+			out = append(out, Pair{Baseline: []float64{0}, Candidate: []float64{1}})
+		}
+		for range down {
+			out = append(out, Pair{Baseline: []float64{1}, Candidate: []float64{0}})
+		}
+		return out
 	}
-	low, high = fullChangeRange(0.001, 100)
-	if !within(low, -0.035040, 2e-6) || !within(high, 0.038895, 2e-6) {
-		t.Errorf("fullChangeRange(0.001, 100) = %.6f to %.6f, want -0.035040 to 0.038895", low, high)
+	tests := []struct {
+		name         string
+		up, down     int
+		low          float64
+		notConfirmed bool
+	}{
+		{name: "9 up and 1 down, confirmed", up: 9, down: 1, low: 0.148065},
+		{name: "8 up and 2 down, the interval holds 0", up: 8, down: 2, low: -0.041265},
+		{name: "13 up and 3 down, confirmed", up: 13, down: 3, low: 0.123957},
+		{name: "12 up and 4 down, not confirmed", up: 12, down: 4, low: 0.000538, notConfirmed: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			d := NewDifference(updown(tt.up, tt.down))
+			if !within(d.Low, tt.low, 2e-6) {
+				t.Errorf("Low = %.6f, want %.6f", d.Low, tt.low)
+			}
+			if d.NotConfirmed != tt.notConfirmed {
+				t.Errorf("NotConfirmed = %v, want %v", d.NotConfirmed, tt.notConfirmed)
+			}
+			// The two versions exchanged: the same result on the other side.
+			back := NewDifference(updown(tt.down, tt.up))
+			if !within(back.High, -tt.low, 2e-6) || back.NotConfirmed != tt.notConfirmed {
+				t.Errorf("exchanged: High = %.6f, NotConfirmed = %v, want %.6f and %v", back.High, back.NotConfirmed, -tt.low, tt.notConfirmed)
+			}
+		})
 	}
 }
 
@@ -142,16 +186,9 @@ func TestNewDifference(t *testing.T) {
 	// Mean 0.125. Baseline mean (0.25 + 1 + 0.5 + 0) / 4 = 0.4375, candidate mean 0.5625.
 	// Standard deviation: the squares of (d - 0.125) are 0.140625, 0.015625, 0.390625, 0.140625,
 	// sum 0.6875, divided by 3 = 0.229167, root 0.478714.
-	// Share of pairs of one run of each version with a different score:
-	//   t1: baseline 1 of 4 pass, candidate 3 of 4: 0.25 x 0.25 + 0.75 x 0.75 = 0.625
-	//   t2: 0    t3: baseline 0.5, candidate 0: 0.5    t4: baseline 0, candidate 0.5: 0.5
-	// Bonett-Price: sum 0.5, squares 0.75, different 1.625. Size (0.75 + 2) / (1.625 + 2) = 0.758621.
-	// Centre 0.5/6 = 0.083333. Variance (0.75 + 1.517241)/6 - 0.006944 = 0.370929. Root of 0.370929/6 = 0.248640.
-	// 0.083333 -+ 1.959964 x 0.248640 = -0.403992 and 0.570659.
-	// The range for tasks that change fully, mean 0.125 of 4 tasks (c = 0.960365):
-	//   upper: (0.25 + 0.960365 + root(1.210365^2 - 4 x 1.960365 x 0.015625)) / 3.92073 = (1.210365 + 1.158645) / 3.92073 = 0.604227
-	//   lower side below 0: 1.960365 s^2 - 0.710365 s + 0.015625 <= 0, (0.710365 + root(0.504618 - 0.122523)) / 3.92073 = 0.338842
-	// The interval is the wider of the two at each end: -0.403992 to 0.604227.
+	// The interval: sum 0.5, squares 0.75, n + weight = 7.841459. Centre 0.5/7.841459 = 0.063764.
+	// Variance 4.591459/7.841459 - 0.004066 = 0.581471. Root of 0.581471/7.841459 = 0.272311.
+	// 0.063764 -+ 1.959964 x 0.272311 = -0.469956 and 0.597484.
 	d := NewDifference(pairs(
 		[][]float64{{0, 1, 0, 0}, {1, 1}, {1, 0}, {0, 0}},
 		[][]float64{{1, 1, 0, 1}, {1}, {0, 0, 0}, {1, 0}},
@@ -169,53 +206,8 @@ func TestNewDifference(t *testing.T) {
 	check("BaselineMean", d.BaselineMean, 0.4375)
 	check("CandidateMean", d.CandidateMean, 0.5625)
 	check("SD", d.SD, 0.478714)
-	check("Low", d.Low, -0.403992)
-	check("High", d.High, 0.604227)
-}
-
-// The share of pairs with a different score has a short form for scores of 0 and 1.
-// For other scores it is the mean difference without the sign over all pairs.
-// By hand: baseline 0.2, 0.9 and candidate 0.5, 0.5, 1: the six differences are
-// 0.3, 0.3, 0.8, 0.4, 0.4, 0.1, mean 0.383333.
-func TestCrossDifference(t *testing.T) {
-	tests := []struct {
-		name      string
-		baseline  []float64
-		candidate []float64
-		want      float64
-	}{
-		{name: "scores between 0 and 1", baseline: []float64{0.2, 0.9}, candidate: []float64{0.5, 0.5, 1}, want: 0.383333},
-		{name: "scores of 0 and 1", baseline: []float64{0, 1, 0, 0}, candidate: []float64{1, 1, 0, 1}, want: 0.625},
-		// The same data with one score that is not 0 or 1 uses the general form: 0.625 x 16 pairs = 10,
-		// and the pairs of the new run of the baseline (0.5) add 4 x 0.5 = 2. 12 / 20 = 0.6.
-		{name: "almost all scores are 0 and 1", baseline: []float64{0, 1, 0, 0, 0.5}, candidate: []float64{1, 1, 0, 1}, want: 0.6},
-		{name: "one run each", baseline: []float64{0.25}, candidate: []float64{1}, want: 0.75},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			if got := crossDifference(tt.baseline, tt.candidate); !within(got, tt.want, 2e-6) {
-				t.Errorf("crossDifference = %.6f, want %.6f", got, tt.want)
-			}
-		})
-	}
-}
-
-// One task with 300,000 runs for each version must not take a time that grows with
-// the square of the number of runs.
-func TestCrossDifferenceWithManyRuns(t *testing.T) {
-	a := make([]float64, 300000)
-	b := make([]float64, 300000)
-	for i := range a {
-		a[i] = float64(i%7) / 10
-		b[i] = float64(i%5) / 10
-	}
-	// By hand: a has the values 0 to 0.6 (7 values) and b has 0 to 0.4 (5 values), each
-	// with almost the same count. The mean of |x - y| over the 35 pairs of values is
-	// (sum over x = 0..6, y = 0..4 of |x - y|) / 35 / 10. The sums for y = 0 to 4 are
-	// 21, 16, 13, 12, 13, together 75. 75 / 35 / 10 = 0.214286.
-	if got := crossDifference(a, b); !within(got, 0.214286, 1e-4) {
-		t.Errorf("crossDifference = %.6f, want 0.214286", got)
-	}
+	check("Low", d.Low, -0.469956)
+	check("High", d.High, 0.597484)
 }
 
 func TestIntervalNeverHasZeroWidth(t *testing.T) {
@@ -293,52 +285,103 @@ func TestOneTaskWithManyRunsDoesNotDominate(t *testing.T) {
 	}
 }
 
-// What is missing. By hand, for the data of TestNewDifference: SD 0.478714, 4 tasks.
-// Standard error: 0.478714 / 2 = 0.239357.
-// Smallest change: 2.801585 x 0.478714 / 2 = 0.670579.
-// Tasks for a change of 0.05: 2.801585^2 x 0.229167 / 0.0025 = 7.848879 x 91.6667 = 719.48, so 720.
+// What is missing: the smallest change that the data can show, and the tasks for a change.
+// A change is found in 80% of the cases when
+//
+//	change x n >= 1.959964 x root(n x variance + 3.841459) + 0.841621 x root(n x variance)
+//
+// The variance is the variance of the task differences (SD^2), and the noise that
+// the part e of the change that is not in the data can add: perRun x e x (1 - e),
+// where perRun is the mean of 1 divided by the smaller number of runs of a task.
+//
+// 400 tasks with one run, all pass in the baseline, 4 fail in the candidate. Mean -0.01,
+// SD^2 = (4 - 400 x 0.0001) / 399 = 0.009925, perRun 1.
+//
+//	Smallest change 0.024614: e = 0.014614, variance 0.009925 + 0.014614 x 0.985386 = 0.024326, n x variance 9.7303.
+//	  Left side 0.024614 x 400 = 9.8458. Right side 1.959964 x root(13.5717) + 0.841621 x root(9.7303)
+//	  = 7.2205 + 2.6253 = 9.8458. The same.
+//	Tasks for a change of 0.03: e = 0.02, variance 0.009925 + 0.0196 = 0.029525.
+//	  327 tasks: left 9.8100, right 1.959964 x root(13.4961) + 0.841621 x root(9.6546) = 9.8154. Not sufficient.
+//	  328 tasks: left 9.8400, right 9.8273. Sufficient. So 328.
+//
+// The formula 2.80 x SD / root(n) gives 0.013955 for these data: with a true
+// difference of that size, the change is found in much fewer than 80% of the cases.
+//
+// The data of TestNewDifference (4 tasks, mean 0.125, SD^2 0.229167, perRun (1/4 + 1 + 1/2 + 1/2) / 4 = 0.5625):
+//
+//	A change of 1 with 4 tasks: e = 0.875, variance 0.229167 + 0.5625 x 0.109375 = 0.290690, n x variance 1.1628.
+//	  Left 4, right 1.959964 x root(5.0042) + 0.841621 x root(1.1628) = 4.3845 + 0.9075 = 5.2920.
+//	  Not sufficient: 4 tasks cannot show a change of any size.
+//	Tasks for a change of 0.2: e = 0.075, variance 0.229167 + 0.5625 x 0.069375 = 0.268190.
+//	  61 tasks: left 12.2000, right 12.2133. 62 tasks: left 12.4000, right 12.2993. So 62.
 func TestSmallestChangeAndTasksFor(t *testing.T) {
-	d := NewDifference(pairs(
+	baseline := make([][]float64, 400)
+	candidate := make([][]float64, 400)
+	for i := range baseline {
+		baseline[i], candidate[i] = []float64{1}, []float64{1}
+		if i < 4 {
+			candidate[i] = []float64{0}
+		}
+	}
+	d := NewDifference(pairs(baseline, candidate))
+	if !within(d.SmallestChange(), 0.024614, 2e-6) {
+		t.Errorf("SmallestChange = %.6f, want 0.024614", d.SmallestChange())
+	}
+	if got := d.TasksFor(0.03); got != 328 {
+		t.Errorf("TasksFor(0.03) = %d, want 328", got)
+	}
+
+	d = NewDifference(pairs(
 		[][]float64{{0, 1, 0, 0}, {1, 1}, {1, 0}, {0, 0}},
 		[][]float64{{1, 1, 0, 1}, {1}, {0, 0, 0}, {1, 0}},
 	))
 	if !within(d.StandardError(), 0.239357, 2e-6) {
 		t.Errorf("StandardError = %.6f, want 0.239357", d.StandardError())
 	}
-	if !within(d.SmallestChange(), 0.670579, 2e-6) {
-		t.Errorf("SmallestChange = %.6f, want 0.670579", d.SmallestChange())
+	if got := d.SmallestChange(); got != 0 {
+		t.Errorf("SmallestChange = %.6f, want 0: 4 tasks cannot show a change of any size", got)
 	}
-	if got := d.TasksFor(0.05); got != 720 {
-		t.Errorf("TasksFor(0.05) = %d, want 720", got)
+	if got := d.TasksFor(0.2); got != 62 {
+		t.Errorf("TasksFor(0.2) = %d, want 62", got)
 	}
 }
 
-// The noise between runs and the variation between tasks. By hand, 3 tasks with 2 runs for each version:
+// The noise between runs and the variation between tasks. By hand, 40 tasks with 2 runs for each version:
 //
-//	t1: baseline 1 0 (mean 0.5, variance 0.5), candidate 1 1 (mean 1, variance 0): d = 0.5, noise 0.5/2 + 0 = 0.25
-//	t2: baseline 0 0, candidate 0 0: d = 0, noise 0
-//	t3: baseline 1 1 (variance 0), candidate 0 1 (mean 0.5, variance 0.5): d = -0.5, noise 0.25
+//	20 tasks: baseline 1 0 (mean 0.5, variance 0.5), candidate 1 1 (mean 1, variance 0): d = 0.5, noise 0.5/2 + 0 = 0.25
+//	20 tasks: baseline 1 1 (variance 0), candidate 0 1 (mean 0.5, variance 0.5): d = -0.5, noise 0.25
 //
-// Variance of d: mean 0, squares 0.25 + 0 + 0.25 = 0.5, divided by 2 = 0.25.
-// Noise: (0.25 + 0 + 0.25) / 3 = 0.166667. Between tasks: 0.25 - 0.166667 = 0.083333.
-// For a change of 0.25 with 3 tasks, the variance of d must be 3 x 0.0625 / 7.848879 = 0.023889 or less.
-// The part between tasks alone is 0.083333, which is more: more runs cannot make the data sufficient.
-// For a change of 0.5: 3 x 0.25 / 7.848879 = 0.095555. The noise can be 0.095555 - 0.083333 = 0.012222,
-// so the runs must be 0.166667 / 0.012222 = 13.64 times as many.
+// Variance of d: mean 0, squares 40 x 0.25 = 10, divided by 39 = 0.256410.
+// Noise: 0.125 + 0.125 = 0.25. Between tasks: 0.256410 - 0.25 = 0.006410. perRun 0.5.
+//
+// For a change of 0.2: change x n = 8. The largest sum of squares with which the change is found is 5.5718:
+// 1.959964 x root(5.5718 + 3.8415) + 0.841621 x root(5.5718) = 6.0134 + 1.9866 = 8.0000.
+// For each task: 5.5718 / 40 = 0.139295. The noise can be 0.139295 - 0.006410 = 0.132885.
+// The noise now, with the part that the change can add: 0.25 + 0.5 x 0.2 x 0.8 = 0.33.
+// The runs must be 0.33 / 0.132885 = 2.483 times as many.
+//
+// For a change of 0.1: change x n = 4. The largest sum of squares is 0.0293 (1.959964 x root(3.8708) +
+// 0.841621 x root(0.0293) = 3.8561 + 0.1440 = 4.0001), for each task 0.000731. The part between
+// tasks alone is 0.006410, which is more: more runs cannot make the data sufficient.
+// For a change of 0.09: change x n = 3.6, below 1.959964 x root(3.8415) = 3.8415. Not possible.
 func TestRunsFor(t *testing.T) {
-	d := NewDifference(pairs(
-		[][]float64{{1, 0}, {0, 0}, {1, 1}},
-		[][]float64{{1, 1}, {0, 0}, {0, 1}},
-	))
-	if !d.NoiseKnown || !within(d.NoiseVariance, 0.166667, 2e-6) {
-		t.Errorf("NoiseVariance = %.6f, known %v, want 0.166667 and true", d.NoiseVariance, d.NoiseKnown)
+	var baseline, candidate [][]float64
+	for range 20 {
+		baseline = append(baseline, []float64{1, 0}, []float64{1, 1})
+		candidate = append(candidate, []float64{1, 1}, []float64{0, 1})
 	}
-	if factor, ok := d.RunsFor(0.25); ok {
-		t.Errorf("RunsFor(0.25) = %v, want not possible", factor)
+	d := NewDifference(pairs(baseline, candidate))
+	if !d.NoiseKnown || !within(d.NoiseVariance, 0.25, 2e-6) {
+		t.Errorf("NoiseVariance = %.6f, known %v, want 0.25 and true", d.NoiseVariance, d.NoiseKnown)
 	}
-	factor, ok := d.RunsFor(0.5)
-	if !ok || !within(factor, 13.636, 0.01) {
-		t.Errorf("RunsFor(0.5) = %v, %v, want 13.64 and true", factor, ok)
+	for _, change := range []float64{0.09, 0.1} {
+		if factor, ok := d.RunsFor(change); ok {
+			t.Errorf("RunsFor(%v) = %v, want not possible", change, factor)
+		}
+	}
+	factor, ok := d.RunsFor(0.2)
+	if !ok || !within(factor, 2.483, 0.002) {
+		t.Errorf("RunsFor(0.2) = %v, %v, want 2.483 and true", factor, ok)
 	}
 	// One run for each task of the candidate: the noise of the candidate is not known.
 	d = NewDifference(pairs(
@@ -354,8 +397,7 @@ func TestRunsFor(t *testing.T) {
 }
 
 // The rule for "not different". By hand, 400 tasks with equal scores in the two versions:
-// the range for tasks that change fully is plus and minus 3.841459 / 403.841459 = 0.009512
-// (the Bonett-Price interval is narrower: 1.959964 x root(2/402) / root(402) = 0.006895).
+// the interval is plus and minus 3.841459 / 403.841459 = 0.009512.
 // Each end moves out by 3.841459 / (2 x 400) = 0.004802, so the limit is 0.014314.
 func TestInsideMargin(t *testing.T) {
 	baseline := make([][]float64, 400)

@@ -1,8 +1,8 @@
 
   verdict      better
-  difference   +13.8 points   (95% interval: +5.6 to +30.2)
+  difference   +13.8 points   (95% interval: +4.7 to +20.8)
   mean score   0.512 -> 0.650
-  tasks        30 shared by the baseline and the candidate, 2 runs for each task
+  tasks        50 shared by the baseline and the candidate, 2 runs for each task
   noise        two runs of one version differ by 22.5 points (baseline) and 25.0 points
                (candidate) on average
   quality      same tasks, repeated runs, no control. Strong: the noise is measured.

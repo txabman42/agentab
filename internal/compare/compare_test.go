@@ -82,7 +82,8 @@ func TestVerdict(t *testing.T) {
 		cause     Cause
 	}{
 		{
-			// 30 of 100 tasks go from fail to pass. Wilson for 30 of 100: 0.2189 to 0.3958. Above 0.
+			// 30 of 100 tasks go from fail to pass. The interval: 30/103.84 -+ 1.96 x root((33.84/103.84 - 0.0835)/103.84)
+			// = 0.2889 -+ 0.0947. Above 0.
 			name: "30 of 100 tasks get better", baseline: fail, candidate: with(fail, []float64{1}, upTo(30)...),
 			verdict: Better,
 		},
@@ -91,7 +92,7 @@ func TestVerdict(t *testing.T) {
 			verdict: Worse,
 		},
 		{
-			// 2 of 100: the Bonett-Price interval is (2/102) -+ 1.96 x root((4/102 - 0.000384)/102) = 0.0196 -+ 0.0382,
+			// 2 of 100: the interval is 2/103.84 -+ 1.96 x root((5.84/103.84 - 0.00037)/103.84) = 0.0193 -+ 0.0455,
 			// so it holds 0.
 			name: "2 of 100 tasks get better", baseline: fail, candidate: with(fail, []float64{1}, 0, 1),
 			verdict: NotKnown, cause: CauseInterval,
@@ -101,9 +102,9 @@ func TestVerdict(t *testing.T) {
 			margin: 0.05, verdict: NotKnown, cause: CauseInterval,
 		},
 		{
-			// 400 tasks, 4 get better and 4 get worse: sum 0, squares 8, different 8.
-			// Bonett-Price: root((8 + 2)/402) / root(402) x 1.96 = 0.01542. Wilson part: 0.00951.
-			// With the ends moved out by 0.0048: 0.0202, inside 0.05.
+			// 400 tasks, 4 get better and 4 get worse: sum 0, squares 8.
+			// The interval: 1.96 x root((8 + 3.84)/403.84) / root(403.84) = 0.0167.
+			// With the ends moved out by 0.0048: 0.0215, inside 0.05.
 			name:     "400 tasks, the differences cancel, margin of 5 points",
 			baseline: with(same(400, 0), []float64{1}, 0, 1, 2, 3), candidate: with(same(400, 0), []float64{1}, 4, 5, 6, 7),
 			margin: 0.05, verdict: NotDifferent,
@@ -114,17 +115,37 @@ func TestVerdict(t *testing.T) {
 			verdict: NotKnown, cause: CauseInterval,
 		},
 		{
-			// The margin comes before the direction: 6 of 400 get better, 0 get worse.
-			// Wilson for 6 of 400: 0.0069 to 0.0323. The interval is above 0 and, with the ends
-			// moved out (Bonett-Price upper end 0.0149 + 1.96 x root((8/402 - 0.00022)/402) = 0.0287, so 0.0323 + 0.0048 = 0.0371), inside 0.05.
+			// The margin comes before the direction: 7 of 400 get better, 0 get worse.
+			// The interval: 7/403.84 -+ 1.96 x root((10.84/403.84 - 0.0003)/403.84) = 0.0173 -+ 0.0159:
+			// 0.0014 to 0.0332. It is above 0 and, with the ends moved out by 0.0048 (0.0380), inside 0.05.
 			name:     "a small difference that is sure, with a margin",
-			baseline: same(400, 0), candidate: with(same(400, 0), []float64{1}, upTo(6)...),
+			baseline: same(400, 0), candidate: with(same(400, 0), []float64{1}, upTo(7)...),
 			margin: 0.05, verdict: NotDifferent,
 		},
 		{
+			// The exact test: 7 of 7 in one direction, 2/128 = 0.016. Confirmed.
 			name:     "the same small difference, no margin",
-			baseline: same(400, 0), candidate: with(same(400, 0), []float64{1}, upTo(6)...),
+			baseline: same(400, 0), candidate: with(same(400, 0), []float64{1}, upTo(7)...),
 			verdict: Better,
+		},
+		{
+			// 6 of 400: 6/403.84 -+ 1.96 x root((9.84/403.84 - 0.0002)/403.84) = 0.0149 -+ 0.0152. It holds 0.
+			name:     "6 of 400 tasks get better",
+			baseline: same(400, 0), candidate: with(same(400, 0), []float64{1}, upTo(6)...),
+			verdict: NotKnown, cause: CauseInterval,
+		},
+		{
+			// 16 tasks, 12 get better and 4 get worse. The interval is 0.0005 to 0.8059, above 0.
+			// The exact test that exchanges the two versions on each task gives 0.077: above 0.05.
+			// The numbers by hand are in the test of the exact test in internal/stats.
+			name:     "the exact test does not confirm the interval",
+			baseline: with(same(16, 0), []float64{1}, 12, 13, 14, 15), candidate: with(same(16, 0), []float64{1}, upTo(12)...),
+			verdict: NotKnown, cause: CauseNotConfirmed,
+		},
+		{
+			name:     "the exact test does not confirm the interval, on the other side",
+			baseline: with(same(16, 0), []float64{1}, upTo(12)...), candidate: with(same(16, 0), []float64{1}, 12, 13, 14, 15),
+			verdict: NotKnown, cause: CauseNotConfirmed,
 		},
 		{
 			// 9 tasks that all get better: fewer tasks than the rule permits.
@@ -132,7 +153,8 @@ func TestVerdict(t *testing.T) {
 			verdict: NotKnown, cause: CauseFewTasks,
 		},
 		{
-			// 10 tasks that all get better. Wilson for 10 of 10: 0.7225 to 1.
+			// 10 tasks that all get better: 10/13.84 - 1.96 x root((1 - 0.522)/13.84) = 0.7225 - 0.3642 = 0.358.
+			// The exact test: 2/1024.
 			name: "10 tasks", baseline: same(10, 0), candidate: same(10, 1),
 			verdict: Better,
 		},
@@ -257,7 +279,7 @@ func TestLostRuns(t *testing.T) {
 	}
 
 	// The candidate passes 12 tasks, and 30 other tasks have a lost run in the baseline.
-	// With the scores: 12 of 100, Wilson 0.0700 to 0.1981, better. Against the candidate, each
+	// With the scores: 12 of 100, the interval is 0.0438 to 0.1873, better. Against the candidate, each
 	// lost run of the baseline is a 1: 30 tasks have a difference of -0.5, so 0.12 - 0.15 = -0.03.
 	baseline = same(100, 0, 0)
 	candidate = with(baseline, []float64{1, 1}, upTo(12)...)
@@ -335,6 +357,21 @@ func TestQuality(t *testing.T) {
 	if r := mustNew(t, two, two, &two, Options{}); r.Quality != QualityControl {
 		t.Errorf("two runs and a control: Quality = %v, want control", r.Quality)
 	}
+	// 31 tasks, and only one of them has more than one run. The noise of one task is
+	// not the noise of the comparison.
+	few := version(with(same(31, 1), []float64{1, 1, 1, 0}, 0))
+	if r := mustNew(t, few, few, nil, Options{}); r.Quality != QualityOneRun {
+		t.Errorf("one task of 31 with repeated runs: Quality = %v, want one run", r.Quality)
+	}
+	// 20 tasks, 11 of them with two runs: more than half.
+	most := version(with(same(20, 1), []float64{1, 0}, upTo(11)...))
+	if r := mustNew(t, most, most, nil, Options{}); r.Quality != QualityRepeated {
+		t.Errorf("11 tasks of 20 with repeated runs: Quality = %v, want repeated runs", r.Quality)
+	}
+	half := version(with(same(20, 1), []float64{1, 0}, upTo(10)...))
+	if r := mustNew(t, half, half, nil, Options{}); r.Quality != QualityOneRun {
+		t.Errorf("10 tasks of 20 with repeated runs: Quality = %v, want one run", r.Quality)
+	}
 }
 
 func TestChecksBetweenTheSides(t *testing.T) {
@@ -361,6 +398,27 @@ func TestChecksBetweenTheSides(t *testing.T) {
 		r := mustNew(t, named("a", "v1", "", "", ""), named("b", "v2", "", "", ""), nil, Options{})
 		if !hasWarning(r, "two agents") {
 			t.Errorf("Warnings = %q, want a warning about two agents", r.Warnings)
+		}
+	})
+	// A task that is in one version only is not used. A version that has no line for
+	// the tasks that it failed looks better. The limit is the limit for lost runs:
+	// 5 points. 100 tasks in the baseline, 95 or 96 of them in the candidate.
+	t.Run("many tasks that only the baseline has are a warning", func(t *testing.T) {
+		r := mustNew(t, version(same(100, 1)), version(same(95, 1)), nil, Options{})
+		if !hasWarning(r, "5 of the 100 tasks of the baseline are not in the candidate") {
+			t.Errorf("Warnings = %q, want a warning about the tasks that are not in the candidate", r.Warnings)
+		}
+	})
+	t.Run("many tasks that only the candidate has are a warning", func(t *testing.T) {
+		r := mustNew(t, version(same(95, 1)), version(same(100, 1)), nil, Options{})
+		if !hasWarning(r, "5 of the 100 tasks of the candidate are not in the baseline") {
+			t.Errorf("Warnings = %q, want a warning about the tasks that are not in the baseline", r.Warnings)
+		}
+	})
+	t.Run("few tasks that only one version has are not a warning", func(t *testing.T) {
+		r := mustNew(t, version(same(100, 1)), version(same(96, 1)), nil, Options{})
+		if len(r.Warnings) != 0 {
+			t.Errorf("Warnings = %q, want none for 4 of 100 tasks", r.Warnings)
 		}
 	})
 	t.Run("different versions and no other fact give no warning", func(t *testing.T) {
@@ -416,15 +474,21 @@ func TestNext(t *testing.T) {
 	if r.Next == nil {
 		t.Fatal("Next = nil for not known")
 	}
-	if math.Abs(r.Next.SmallestChange-0.039420) > 2e-6 || r.Next.Tasks != 173 {
-		t.Errorf("SmallestChange = %.6f, Tasks = %d, want 0.039420 and 173", r.Next.SmallestChange, r.Next.Tasks)
+	// By hand: 2 of 100 tasks go from fail to pass. Mean 0.02, SD^2 = (2 - 100 x 0.0004) / 99 = 0.019798.
+	// Smallest change 0.095218: the part that is not in the data is 0.075218, variance
+	// 0.019798 + 0.075218 x 0.924782 = 0.089358, n x variance 8.9358. Left side 9.5218. Right side
+	// 1.959964 x root(8.9358 + 3.8415) + 0.841621 x root(8.9358) = 7.0060 + 2.5158 = 9.5218.
+	// Tasks for 0.03: variance 0.019798 + 0.01 x 0.99 = 0.029698. 328 tasks: left 9.8400, right 9.8500.
+	// 329 tasks: left 9.8700, right 9.8619. So 329.
+	if math.Abs(r.Next.SmallestChange-0.095218) > 2e-6 || r.Next.Tasks != 329 {
+		t.Errorf("SmallestChange = %.6f, Tasks = %d, want 0.095218 and 329", r.Next.SmallestChange, r.Next.Tasks)
 	}
 	if r.Next.RunsCanHelp {
 		t.Errorf("RunsCanHelp = true with one run for each task: the noise is not measured")
 	}
 	// No margin: there is no size of change that the number of tasks can refer to.
 	r = mustNew(t, version(baseline), version(candidate), nil, Options{})
-	if r.Next == nil || r.Next.Tasks != 0 || math.Abs(r.Next.SmallestChange-0.039420) > 2e-6 {
+	if r.Next == nil || r.Next.Tasks != 0 || math.Abs(r.Next.SmallestChange-0.095218) > 2e-6 {
 		t.Errorf("Next = %+v, want the smallest change only", r.Next)
 	}
 	// Fewer tasks than the minimum.

@@ -6,8 +6,8 @@
   "difference": 0.025,
   "interval": {
     "level": 0.95,
-    "low": -0.114607,
-    "high": 0.200453
+    "low": -0.15498,
+    "high": 0.196924
   },
   "standard_error": 0.044054,
   "margin": null,
@@ -112,8 +112,8 @@
     "difference": 0.3,
     "interval": {
       "level": 0.95,
-      "low": 0.071267,
-      "high": 0.518973
+      "low": 0.02907,
+      "high": 0.474255
     },
     "tasks": 20
   },
@@ -128,7 +128,7 @@
   "lost_runs_counted": null,
   "next": {
     "action": "set_margin",
-    "smallest_change": 0.123422,
+    "smallest_change": 0.325419,
     "change": null,
     "tasks": null,
     "runs_factor": null

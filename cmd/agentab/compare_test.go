@@ -35,10 +35,11 @@ func TestCompareReport(t *testing.T) {
 		{name: "better", args: four, code: exitOK},
 		{name: "worse", args: two, code: exitWorse},
 		{name: "not-different", args: with(two, "--margin", "5"), code: exitOK},
-		{name: "not-known", args: with(four, "--margin", "5"), code: exitNotKnown},
+		{name: "not-known", args: with(four, "--margin", "12"), code: exitNotKnown},
 		{name: "not-known-no-margin", args: four, code: exitNotKnown},
 		{name: "more-tasks", args: with(four, "--margin", "5"), code: exitNotKnown},
 		{name: "few-tasks", args: two, code: exitNotKnown},
+		{name: "not-confirmed", args: two, code: exitNotKnown},
 		{name: "no-difference", args: with(two, "--margin", "5"), code: exitNotKnown},
 		{name: "same-file", args: []string{"--baseline", "runs.jsonl", "--candidate", "./runs.jsonl"}, code: exitNotKnown},
 		// The control.
@@ -192,10 +193,10 @@ func TestCompareOptions(t *testing.T) {
 		args []string
 		want string // the golden file of the case "not-known" with the expected output
 	}{
-		{name: "the options before the files", args: append([]string{"--margin", "5", "--format", "json"}, files...), want: "want.json"},
-		{name: "the options with an equals sign", args: append([]string{"--margin=5", "--format=text"}, files...), want: "want.txt"},
-		{name: "the candidate before the baseline", args: []string{"--candidate", "cand1.jsonl", "cand2.jsonl", "--margin", "5.0", "--baseline", "base1.jsonl", "base2.jsonl"}, want: "want.txt"},
-		{name: "an option for each file", args: []string{"--baseline=base1.jsonl", "--baseline", "base2.jsonl", "--candidate", "cand1.jsonl", "--candidate=cand2.jsonl", "--margin", "5"}, want: "want.txt"},
+		{name: "the options before the files", args: append([]string{"--margin", "12", "--format", "json"}, files...), want: "want.json"},
+		{name: "the options with an equals sign", args: append([]string{"--margin=12", "--format=text"}, files...), want: "want.txt"},
+		{name: "the candidate before the baseline", args: []string{"--candidate", "cand1.jsonl", "cand2.jsonl", "--margin", "12.0", "--baseline", "base1.jsonl", "base2.jsonl"}, want: "want.txt"},
+		{name: "an option for each file", args: []string{"--baseline=base1.jsonl", "--baseline", "base2.jsonl", "--candidate", "cand1.jsonl", "--candidate=cand2.jsonl", "--margin", "12"}, want: "want.txt"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

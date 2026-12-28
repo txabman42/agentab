@@ -1,6 +1,6 @@
 
   verdict      better
-  difference   +50.0 points   (95% interval: +22.2 to +70.1)
+  difference   +50.0 points   (95% interval: +17.1 to +66.8)
   pass rate    22.5% -> 72.5%
   tasks        20 shared by the baseline and the candidate, 2 runs for each task
   noise        two runs of one version differ on 5% (baseline) and 15% (candidate) of

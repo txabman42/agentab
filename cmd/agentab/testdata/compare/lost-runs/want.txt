@@ -2,20 +2,21 @@
   verdict      not known
   cause        The verdict is not the same when each lost run is counted against the
                candidate and when it is counted for the candidate.
-  difference   +30.0 points   (95% interval: +7.1 to +51.9)
+  difference   +30.0 points   (95% interval: +2.9 to +47.4)
   pass rate    15.0% -> 45.0%
   tasks        20 shared by the baseline and the candidate, 2 (baseline) and 1 to 2
                (candidate) runs with a score for each task
   lost runs    baseline: 0 of 40 runs, candidate: 8 of 40 runs (20.0%)
                the difference with each lost run counted
-               against the candidate: +10.0 points (-6.2 to +30.1), not known
-               for the candidate:     +30.0 points (+7.1 to +51.9), better
+               against the candidate: +10.0 points (-11.2 to +28.0), not known
+               for the candidate:     +30.0 points (+2.9 to +47.4), better
   noise        two runs of one version differ on 10% (baseline) and 17% (candidate) of
-               the tasks. This is for the tasks with two runs or more with a score
+               the tasks. This is for the tasks with two runs or more with a score: 20
+               tasks (baseline) and 12 tasks (candidate) of 20
   quality      same tasks, repeated runs, no control. Strong: the noise is measured.
                agentab cannot see if the environment changed.
   missing      Run the lost runs again, or find why they were lost.
-               The smallest change that these data can show: 25.7 points.
+               The smallest change that these data can show: 36.5 points.
   note         The verdict and the interval are for the kind of work that the tasks are
                a sample of, not only for the tasks in the files.
   warning      the baseline has 0.0% lost runs and the candidate has 20.0%. When one

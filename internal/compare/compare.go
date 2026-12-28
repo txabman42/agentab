@@ -48,6 +48,9 @@ const (
 	CauseNoDifference Cause = "no_task_differs"
 	// CauseInterval: the interval holds 0, and it is not inside the margin.
 	CauseInterval Cause = "interval_holds_0"
+	// CauseNotConfirmed: the interval does not hold 0, but the exact test that
+	// exchanges the two versions on each task does not confirm the difference.
+	CauseNotConfirmed Cause = "not_confirmed"
 	// CauseLostRuns: the verdict is not the same when each lost run is counted
 	// against the candidate and when it is counted for the candidate.
 	CauseLostRuns Cause = "lost_runs"
@@ -58,9 +61,11 @@ type Quality int
 
 // The three levels of the comparison quality, from the weakest to the strongest.
 const (
-	// QualityOneRun: some version has one run for each task. The noise is not measured separately.
+	// QualityOneRun: some version has one run for half of the tasks or more. The
+	// noise is not measured separately.
 	QualityOneRun Quality = iota
-	// QualityRepeated: each version has two runs or more for some tasks. The noise is measured.
+	// QualityRepeated: each version has two runs or more for more than half of the
+	// tasks. The noise is measured.
 	QualityRepeated
 	// QualityControl: repeated runs and a control.
 	QualityControl
@@ -194,6 +199,8 @@ func Decide(d stats.Difference, margin float64) (Verdict, Cause) {
 		return NotKnown, CauseNoDifference
 	case margin > 0 && d.Inside(margin):
 		return NotDifferent, CauseNone
+	case d.NotConfirmed:
+		return NotKnown, CauseNotConfirmed
 	case d.Low > 0:
 		return Better, CauseNone
 	case d.High < 0:
@@ -271,7 +278,7 @@ func New(baseline, candidate input.Results, control *input.Results, opts Options
 		r.Warnings = append(r.Warnings, commonWarnings(input.Common(baseline, *control), "baseline", "control")...)
 	}
 
-	r.Quality = quality(*otherSide, r.Candidate, control != nil)
+	r.Quality = quality(*otherSide, r.Candidate, r.Difference.Tasks, control != nil)
 	if r.Verdict == NotKnown {
 		r.Next = next(r)
 	}
@@ -442,9 +449,12 @@ func (s *Side) use(pairs []stats.Pair, candidate bool) {
 	}
 }
 
-func quality(other, candidate Side, control bool) Quality {
+// quality gives the comparison quality. The noise of few tasks is not the noise of
+// the comparison, so "repeated runs" needs two runs or more with a score for more
+// than half of the tasks that are used, in each version.
+func quality(other, candidate Side, tasks int, control bool) Quality {
 	switch {
-	case other.NoiseTasks == 0 || candidate.NoiseTasks == 0:
+	case 2*other.NoiseTasks <= tasks || 2*candidate.NoiseTasks <= tasks:
 		return QualityOneRun
 	case control:
 		return QualityControl
@@ -460,6 +470,7 @@ func next(r Report) *Next {
 	d := r.Difference
 	n := &Next{Action: ActionTasks}
 	if d.SD > 0 {
+		// SmallestChange is 0 when these tasks cannot show a change of any size.
 		n.SmallestChange = d.SmallestChange()
 		if r.Margin > 0 {
 			n.Tasks = d.TasksFor(r.Margin)
@@ -477,7 +488,7 @@ func next(r Report) *Next {
 		n.RunsFactor, n.RunsCanHelp = 0, false
 	case r.Cause == CauseLostRuns:
 		n.Action = ActionRepeatLostRuns
-	case r.Cause == CauseInterval && r.Margin == 0:
+	case (r.Cause == CauseInterval || r.Cause == CauseNotConfirmed) && r.Margin == 0:
 		n.Action = ActionSetMargin
 	case n.RunsCanHelp:
 		n.Action = ActionTasksOrRuns
@@ -535,6 +546,18 @@ func sideWarnings(baseline, candidate input.Results, control *input.Results, r R
 		out = append(out, fmt.Sprintf("the %s has %.1f%% lost runs and the candidate has %.1f%%. "+
 			"When one version loses more runs, the versions can fail in different ways, and the difference can be wrong", otherName, 100*a, 100*b))
 	}
+	// A task that is in one version only is not used. If a version has no line for
+	// the tasks that it failed, it looks better. agentab cannot see why a task is absent.
+	absent := func(count int, has, hasNot string) {
+		total := count + r.Difference.Tasks + r.NoScore
+		if count == 0 || float64(count)/float64(total) < lostWarning-1e-12 {
+			return
+		}
+		out = append(out, fmt.Sprintf("%d of the %d tasks of the %s are not in the %s (%.1f%%). They are not used. "+
+			"If a version has no result for the tasks where it failed, the difference is wrong", count, total, has, hasNot, 100*float64(count)/float64(total)))
+	}
+	absent(r.OnlyBaseline, otherName, "candidate")
+	absent(r.OnlyCandidate, "candidate", otherName)
 	var uneven []string
 	check := func(name string, res input.Results) {
 		counts := make([]int, 0, len(res.Tasks))

@@ -87,7 +87,7 @@ func CompareText(w io.Writer, r compare.Report) error {
 		line("drift", fmt.Sprintf("%s   (95%% interval: %s to %s)", signedPoints(r.Drift.Mean), signed(r.Drift.Low), signed(r.Drift.High)))
 		paragraph("", fmt.Sprintf("the control against the baseline on %d tasks: the same version at two different times", r.Drift.Tasks))
 	}
-	paragraph("quality", qualityText(r.Quality))
+	paragraph("quality", qualityText(r.Quality, otherSide.NoiseTasks > 0 && r.Candidate.NoiseTasks > 0))
 	if r.Next != nil {
 		name := "missing"
 		for _, text := range nextLines(r) {
@@ -130,6 +130,9 @@ func causeText(r compare.Report) string {
 		return "No task has a different score in the two versions. These data cannot show how large a difference can be."
 	case compare.CauseLostRuns:
 		return "The verdict is not the same when each lost run is counted against the candidate and when it is counted for the candidate."
+	case compare.CauseNotConfirmed:
+		return "The interval does not hold 0, but the exact test does not confirm the difference. " +
+			"When few tasks carry the difference, the interval alone is not sufficient."
 	}
 	if r.Margin > 0 {
 		return "The interval holds 0 and it is not inside the margin. With these data, the candidate can be better, worse, or not different."
@@ -212,18 +215,36 @@ func noiseLine(r compare.Report, a compare.Side, other string) string {
 		text = fmt.Sprintf("%s%s (%s) and %s (candidate)%s.", what, one(a), other, one(b), unit)
 	}
 	if a.NoiseTasks < r.Difference.Tasks && a.NoiseTasks > 0 || b.NoiseTasks < r.Difference.Tasks && b.NoiseTasks > 0 {
-		text += " This is for the tasks with two runs or more with a score."
+		count := func(n int) string {
+			if n == 1 {
+				return "1 task"
+			}
+			return fmt.Sprintf("%d tasks", n)
+		}
+		switch {
+		case b.NoiseTasks == 0:
+			text += fmt.Sprintf(" This is for the %s with two runs or more with a score.", count(a.NoiseTasks))
+		case a.NoiseTasks == 0:
+			text += fmt.Sprintf(" This is for the %s with two runs or more with a score.", count(b.NoiseTasks))
+		default:
+			text += fmt.Sprintf(" This is for the tasks with two runs or more with a score: %s (%s) and %s (candidate) of %d.",
+				count(a.NoiseTasks), other, count(b.NoiseTasks), r.Difference.Tasks)
+		}
 	}
 	return strings.TrimSuffix(text, ".")
 }
 
-// qualityText is the statement of the comparison quality.
-func qualityText(q compare.Quality) string {
+// qualityText is the statement of the comparison quality. someRepeated says that
+// each version has a task with two runs or more.
+func qualityText(q compare.Quality, someRepeated bool) string {
 	switch q {
 	case compare.QualityControl:
 		return "same tasks, repeated runs, control. Strongest: the noise is measured, and the candidate and the control ran in the same environment."
 	case compare.QualityRepeated:
 		return "same tasks, repeated runs, no control. Strong: the noise is measured. agentab cannot see if the environment changed."
+	}
+	if someRepeated {
+		return "same tasks, repeated runs for half of the tasks or fewer. Valid, but the interval is wide. The noise is measured on few tasks only."
 	}
 	return "same tasks, one run for each task. Valid, but the interval is wide. The noise is not measured separately."
 }
@@ -255,7 +276,7 @@ func nextLines(r compare.Report) []string {
 		case n.RunsCanHelp:
 			text += fmt.Sprintf(", or these %d tasks with about %.1f times the runs for each task.", tasks, n.RunsFactor)
 		case r.Difference.NoiseKnown:
-			text += ". More runs for each task cannot make these tasks sufficient: the difference changes too much from task to task."
+			text += ". More runs for each task cannot make these tasks sufficient: more tasks are necessary."
 		default:
 			text += "."
 		}
@@ -269,9 +290,18 @@ func nextLines(r compare.Report) []string {
 
 // signed writes a difference in points with its sign and one decimal place, without the unit.
 func signed(x float64) string {
-	text := fmt.Sprintf("%+.1f", 100*x)
-	if text == "-0.0" || text == "+0.0" {
+	if x == 0 {
 		return "0.0"
+	}
+	// A number that is not 0 keeps its sign. It gets more decimal places, up to
+	// three, when it is too small for one: an end of the interval at 0.0004 must not
+	// read as 0.0, because the verdict depends on its side of 0.
+	text := ""
+	for digits := 1; digits <= 3; digits++ {
+		text = fmt.Sprintf("%+.*f", digits, 100*x)
+		if strings.Trim(text, "+-0.") != "" {
+			break
+		}
 	}
 	return text
 }

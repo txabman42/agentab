@@ -1,6 +1,6 @@
 
   verdict      not different (any difference is smaller than the margin of 5.0 points)
-  difference   0.0 points   (95% interval: -1.2 to +1.2)
+  difference   0.0 points   (95% interval: -1.4 to +1.4)
   pass rate    50.0% -> 50.0%
   margin       5.0 points
   tasks        400 shared by the baseline and the candidate, 1 run for each task
