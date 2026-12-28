@@ -9,7 +9,11 @@ for a trial number also gets such a line, so each file has all tasks.
 
 The words of the data source are submission (version) and trial (run).
 
-Usage: python3 -I to_plain.py INDEX.json.gz OUT_FOLDER
+A third argument is a filter: a file with one task identifier on each line. Only
+these tasks are written. compare_check.py uses it, so that agentab and the
+reference script use the same tasks.
+
+Usage: python3 -I to_plain.py INDEX.json.gz OUT_FOLDER [TASKS_FILE]
 """
 import gzip
 import json
@@ -17,8 +21,10 @@ import os
 import sys
 
 
-def convert(index_path, out_folder):
-    """Write the plain files and return their paths in the order of the trial numbers."""
+def convert(index_path, out_folder, only=None):
+    """Write the plain files and return their paths in the order of the trial numbers.
+
+    only: a set of task identifiers. If it is given, only these tasks are written."""
     raw = open(index_path, "rb").read()
     if raw[:2] == b"\x1f\x8b":
         raw = gzip.decompress(raw)
@@ -30,7 +36,7 @@ def convert(index_path, out_folder):
         if key in rewards:
             sys.exit("%s: task %s has trial %s two times" % (index_path, key[0], key[1]))
         rewards[key] = s.get("reward")
-    tasks = sorted({task for task, _ in rewards})
+    tasks = sorted({task for task, _ in rewards if only is None or task in only})
     trials = sorted({trial for _, trial in rewards})
     os.makedirs(out_folder, exist_ok=True)
     paths = []
@@ -50,7 +56,11 @@ def convert(index_path, out_folder):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
+    if len(sys.argv) not in (3, 4):
         sys.exit(__doc__)
-    for p in convert(sys.argv[1], sys.argv[2]):
+    keep = None
+    if len(sys.argv) == 4:
+        with open(sys.argv[3], encoding="utf-8") as f:
+            keep = {line.strip() for line in f if line.strip()}
+    for p in convert(sys.argv[1], sys.argv[2], keep):
         print(p)

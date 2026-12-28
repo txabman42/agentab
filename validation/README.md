@@ -1,6 +1,6 @@
 # Validation
 
-This folder holds the evidence for the numbers in the documents. It also holds a second, independent implementation of the comparison. The tests of agentab will compare the Go code with it. The scripts use the words of the data source: a submission is a version, and a trial is a run.
+This folder holds the evidence for the numbers in the documents. It also holds a second, independent implementation of the comparison, and the checks that compare agentab with it. The scripts use the words of the data source: a submission is a version, and a trial is a run.
 
 ## `tau2/`: the reference check on public results
 
@@ -16,9 +16,11 @@ The data are not in this repository. `fetch.sh` downloads the small result index
 | `one_run_trap.py` | Measures the difference between two single runs of the same version. |
 | `unit_check.py` | Compares two methods where the mean difference is 0 by construction: the task as the unit, and each pair of runs as the unit. |
 | `check_output.txt`, `one_run_trap_output.txt`, `unit_check_output.txt` | The recorded outputs. |
-| `to_plain.py` | Converts one result index to the plain format of agentab: one file for each trial number. |
+| `to_plain.py` | Converts one result index to the plain format of agentab: one file for each trial number. With a list of tasks, it writes only these tasks. |
 | `noise_check.sh`, `noise_check.py` | Run `agentab noise` on each version and compare the numbers with the recorded outputs. |
 | `noise_check_output.txt` | The recorded output of `noise_check.py`. |
+| `compare_check.sh`, `compare_check.py` | Run `agentab compare` on pairs of versions: against the second implementation, and where the mean difference is 0 by construction. |
+| `compare_check_output.txt` | The recorded output of `compare_check.py`. |
 
 Run it:
 
@@ -46,6 +48,37 @@ The limits are applied to the recorded numbers as they are. Most of the recorded
 
 The three versions outside the limit (by 1.1 to 1.8 points) show the error of `one_run_trap.py`, not an error of agentab. That script uses 4,000 random draws, so its shares have an error of about 0.8 points, and its output is rounded. For these three versions, `noise_check.py` runs the same method with 100,000 draws, and the result then agrees with agentab to 0.2 points. The recorded output shows the numbers.
 
+## The comparison of agentab against the reference
+
+```sh
+sh validation/tau2/compare_check.sh
+```
+
+It needs Go, and it takes about 2 minutes. It runs the `agentab` command about 40,000 times, each time on files that the script writes.
+
+**The second implementation.** `check.py` gives the difference and its standard error for 5 pairs of versions (the lines `Exact values` of `check_output.txt`). agentab gives the same two numbers to 5 decimal places for the 5 pairs. The reference uses the tasks that have two runs or more with a score in each of the two versions, so the converter gets these tasks as a filter. For 4 pairs these are all 97 tasks. For the pair `gpt-5-5` and `gpt-5-6-sol` they are 93 tasks. Without the filter, agentab uses 96 tasks for that pair (each task that has a run with a score in the two versions), and gives +2.1 points where the reference gives +3.0 on its 93 tasks.
+
+**The interval is not the same, on purpose.** The reference uses the difference plus and minus 1.96 standard errors. agentab uses the interval of [ADR 0011](../docs/adr/0011-the-interval-method.md), which is wider for about 100 tasks:
+
+| Pair | Difference | Interval of the reference | Interval of agentab | Verdict of agentab (no margin) |
+|---|---|---|---|---|
+| `claude-opus-4-8` to `claude-opus-5` | +9.0 | +1.1 to +16.9 | +0.8 to +16.8 | `better` |
+| `claude-opus-4-7` to `claude-opus-4-8` | -0.5 | -4.6 to +3.6 | -4.8 to +3.8 | `not known` |
+| `gpt-5-5` to `gpt-5-6-sol` (96 tasks, 43 lost runs) | +2.1 | (93 tasks: -2.1 to +8.1) | -3.5 to +7.6 | `not known` |
+| `grok-4-fast` to `grok-4-1-fast` | -1.8 | -5.9 to +2.3 | -6.8 to +2.7 | `not known` |
+| `claude-opus-5` to `qwen3-8-max` | +6.4 | -0.6 to +13.5 | -0.8 to +13.5 | `not known` |
+
+**The invariant on real results.** The two comparisons of `unit_check.py`, where the mean difference is 0 by construction, with 5,000 comparisons for each line. Each comparison is one run of the agentab command.
+
+| Comparison | agentab says `better` or `worse` | The interval of the reference excludes 0 |
+|---|---|---|
+| A version against itself, 4 versions, 20,000 comparisons | 3.9% (3.0% to 4.7% for one version) | 5.4% |
+| A real pair with exchanged versions, 4 pairs, 20,000 comparisons | 4.1% (2.8% to 5.4% for one pair) | 5.8% |
+
+The limit is 6.0% over all comparisons of one type ([`docs/testing.md`](../docs/testing.md)). agentab is below the planned 5%: with 74 to 97 tasks it is more careful than the plan ([ADR 0011](../docs/adr/0011-the-interval-method.md)).
+
+**The rule for lost runs.** agentab compares all 136 pairs of the 17 versions. In 91 pairs, one of the two versions has a lost run. In 67 of these 91, the interval from the runs with a score excludes 0. The rule for lost runs ([ADR 0013](../docs/adr/0013-lost-runs-in-a-comparison.md)) changes the verdict to `not known` in 8 of the 67. Some of these pairs ran with different commits of the benchmark, so their verdicts are not results about the versions. They only show how frequently the rule changes a verdict on real data.
+
 ## What the recorded outputs show
 
 | Finding | Where |
@@ -63,7 +96,8 @@ The three versions outside the limit (by 1.1 to 1.8 points) show the error of `o
 - Some versions ran three months apart. A change in the environment between the two dates is possible, and these data cannot show it.
 - The false alarm table uses 600 comparisons for each cell. Thus each cell has an error of about 1 point, and single cells are above 6%.
 - The columns for 50 to 1,600 tasks in `check_output.txt` draw from the same 97 tasks again and again. They show what more tasks of the same kind would give. They are not a measurement on 1,600 different tasks.
-- The reference uses a simple interval (the normal multiplier 1.96). `unit_check_output.txt` shows that this is a little too narrow for about 100 tasks: some rows are above 6%. The method of agentab must do better (see `docs/testing.md`).
+- The reference uses a simple interval (the normal multiplier 1.96). `unit_check_output.txt` shows that this is a little too narrow for about 100 tasks: some rows are above 6%. The interval of agentab is wider, and `compare_check_output.txt` shows its rates on the same comparisons.
+- The comparisons of the invariant draw runs from one fixed set of 74 to 97 tasks. They are not a sample of new tasks, so no limit is set for one pair alone.
 
 ## Rules for this folder
 
