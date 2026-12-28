@@ -63,6 +63,10 @@ func run(args []string, stdout, stderr io.Writer) int {
 
 // runNoise executes the noise command and returns the exit code.
 func runNoise(args []string, stdout, stderr io.Writer) int {
+	if len(args) == 1 && (args[0] == "-h" || args[0] == "--help") {
+		_, _ = fmt.Fprint(stdout, usage)
+		return exitOK
+	}
 	files, format, err := noiseArgs(args)
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "agentab noise: %s\n%s", report.Printable(err.Error()), noiseUsage)

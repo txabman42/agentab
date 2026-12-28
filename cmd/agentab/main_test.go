@@ -17,6 +17,8 @@ func TestRun(t *testing.T) {
 		{name: "version", args: []string{"version"}, wantCode: exitOK, wantStdout: "agentab dev\n"},
 		{name: "help", args: []string{"help"}, wantCode: exitOK, wantStdout: "Usage:"},
 		{name: "help option", args: []string{"--help"}, wantCode: exitOK, wantStdout: "Usage:"},
+		{name: "help option of the noise command", args: []string{"noise", "--help"}, wantCode: exitOK, wantStdout: "agentab noise FILE"},
+		{name: "short help option of the noise command", args: []string{"noise", "-h"}, wantCode: exitOK, wantStdout: "agentab noise FILE"},
 		{name: "no arguments", args: nil, wantCode: exitError, wantStderr: "Usage:"},
 		{name: "unknown command", args: []string{"nothing"}, wantCode: exitError, wantStderr: "Usage:"},
 		{name: "too many arguments", args: []string{"version", "more"}, wantCode: exitError, wantStderr: "Usage:"},
