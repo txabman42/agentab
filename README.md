@@ -29,7 +29,7 @@ $ agentab compare --baseline base/run0.jsonl base/run1.jsonl base/run2.jsonl bas
                   --candidate cand/run0.jsonl cand/run1.jsonl cand/run2.jsonl cand/run3.jsonl
 
   verdict      better
-  difference   +9.0 points   (95% interval: +0.8 to +16.8)
+  difference   +9.0 points   (95% interval: +0.2 to +17.2)
   pass rate    39.7% -> 48.7%
   baseline     version claude-opus-4-8_sierra_2026-08-04
   candidate    version claude-opus-5_sierra_2026-08-04
@@ -55,7 +55,7 @@ There are four verdicts:
 
 An error (a wrong option, or input that is not a comparison) gives exit code 3 and no report.
 
-**The margin** is the smallest difference that is important to you, in points: `--margin 3` is 3 points. There is no default. With a margin, a `not known` says how many tasks or runs are necessary. This is the real output for a second pair, where the versions are almost the same:
+**The margin** is the smallest difference that is important to you, in points: `--margin 3` is 3 points. It is a number from 0.1 to 100. There is no default. With a margin, a `not known` says how many tasks or runs are necessary. This is the real output for a second pair, where the versions are almost the same:
 
 ```
 $ agentab compare --baseline ... --candidate ... --margin 3
@@ -63,14 +63,14 @@ $ agentab compare --baseline ... --candidate ... --margin 3
   verdict      not known
   cause        The interval holds 0 and it is not inside the margin. With these data,
                the candidate can be better, worse, or not different.
-  difference   -0.5 points   (95% interval: -4.8 to +3.8)
+  difference   -0.5 points   (95% interval: -6.0 to +5.0)
   pass rate    40.2% -> 39.7%
   margin       3.0 points
   ...
-  missing      The smallest change that these data can show: 5.9 points.
-               To show a change of 3.0 points (the margin): about 375 tasks with the
-               runs of these files, or these 97 tasks with about 3.9 times the runs for
-               each task.
+  missing      The smallest change that these data can show: 8.4 points.
+               To show a change of 3.0 points (the margin): about 476 tasks with the
+               runs of these files. More runs for each task cannot make these tasks
+               sufficient: more tasks are necessary.
 ```
 
 **The control.** The runs of the baseline are frequently older than the runs of the candidate, and the environment can change in that time (the model behind an API, a tool, the scoring). Run the baseline again together with the candidate, and give these new runs with `--control`. The verdict then comes from the candidate against the control, and the output shows the drift: the old runs of the baseline against the new runs.
@@ -83,13 +83,14 @@ $ agentab compare --baseline ... --candidate ... --margin 3
 - **Tasks that only one version has are not used.** They are counted and shown.
 - **Lost runs are not scores.** The output also shows the difference with each lost run counted against the candidate, and for the candidate. If the verdict is not the same in these two cases, the verdict is `not known`.
 - **`not known` by rule:** fewer than 10 tasks, no task with a difference between the two versions, or the same file (or the same run of a runner) for the two versions.
-- **Warnings:** the same `version` for the two sides, a different `agent`, a large difference in lost runs, tasks with different numbers of runs.
+- **An exact test for few tasks.** When the interval does not hold 0, agentab also exchanges the two versions on each task in all possible ways and counts how frequently a difference of this size comes by chance. If that is more than 5%, the verdict is `not known`. An interval alone says `better` or `worse` too frequently when few tasks carry the difference.
+- **Warnings:** the same `version` for the two sides, a different `agent`, a large difference in lost runs, tasks with different numbers of runs, and 5% or more of the tasks of one version that the other version does not have. If a runner writes no result for a task that failed, agentab cannot see it: give each version a result for each task.
 
 ### Limits of the comparison
 
 - **The verdict is for the kind of work that the tasks are a sample of.** The interval is wider than the interval of a tool that answers only for the tasks in the files. If your tasks are not like the real use of the agent, the verdict does not extend to the real use.
-- **With about 100 tasks or fewer, agentab is more careful than the planned 5%.** The interval has a part for what a small sample cannot show: a candidate that breaks few tasks and is a little better on many others. In the simulation tests with 100 tasks and no true difference, agentab says `better` or `worse` in 1.3% to 5.3% of the comparisons. The plan was 4.0% to 6.0%, and this rule of the tests does not hold yet ([ADR 0011](docs/adr/0011-the-interval-method.md)). So a true difference is found less frequently than with a simple interval. With 100 tasks and a true difference of 10 points, agentab says `better` or `worse` in about 78% of the comparisons (the mean of 70 shapes of data in the simulation). With 50 tasks: 46%. With 20 tasks: 12%.
-- **Small changes need many tasks.** In the public results, 97 tasks with 4 runs each can show a change of 6 to 11 points (the number depends on the pair of versions). A smaller change gives `not known` in most comparisons.
+- **agentab is more careful than the planned 5%.** The interval adds to the data what a sample cannot show: a candidate that breaks few tasks and is a little better on many others. In the simulation tests with no true difference, agentab says `better` or `worse` in 1.9% of the comparisons with 100 tasks, and in 3.4% with 400 tasks (the mean of 140 shapes of data for each). On the public results it is 1.3% to 1.8%. The tests have a rule against a method that is too careful (4.0% or more in 80 shapes), and this rule does not hold: 56 shapes are below it ([ADR 0011](docs/adr/0011-the-interval-method.md) has the numbers and the options). So a true difference is found less frequently than with a simple interval. With 100 tasks and a true difference of 10 points, agentab says `better` or `worse` in about 73% of the comparisons (the mean of 70 shapes of data in the simulation). With 50 tasks: 33%. With 20 tasks: 2.5%.
+- **Small changes need many tasks.** In the public results, 97 tasks with 4 runs each can show a change of 8 to 13 points (the number depends on the pair of versions). A smaller change gives `not known` in most comparisons.
 - **It cannot see a change of the environment** unless you give a control.
 - **Many comparisons add false alarms.** If you compare 20 candidates and keep the best one, or you look many times and stop when the result is good, the rate of false alarms is higher than 5%. agentab has no protection against this today. Run the winner again against the baseline, with new runs.
 - **Lost runs are counted in the worst case.** With many lost runs the verdict is `not known` almost always.
@@ -162,8 +163,9 @@ agentab reads files and gives a verdict. You decide what to do with the verdict.
 A tool that gives verdicts must prove them.
 
 - **The task is the unit.** Ten runs of one task do not count as ten tasks. This is important: in the public results, a method that counts runs as tasks reports a difference in up to 19% of the comparisons where there is none on average. You can reproduce this number.
-- **Each claim has a test before it is on this page as a fact.** The main one: when the candidate is not better and not worse on average, agentab says `better` or `worse` in not more than about 5% of the comparisons. A simulation with 2,198 shapes of data tests it (`make prove`, about 3 minutes): few and many tasks, one and many runs, scores near 0 and near 1, lost runs, a change of the environment, and a candidate that breaks few tasks and is a little better on many others. In each shape with no true difference, the interval of agentab excludes 0 in not more than 5.5% of 10,000 comparisons. [ADR 0011](docs/adr/0011-the-interval-method.md) has the results of the methods that were not selected.
-- **The same test on real results.** For four public versions, the runs of a version are divided into two parts and compared: agentab says `better` or `worse` in 3.9% of 20,000 comparisons. For four real pairs with the versions exchanged at random on each task: 4.1%.
+- **Each claim has a test before it is on this page as a fact.** The main one: when the candidate is not better and not worse on average, agentab says `better` or `worse` in not more than about 5% of the comparisons. A simulation with 2,266 shapes of data tests it (`make prove`, about 4 minutes): few and many tasks, one and many runs, scores near 0 and near 1, lost runs, a change of the environment, and a candidate that breaks few tasks and is a little better on many others. In each shape with no true difference, agentab says `better` or `worse` in not more than 5.0% of 10,000 comparisons. [ADR 0011](docs/adr/0011-the-interval-method.md) has the results of the methods that were not selected.
+- **The same test on real results.** For four public versions, the runs of a version are divided into two parts and compared: agentab says `better` or `worse` in 1.3% of 20,000 comparisons. For four real pairs with the versions exchanged at random on each task: 1.8%.
+- **An independent review looks for wrong verdicts.** A reviewer who did not write the code looks for data that give a confident wrong verdict. The review of the comparison found three such shapes of data. The method changed, and the shapes are now part of the simulation ([ADR 0018](docs/adr/0018-the-changes-after-the-review-of-m2.md)).
 - **A second implementation checks the numbers.** A small Python script in [`validation/`](validation/), written before the Go code and with no shared code, calculates the difference and its standard error. agentab gives the same numbers to 5 decimal places for five pairs of public versions. For the noise report, the numbers of agentab agree with the reference for the 17 public versions, with three differences that come from the random draws of the reference ([`validation/README.md`](validation/README.md)).
 - **`not known` is a valid answer.** agentab does not give a verdict that the data cannot support.
 - **What is not proved yet:** the rule "not too careful" of the tests (see [Limits of the comparison](#limits-of-the-comparison)), and the method on a second data set.
@@ -190,13 +192,13 @@ bin/agentab compare --baseline validation/tau2/out/plain/claude-opus-4-8_sierra_
                     --candidate validation/tau2/out/plain/claude-opus-5_sierra_2026-08-04/run*.jsonl
 ```
 
-`noise_check.sh` converts the public results to plain files, one folder for each version. To run the checks of `compare` on the public results (the second implementation, and the 40,000 comparisons with no true difference, about 2 minutes):
+The second command (`noise_check.sh`) converts the public results to plain files, one folder for each version, runs `agentab noise` on each of the 17 versions, and compares the numbers with the reference. The third command prints the noise report of this page. The fourth command prints the comparison at the top of this page.
+
+To run the checks of `compare` on the public results (the second implementation, and the 40,000 comparisons with no true difference, about 2 minutes):
 
 ```sh
 sh validation/tau2/compare_check.sh
 ```
-
-The second command converts the public results to plain files, runs `agentab noise` on each of the 17 versions, and compares the numbers with the reference. The third command prints the report at the top of this page.
 
 ## Status
 

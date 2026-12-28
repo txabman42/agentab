@@ -1,6 +1,6 @@
 # How we know that agentab is right
 
-Status: this is the method, and the repository has a test for each claim (C1 to C11). All limits hold today, with one exception: the rule "not too careful" fails in 12 of its 80 cells, so `make prove` fails ([Result today](#result-today)). The check on a second public data set is not done.
+Status: this is the method, and the repository has a test for each claim (C1 to C11). All limits hold today, with one exception: the rule "not too careful" fails in 56 of its 80 cells, so `make prove` fails ([Result today](#result-today)). An independent review found three shapes of data where the first method gave wrong verdicts. The method changed, and the shapes are now cells of the grid ([ADR 0018](adr/0018-the-changes-after-the-review-of-m2.md)). The check on a second public data set is not done.
 
 A tool that gives verdicts must prove its verdicts. A wrong `better` costs the user more than no answer. This document lists the claims that agentab makes and the test for each one.
 
@@ -80,6 +80,7 @@ The sets of cells:
 | The differences cancel without symmetry | tasks x runs x (`break5`, `break2`), scores 0 and 1, no lost runs: 70 cells | C1 |
 | Lost runs | tasks x runs (2/2, 4/4, 4/2) x mean (0.30, 0.90) x types x (`same`, `swapped`) x the two cases with lost runs: 240 cells | C1 |
 | Continuous score | tasks x runs (1/1, 4/4, 4/1) x mean (0.30, 0.90) x types x (`same`, `swapped`): 120 cells | C1 |
+| The shapes of the review of M2 | Shapes with no difference on average that an independent review found outside the grid: few tasks break and all others get a little better with little noise, each task changes fully (with scores of 0 and 1, and with scores near them), and equal versions with many more runs for one version. [ADR 0018](adr/0018-the-changes-after-the-review-of-m2.md) has each cell: 68 cells | C1 |
 | Change of the environment | tasks (50, 100, 400) x runs 4/4 x mean (0.30, 0.90), `equal` tasks, equal versions. The runs of the candidate and of the control have a probability that is higher by 0.03, 0.05, or 0.08 than the runs of the baseline. The control has the same number of runs as the candidate: 18 cells | C7 |
 
 #### The limits
@@ -88,10 +89,10 @@ Each cell has 10,000 simulated comparisons. A true rate of 5% is then measured w
 
 | Claim | Limit in each cell |
 |---|---|
-| C1 | `better` plus `worse` in not more than 6.0%. The count is: the interval, from the runs with a score, does not hold 0. This is the verdict with no margin, before the rule for lost runs. It is the larger number of the two ([ADR 0010](adr/0010-the-test-grid-of-the-comparison.md)) |
+| C1 | `better` plus `worse` in not more than 6.0%. The count is: the verdict is `better` or `worse` with no margin, from the runs with a score, before the rule for lost runs. This is the larger number: the margin and the rule for lost runs only take verdicts away ([ADR 0010](adr/0010-the-test-grid-of-the-comparison.md), [ADR 0018](adr/0018-the-changes-after-the-review-of-m2.md)) |
 | C2 | An interval that does not hold the true difference in not more than 6.0%. A comparison with no interval (`not known`) does not count as a miss. |
 | C3 | `not different` in not more than 3.2%, in the cells with a shift of 0.05 or 0.10 |
-| C5 | In the cells with 100 tasks, 4/4 runs, a mean of 0.30 or 0.50, and a shift of 0.05 (4 cells): take the median of the number of tasks that agentab gives as necessary to show a change of the size of the margin. Simulate a shift of 0.05 with that number of tasks. The verdict is `better` in 70% to 90% of the comparisons. |
+| C5 | In the cells with 100 tasks, 4/4 runs, a mean of 0.30 or 0.50, and a shift of 0.05 (4 cells): take the median of the number of tasks that agentab gives as necessary to show a change of the size of the margin. Simulate a shift of 0.05 with that number of tasks. The verdict is `better` in 70% to 90% of the comparisons. In the other 66 cells with 100 tasks and a shift of 0.05, the same procedure finds the change in 70% or more (`make prove` only, [ADR 0018](adr/0018-the-changes-after-the-review-of-m2.md)). |
 | C7 | With a control: `better` plus `worse` in not more than 6.0% |
 | C10 | One version, 50 tasks or more, 2, 4, or 10 runs for each task, all values of the mean, the two types of task (90 cells). Count only the comparisons where the report gives the size. A cell with fewer than 1,000 such comparisons has no limit. In each other cell, a new pair of single runs has a difference larger than the reported size in not more than 7.0% of the comparisons, and a difference smaller than the reported size in not more than 97.0%. In the cells with 100 tasks or more and a mean of 0.30 or 0.50, the report gives the size in each comparison. ([ADR 0007](adr/0007-the-limit-of-claim-c10.md) gives the reason for this text.) |
 | C11 | The cells and the data of C10. Count only the comparisons where the report gives the share "3 points or more". A cell with fewer than 1,000 such comparisons has no limit. The true share of a cell is the share of new pairs of single runs that differ by 3 points or more. The reported share is the mean of the shares in the reports. In each other cell, the reported share is not more than 3.0 points below the true share. In the cells with 100 tasks or more and a mean of 0.30 or 0.50, it is also not more than 3.0 points above the true share. ([ADR 0010](adr/0010-the-test-grid-of-the-comparison.md)) |
@@ -107,26 +108,28 @@ Rules for these tests:
 
 #### Result today
 
-`make prove` runs the 2,198 cells of the comparison and the 90 cells of the noise report. The highest rate of each claim, in 10,000 comparisons for each cell:
+`make prove` runs the 2,266 cells of the comparison and the 90 cells of the noise report. The highest rate of each claim, in 10,000 comparisons for each cell:
 
 | Claim | Cells | Highest rate | Limit | Result |
 |---|---|---|---|---|
-| C1, main cells | 700 | 5.48% | 6.0% | holds |
-| C1, the differences cancel without symmetry | 70 | 5.30% | 6.0% | holds |
-| C1, lost runs | 240 | 5.27% | 6.0% | holds |
-| C1, continuous score | 120 | 5.18% | 6.0% | holds |
-| C2 | 1,050 | 5.58% | 6.0% | holds |
-| C3 | 700 | 1.88% | 3.2% | holds |
-| C5 | 4 | `better` in 79.5% to 81.8% | 70% to 90% | holds |
-| C7 | 18 | 4.95% | 6.0% | holds |
-| Not too careful: the rate of C1 is 4.0% or more | 80 | 12 cells are below 4.0% (1.32% to 3.93%) | 4.0% | **does not hold** |
+| C1, main cells | 700 | 4.93% | 6.0% | holds |
+| C1, the differences cancel without symmetry | 70 | 4.20% | 6.0% | holds |
+| C1, lost runs | 240 | 4.79% | 6.0% | holds |
+| C1, continuous score | 120 | 4.38% | 6.0% | holds |
+| C1, the shapes of the review of M2 | 68 | 4.38% | 6.0% | holds |
+| C2 | 1,050 | 5.19% | 6.0% | holds |
+| C3 | 700 | 1.77% | 3.2% | holds |
+| C5, the 4 cells of the claim | 4 | `better` in 80.7% to 83.2% | 70% to 90% | holds |
+| C5, the lower limit in all cells with 100 tasks and a shift of 0.05 | 70 | found in 79.4% to 91.0% | 70% or more | holds |
+| C7 | 18 | 4.18% | 6.0% | holds |
+| Not too careful: the rate of C1 is 4.0% or more | 80 | 56 cells are below 4.0% (0.00% to 3.99%) | 4.0% | **does not hold** |
 | Not too careful: no `not known` by a rule | 80 | 0 | 0 | holds |
 
 No cell needed the second run with 100,000 comparisons.
 
-The 12 cells that are below 4.0% have 100 tasks. The 40 cells with 400 tasks are at 4.09% to 5.46%. The cause is the part of the interval that keeps C1 in the cells where the differences cancel without symmetry: with 100 tasks, that part is wide. No method that was tried keeps the two rules together ([ADR 0011](adr/0011-the-interval-method.md) has the table). The limit did not change. The owner of the project decides what changes: the rule, or the method.
+The rule "not too careful" fails in 38 of its 40 cells with 100 tasks (the rates are 0.00% to 4.08%) and in 18 of its 40 cells with 400 tasks (0.17% to 4.81%). Before the review of M2, the first method failed it in 12 cells with 100 tasks. That method gave wrong verdicts in the shapes of the review, in up to 14% of the comparisons. The method that corrects this adds more to the interval for what a sample cannot show, and an exact test for few tasks. So agentab is now more careful than the planned rate: with no difference, `better` or `worse` comes in 1.9% of the comparisons with 100 tasks and in 3.4% with 400 tasks (the mean of the main cells). No method that was tried keeps the limit of C1 and the floor together ([ADR 0011](adr/0011-the-interval-method.md) has the tables). The limit did not change. The owner of the project decides what changes: the rule, or the method.
 
-In the cells with lost runs, the rule for lost runs changes almost all verdicts to `not known`: the final verdict is `better` or `worse` in 0.05% of the comparisons on average. This is the cost of the rule ([ADR 0013](adr/0013-lost-runs-in-a-comparison.md)).
+In the cells with lost runs, the rule for lost runs changes almost all verdicts to `not known`: the final verdict is `better` or `worse` in 0.01% of the comparisons on average. This is the cost of the rule ([ADR 0013](adr/0013-lost-runs-in-a-comparison.md)).
 
 ### 3. Real data
 
@@ -152,9 +155,10 @@ A test that cannot fail is not evidence. For each change of the statistics, the 
 
 | Change | The test that must fail |
 |---|---|
-| Count each pair of runs as an independent unit (ignore the task as the unit) | C1 in the `swapped` cells, and the real pair with exchanged versions. The `same` cells do not find this error. Measured: C1 is 14% to 15% in the 5 `swapped` cells with `mixed` tasks, 4/4 runs, and a mean of 0.50, which are in the small set of `make check`. On the public data, the real pairs with exchanged versions give 11.6% (limit 6.0%), and a version against itself gives 4.7%, which does not find the error. |
-| Make the interval narrower (a smaller multiplier) | C1 and C2. Measured with the multiplier 1.645: in the small set of `make check`, C1 fails in 5 cells, C2 in 3 cells, and C7 in 1 cell (6.1% to 9.4% in 100,000 comparisons). On the public data: 7.4% and 9.2% (limit 6.0%). |
-| Compare the versions without pairing by task | C5 (the necessary number of tasks is wrong), and the second implementation. Measured, with the tasks of the candidate moved by one position: C5 fails in 2 of its 4 cells (`better` in 92.6% and 95.5%, limit 70% to 90%), and the standard error is different from the second implementation for the 5 pairs. |
+| Count each pair of runs as an independent unit (ignore the task as the unit) | C1 in the `swapped` cells, and the real pair with exchanged versions. The `same` cells do not find this error. Measured: C1 is 10.3% to 14.1% in the 5 `swapped` cells with `mixed` tasks, 4/4 runs, and a mean of 0.50, which are in the small set of `make check`, and C5 fails in its 4 cells (`better` in 93.8% to 97.8%). On the public data, the real pairs with exchanged versions give 10.1% (limit 6.0%), and a version against itself gives 2.8%, which does not find the error. |
+| Make the interval narrower (a smaller multiplier) | C2 and C3. Measured with the multiplier 1.645: in the small set of `make check`, C2 fails in 3 cells (7.0% to 7.9% in 100,000 comparisons), and the unit tests with values by hand fail. In the first 1,371 cells of the full grid, C2 fails in 214 cells and C3 in 20 cells (the run was stopped there). C1 and the public data do not find this change: the exact test keeps the rate of `better` plus `worse` below the limit (3.0% and 4.1% on the public data, limit 6.0%). |
+| Compare the versions without pairing by task | C5 (the necessary number of tasks is wrong), C1 in the `full` cells, and the second implementation. Measured, with the tasks of the candidate moved by one position: C5 fails in 2 of its 4 cells (`better` in 92.5% and 95.7%, limit 70% to 90%), C1 fails in 9 `full` cells of the small set (6.4% to 13.2%), and the standard error is different from the second implementation for the 5 pairs. The rates on the public data do not find it (0.1% and 0.6%). |
+| Remove the exact test (the interval decides alone) | C1 in the `full` cells. Measured: 6 `full` cells with scores of 0 and 1 fail (6.4% to 7.6% in 100,000 comparisons), and the unit tests of the exact test fail. When the test is not calculated for scores that are not 0 or 1, 3 more `full` cells of the small set fail (6.5% to 7.1%). The public data do not find it (1.3% and 1.8%, the same as with the test). |
 | Give the size of the noise also when fewer than 3 tasks have different scores (set `minMixedTasks` to 0) | C10: 9 of the 90 cells fail, all with 2 runs for each task (measured with `make prove`) |
 | Read a score of the runner wrong (for example `I` as 1), or drop the runs that are not in the log | C8 |
 | Count a difference of exactly 3 points as less than 3 points | The unit test with 100 tasks (`TestNewNoiseADifferenceOfExactly3Points`) |
@@ -179,14 +183,12 @@ After the release, a report of a wrong verdict is the most valuable type of issu
 
 ## How to run the tests
 
-Today the simulation grid has the cells of claim C10 only. The cells of the comparison come with the `compare` command, and `make prove` will then take minutes.
-
 | Command | What it runs | When |
 |---|---|---|
-| `make check` | Lint, unit tests, a small fixed part of the simulation grid (28 of the 2,198 cells of the comparison, the 4 cells of C5, and 10 of the 90 cells of C10), golden files, build. About 30 seconds. The lower limit of "not too careful" is not checked here. | Before each commit, and in CI |
-| `make prove` | All cells with 10,000 comparisons for each cell. It prints the rates of each cell and the share of `not known`. About 3 minutes. | When the statistics change, and before each release |
+| `make check` | Lint, unit tests, a small fixed part of the simulation grid (50 of the 2,266 cells of the comparison, the 4 cells of C5, and 10 of the 90 cells of C10), golden files, build. About 35 seconds. The lower limit of "not too careful" is not checked here. | Before each commit, and in CI |
+| `make prove` | All cells with 10,000 comparisons for each cell. It prints the rates of each cell and the share of `not known`. About 4 minutes. | When the statistics change, and before each release |
 | `sh validation/tau2/reproduce.sh` | The second implementation on the public data (about 3 minutes) | When the statistics change |
 | `sh validation/tau2/noise_check.sh` | The noise report of agentab against the reference numbers on the public data (about 20 seconds, it needs Go) | When the noise report or the input changes |
-| `sh validation/tau2/compare_check.sh` | `agentab compare` on the public data: the second implementation, and the invariant on real results with 40,000 runs of the command (about 2 minutes, it needs Go) | When the statistics, the comparison, or the input changes |
+| `sh validation/tau2/compare_check.sh` | `agentab compare` on the public data: the second implementation, and the invariant on real results, where the script starts the command 40,000 times (about 2 minutes, it needs Go) | When the statistics, the comparison, or the input changes |
 | `python3 -I -B check.py` in `cmd/agentab/testdata/noise/` and in `cmd/agentab/testdata/compare/` | A second calculation of the numbers in the golden files | After each update of a golden file |
 | `sh internal/input/testdata/inspect/make.sh` | Makes the test files of the reader again with the real runner in Docker | Only on purpose, for a new version of the runner |
