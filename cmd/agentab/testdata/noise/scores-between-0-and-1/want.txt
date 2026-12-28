@@ -1,0 +1,12 @@
+
+  tasks        3, 2 to 3 runs for each task
+  mean score   0.567
+  noise        two runs of a task differ by 20.0 points on average
+               100% of the tasks have different scores between their runs
+  one run against one run, with no change at all (normal approximation)
+               a difference of 3 points or more in 81% of the cases
+               95% of the differences are 24.4 points or less
+  the smallest change that a comparison on these tasks could show, in the best case
+               22.9 points with the runs in these files
+               16.2 points with two times the runs
+

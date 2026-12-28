@@ -1,0 +1,2 @@
+agentab noise: the option --format needs a value: text or json
+Usage: agentab noise FILE... [--format text|json]

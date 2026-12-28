@@ -1,0 +1,93 @@
+package report
+
+import (
+	"bytes"
+	"strings"
+	"testing"
+
+	"github.com/txabman42/agentab/internal/noise"
+	"github.com/txabman42/agentab/internal/stats"
+)
+
+// The golden files in cmd/agentab/testdata/noise are the test of the full
+// output. This test covers the words for cases that those files do not have.
+func TestNoiseTextWords(t *testing.T) {
+	enough := stats.Noise{PassFail: true, Enough: true, Exact: true, MixedTasks: 3}
+	tests := []struct {
+		name    string
+		report  noise.Report
+		want    []string
+		wantNot []string
+	}{
+		{
+			name: "a share that is small and not 0 is not written as 0%",
+			report: noise.Report{Tasks: 1000, MinRuns: 2, MaxRuns: 2, Numbers: stats.Noise{
+				PassFail: true, Enough: true, Exact: true, MixedTasks: 3, RunDifference: 0.003, Share3: 0.004,
+			}},
+			want:    []string{"two runs differ on less than 1% of the tasks", "less than 1% of the tasks pass in some runs", "3 points or more in less than 1% of the cases"},
+			wantNot: []string{" 0%"},
+		},
+		{
+			name: "a share that is large and not 1 is not written as 100%",
+			report: noise.Report{Tasks: 3, MinRuns: 2, MaxRuns: 2, Numbers: stats.Noise{
+				PassFail: true, Enough: true, Exact: true, MixedTasks: 3, RunDifference: 0.999, Share3: 0.9951,
+			}},
+			want:    []string{"two runs differ on more than 99% of the tasks", "3 points or more in more than 99% of the cases", "100% of the tasks pass in some runs"},
+			wantNot: []string{"in 100% of the cases"},
+		},
+		{
+			name:   "one lost run that is in its file",
+			report: noise.Report{Tasks: 3, MinRuns: 2, MaxRuns: 2, LostRuns: 1, Numbers: enough},
+			want:   []string{"lost runs    1 run has no score and is not used\n", "2 runs with a score for each task"},
+		},
+		{
+			name:   "one lost run that is not in its file",
+			report: noise.Report{Tasks: 3, MinRuns: 2, MaxRuns: 2, LostRuns: 1, AbsentRuns: 1, Numbers: enough},
+			want:   []string{"1 run has no score and is not used (it is not in its file)\n"},
+		},
+		{
+			name:   "lost runs that are not in their file",
+			report: noise.Report{Tasks: 3, MinRuns: 2, MaxRuns: 2, LostRuns: 5, AbsentRuns: 2, Numbers: enough},
+			want:   []string{"5 runs have no score and are not used (2 of them are not in their file)\n"},
+		},
+		{
+			name:    "no lost runs",
+			report:  noise.Report{Tasks: 3, MinRuns: 2, MaxRuns: 4, Numbers: enough},
+			want:    []string{"tasks        3, 2 to 4 runs for each task\n"},
+			wantNot: []string{"lost runs", "not used"},
+		},
+		{
+			name:   "one task with different scores",
+			report: noise.Report{Tasks: 5, MinRuns: 2, MaxRuns: 2, Numbers: stats.Noise{PassFail: true, MixedTasks: 1}},
+			want:   []string{"Only 1 task has different scores between runs."},
+		},
+		{
+			name:   "a size of one point",
+			report: noise.Report{Tasks: 100, MinRuns: 2, MaxRuns: 2, Numbers: stats.Noise{PassFail: true, Enough: true, Exact: true, MixedTasks: 3, Size95: 0.01}},
+			want:   []string{"95% of the differences are 1.0 point or less"},
+		},
+		{
+			name:   "a word that is longer than a line stays on one line",
+			report: noise.Report{Tasks: 3, MinRuns: 2, MaxRuns: 2, Numbers: enough, Warnings: []string{"see " + strings.Repeat("x", 100) + " now"}},
+			want:   []string{"  warning      see\n               " + strings.Repeat("x", 100) + "\n               now\n"},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var out bytes.Buffer
+			if err := NoiseText(&out, tt.report); err != nil {
+				t.Fatal(err)
+			}
+			for _, want := range tt.want {
+				if !strings.Contains(out.String(), want) {
+					t.Errorf("the text does not contain %q:\n%s", want, out.String())
+				}
+			}
+			for _, wantNot := range tt.wantNot {
+				if strings.Contains(out.String(), wantNot) {
+					t.Errorf("the text contains %q:\n%s", wantNot, out.String())
+				}
+			}
+		})
+	}
+}

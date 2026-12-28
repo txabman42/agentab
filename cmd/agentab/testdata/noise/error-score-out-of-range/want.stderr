@@ -1,0 +1,1 @@
+agentab noise: runs.jsonl, line 3: the field "score" is 37. A score must be from 0 to 1. Use 1 and 0 for pass and fail, and divide a score with a different range by its maximum

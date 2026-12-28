@@ -1,0 +1,1 @@
+agentab noise: results.csv: the file does not start with a JSON object. agentab reads the plain format (one JSON object for each run, one for each line) and the JSON log of Inspect AI

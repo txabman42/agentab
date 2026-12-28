@@ -1,0 +1,14 @@
+
+  tasks        4, 3 runs for each task
+  pass rate    66.7%
+  noise        two runs differ on 50% of the tasks
+               75% of the tasks pass in some runs and fail in others
+  one run against one run, with no change at all
+               a difference of 3 points or more in 74% of the cases
+               95% of the differences are 75.0 points or less
+  the smallest change that a comparison on these tasks could show, in the best case
+               57.2 points with the runs in these files
+               40.4 points with two times the runs
+  warning      run1.jsonl and copy.jsonl have the same content. agentab counts them as
+               different runs. If they are one execution, give the file one time
+

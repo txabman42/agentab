@@ -1,0 +1,47 @@
+{
+  "report": "noise",
+  "agent": "",
+  "version": "",
+  "files": [
+    {
+      "name": "run1.jsonl",
+      "format": "plain",
+      "runs": 5,
+      "lost_runs": 0,
+      "lost_runs_not_in_file": 0
+    },
+    {
+      "name": "run2.jsonl",
+      "format": "plain",
+      "runs": 5,
+      "lost_runs": 0,
+      "lost_runs_not_in_file": 0
+    }
+  ],
+  "tasks": {
+    "used": 5,
+    "not_used_one_run_with_a_score": 0,
+    "not_used_no_run_with_a_score": 0,
+    "not_used_not_in_all_files": 0
+  },
+  "runs": {
+    "min_for_each_task": 2,
+    "max_for_each_task": 2,
+    "lost": 0,
+    "lost_not_in_file": 0
+  },
+  "scores_are_pass_fail": true,
+  "mean_score": 0.6,
+  "two_runs_of_a_task": {
+    "mean_difference": 0.4,
+    "tasks_with_different_scores": 2
+  },
+  "enough_variation": false,
+  "one_run_against_one_run": null,
+  "smallest_change": null,
+  "notes": [
+    "Only 2 tasks have different scores between runs. That is too few to give the size of the noise.",
+    "Use more runs for each task, or more tasks."
+  ],
+  "warnings": []
+}

@@ -1,0 +1,4 @@
+{"agent": "spiffe://example.org/refund-agent", "version": "2026-12-01", "task": "a", "score": 1}
+{"agent": "spiffe://example.org/refund-agent", "version": "2026-12-01", "task": "b", "score": 0}
+{"agent": "spiffe://example.org/refund-agent", "version": "2026-12-01", "task": "c", "score": 1}
+{"agent": "spiffe://example.org/refund-agent", "version": "2026-12-01", "task": "d", "score": 1}

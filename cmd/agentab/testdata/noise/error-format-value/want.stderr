@@ -1,0 +1,2 @@
+agentab noise: the format "xml" is not known. Use --format text or --format json
+Usage: agentab noise FILE... [--format text|json]

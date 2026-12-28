@@ -1,0 +1,13 @@
+
+  tasks        4, 2 runs for each task
+  not used     2 tasks have one run with a score
+  pass rate    62.5%
+  noise        two runs differ on 75% of the tasks
+               75% of the tasks pass in some runs and fail in others
+  one run against one run, with no change at all
+               a difference of 3 points or more in 100% of the cases
+               95% of the differences are 75.0 points or less
+  the smallest change that a comparison on these tasks could show, in the best case
+               85.8 points with the runs in these files
+               60.7 points with two times the runs
+

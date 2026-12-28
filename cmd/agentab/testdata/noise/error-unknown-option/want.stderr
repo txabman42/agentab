@@ -1,0 +1,2 @@
+agentab noise: the option --verbose is not known
+Usage: agentab noise FILE... [--format text|json]

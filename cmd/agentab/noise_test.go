@@ -1,0 +1,173 @@
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"flag"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+// update writes the golden files again: go test ./cmd/agentab -update.
+// Do this only on purpose, read the changes, and say why in the commit message.
+var update = flag.Bool("update", false, "write the golden files again")
+
+// golden compares got with the content of the golden file, or writes the file when -update is set.
+func golden(t *testing.T, file, got string) {
+	t.Helper()
+	if *update {
+		if err := os.WriteFile(file, []byte(got), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		return
+	}
+	want, err := os.ReadFile(file) //nolint:gosec // The test reads its own golden file.
+	if err != nil {
+		t.Fatalf("no golden file: %v", err)
+	}
+	if got != string(want) {
+		t.Errorf("%s: the output is not the golden file.\ngot:\n%s\nwant:\n%s", file, got, want)
+	}
+}
+
+// TestNoiseReport runs the noise command on the files of each folder in
+// testdata/noise and compares the text and the JSON with the golden files.
+//
+// The golden file of the case "normal" was written by hand before the code, from
+// this calculation. Ten tasks, four files, one run of each task in each file.
+// Four tasks do not have the same score in all runs:
+//
+//	t03: 1 1 1 0   t04: 1 0 1 0   t06: 0 0 0 1   t08: 0 1 1 0
+//
+// Pass rate: the task means are 0.75, 0.5, 0.25, 0.5, four tasks have 1 and two have 0.
+// (4 + 2) / 10 = 60.0%.
+// Two runs differ: of the 6 pairs of runs, 3 differ for t03 and t06 and 4 differ for t04 and t08.
+// (0.5 + 0.667 + 0.5 + 0.667) / 10 = 23%. Tasks with pass and fail: 4 of 10 = 40%.
+// One run against one run: the difference of a task is -1 or +1 with a probability of
+// 0.25 each (t03, t06) or 1/3 each (t04, t08). The sum S of the four differences has
+// P(S = 0) = 0.25, P(|S| = 1) = 0.416667, P(|S| = 2) = 0.236111, P(|S| = 3) = 0.083333,
+// P(|S| = 4) = 0.013889. One task is 10 points, so 3 points or more is |S| of 1 or more: 75%.
+// P(|S| <= 2) = 0.902778 and P(|S| <= 3) = 0.986111, so the 95% size is 3 tasks = 30.0 points.
+// Smallest change: the variances are 0.25, 0.333333, 0.25, 0.333333. The sum of
+// 2 x variance / 4 is 0.583333, the square root is 0.763763.
+// 2.801585 x 0.763763 / 10 = 21.4 points. Divided by the square root of 2: 15.1 points.
+//
+// The numbers of the other golden files come from the code. The script
+// testdata/noise/check.py calculates them again in a different way (a list of
+// all cases, with exact fractions) and compares them with the files want.json.
+// Run it after each update of a golden file: python3 -I -B check.py
+func TestNoiseReport(t *testing.T) {
+	tests := []struct {
+		name  string // the folder in testdata/noise
+		files []string
+	}{
+		{name: "normal", files: []string{"run1.jsonl", "run2.jsonl", "run3.jsonl", "run4.jsonl"}},
+		{name: "lost-runs", files: []string{"runs.jsonl"}},
+		{name: "one-run-tasks", files: []string{"runs.jsonl"}},
+		{name: "no-variation", files: []string{"run1.jsonl", "run2.jsonl"}},
+		{name: "little-variation", files: []string{"run1.jsonl", "run2.jsonl"}},
+		{name: "scores-between-0-and-1", files: []string{"runs.jsonl"}},
+		{name: "different-tasks", files: []string{"run1.jsonl", "run2.jsonl"}},
+		{name: "same-content", files: []string{"run1.jsonl", "copy.jsonl", "run2.jsonl"}},
+		{name: "agent-and-version", files: []string{"run1.jsonl", "run2.jsonl"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Chdir(filepath.Join("testdata", "noise", tt.name))
+
+			var stdout, stderr bytes.Buffer
+			code := run(append([]string{"noise"}, tt.files...), &stdout, &stderr)
+			if code != exitOK || stderr.Len() != 0 {
+				t.Fatalf("text: exit code = %d, stderr = %q, want %d and no error", code, stderr.String(), exitOK)
+			}
+			golden(t, "want.txt", stdout.String())
+
+			stdout.Reset()
+			code = run(append([]string{"noise", "--format", "json"}, tt.files...), &stdout, &stderr)
+			if code != exitOK || stderr.Len() != 0 {
+				t.Fatalf("JSON: exit code = %d, stderr = %q, want %d and no error", code, stderr.String(), exitOK)
+			}
+			if !json.Valid(stdout.Bytes()) {
+				t.Errorf("the JSON output is not valid JSON:\n%s", stdout.String())
+			}
+			golden(t, "want.json", stdout.String())
+		})
+	}
+}
+
+// TestNoiseErrors runs the noise command on wrong input. The command must give
+// exit code 3, write nothing to the standard output, and write the error of the
+// golden file.
+func TestNoiseErrors(t *testing.T) {
+	tests := []struct {
+		name string // the folder in testdata/noise
+		args []string
+	}{
+		{name: "error-one-run", args: []string{"runs.jsonl"}},
+		{name: "error-two-versions", args: []string{"run1.jsonl", "run2.jsonl"}},
+		{name: "error-empty-file", args: []string{"run1.jsonl", "run2.jsonl"}},
+		{name: "error-not-json", args: []string{"runs.jsonl"}},
+		{name: "error-missing-field", args: []string{"runs.jsonl"}},
+		{name: "error-no-score", args: []string{"runs.jsonl"}},
+		{name: "error-score-and-lost", args: []string{"runs.jsonl"}},
+		{name: "error-score-out-of-range", args: []string{"runs.jsonl"}},
+		{name: "error-same-run-two-times", args: []string{"runs.jsonl"}},
+		{name: "error-same-file", args: []string{"run1.jsonl", "./run1.jsonl"}},
+		{name: "error-no-shared-task", args: []string{"run1.jsonl", "run2.jsonl"}},
+		{name: "error-unknown-format", args: []string{"results.json"}},
+		{name: "error-not-text", args: []string{"results.csv"}},
+		{name: "error-eval-file", args: []string{"log.eval"}},
+		{name: "error-no-such-file", args: []string{"nothing.jsonl"}},
+		{name: "error-no-file", args: nil},
+		{name: "error-format-value", args: []string{"--format", "xml", "runs.jsonl"}},
+		{name: "error-format-no-value", args: []string{"runs.jsonl", "--format"}},
+		{name: "error-unknown-option", args: []string{"--verbose", "runs.jsonl"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Chdir(filepath.Join("testdata", "noise", tt.name))
+
+			var stdout, stderr bytes.Buffer
+			code := run(append([]string{"noise"}, tt.args...), &stdout, &stderr)
+			if code != exitError {
+				t.Errorf("exit code = %d, want %d", code, exitError)
+			}
+			if stdout.Len() != 0 {
+				t.Errorf("stdout = %q, want it empty", stdout.String())
+			}
+			golden(t, "want.stderr", stderr.String())
+		})
+	}
+}
+
+func TestNoiseOptions(t *testing.T) {
+	tests := []struct {
+		name string
+		args []string
+		want string // the golden file with the expected output
+	}{
+		{name: "the format after the files", args: []string{"run1.jsonl", "run2.jsonl", "run3.jsonl", "run4.jsonl", "--format", "json"}, want: "want.json"},
+		{name: "the format with an equals sign", args: []string{"--format=json", "run1.jsonl", "run2.jsonl", "run3.jsonl", "run4.jsonl"}, want: "want.json"},
+		{name: "the format text", args: []string{"--format", "text", "run1.jsonl", "run2.jsonl", "run3.jsonl", "run4.jsonl"}, want: "want.txt"},
+		{name: "one hyphen", args: []string{"-format", "json", "run1.jsonl", "run2.jsonl", "run3.jsonl", "run4.jsonl"}, want: "want.json"},
+		{name: "files after two hyphens", args: []string{"--", "run1.jsonl", "run2.jsonl", "run3.jsonl", "run4.jsonl"}, want: "want.txt"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Chdir(filepath.Join("testdata", "noise", "normal"))
+			want, err := os.ReadFile(tt.want)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var stdout, stderr bytes.Buffer
+			code := run(append([]string{"noise"}, tt.args...), &stdout, &stderr)
+			if code != exitOK || stderr.Len() != 0 {
+				t.Fatalf("exit code = %d, stderr = %q, want %d and no error", code, stderr.String(), exitOK)
+			}
+			if stdout.String() != string(want) {
+				t.Errorf("stdout =\n%s\nwant the content of %s", stdout.String(), tt.want)
+			}
+		})
+	}
+}

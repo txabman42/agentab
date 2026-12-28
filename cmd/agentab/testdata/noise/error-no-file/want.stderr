@@ -1,0 +1,2 @@
+agentab noise: no file was given
+Usage: agentab noise FILE... [--format text|json]

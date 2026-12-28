@@ -1,0 +1,11 @@
+
+  tasks        4, 2 runs for each task
+  pass rate    75.0%
+  noise        two runs differ on 0% of the tasks
+               0% of the tasks pass in some runs and fail in others
+  note         No task has different scores between its runs, so these data show no
+               noise. This does not mean that the agent has no noise: with few runs for
+               each task, a task that changes its result in few runs can look stable.
+               agentab cannot give the size of the noise from these data. Use more runs
+               for each task, or more tasks.
+

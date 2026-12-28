@@ -1,0 +1,1 @@
+agentab noise: runs.jsonl, line 1: the line has a "score" and also "lost": true. A lost run has no score. If the run has a score, remove "lost"
