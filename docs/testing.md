@@ -91,7 +91,7 @@ Each cell has 10,000 simulated comparisons. A true rate of 5% is then measured w
 | C3 | `not different` in not more than 3.2%, in the cells with a shift of 0.05 or 0.10 |
 | C5 | In the cells with 100 tasks, 4/4 runs, and a mean of 0.30 or 0.50: take the median of the number of tasks that agentab gives as necessary to show a change of the size of the margin. Simulate a shift of 0.05 with that number of tasks. The verdict is `better` in 70% to 90% of the comparisons. |
 | C7 | With a control: `better` plus `worse` in not more than 6.0% |
-| C10 | One version, 50 tasks or more, 2, 4, or 10 runs for each task, all values of the mean, the two types of task: a new pair of single runs has a difference below the reported size in 93.0% to 97.0% of the comparisons |
+| C10 | One version, 50 tasks or more, 2, 4, or 10 runs for each task, all values of the mean, the two types of task (90 cells). Count only the comparisons where the report gives the size. A cell with fewer than 1,000 such comparisons has no limit. In each other cell, a new pair of single runs has a difference larger than the reported size in not more than 7.0% of the comparisons, and a difference smaller than the reported size in not more than 97.0%. In the cells with 100 tasks or more and a mean of 0.30 or 0.50, the report gives the size in each comparison. ([ADR 0007](adr/0007-the-limit-of-claim-c10.md), proposed, gives the reason for this text.) |
 
 Rules for these tests:
 
