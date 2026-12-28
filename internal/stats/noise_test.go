@@ -1,0 +1,131 @@
+package stats
+
+import "testing"
+
+func TestNewNoise(t *testing.T) {
+	// Five tasks with scores of 0 and 1.
+	//   A: 1 0      mean 0.5  variance 0.5   pairs that differ: 1 of 1
+	//   B: 1 1 0 0  mean 0.5  variance 1/3   pairs that differ: 4 of 6
+	//   C: 1 1      mean 1    variance 0     pairs that differ: 0
+	//   D: 0 0 0    mean 0    variance 0     pairs that differ: 0
+	//   E: 0 1      mean 0.5  variance 0.5   pairs that differ: 1 of 1
+	// Mean score: (0.5 + 0.5 + 1 + 0 + 0.5) / 5 = 0.5.
+	// Tasks with different scores: A, B, and E.
+	// Two runs differ: (1 + 2/3 + 0 + 0 + 1) / 5 = 0.533333.
+	//
+	// One run against one run. Take two different runs of each task, second minus first.
+	//   A and E: -1 or +1, 1/2 each.  B: -1 or +1, 1/3 each, and 0 with 1/3.  C and D: 0.
+	//   A plus E: -2 (1/4), 0 (1/2), +2 (1/4).
+	//   Sum of all: -3 (1/12), -2 (1/12), -1 (1/12 + 2/12), 0 (2/12), +1 (3/12), +2 (1/12), +3 (1/12).
+	// The difference of the mean scores is the sum divided by 5: 0 points (2/12), 20 (6/12), 40 (2/12), 60 (2/12).
+	//   3 points or more: 10/12.
+	//   95% size: 40 points or less has 10/12, which is below 95%. 60 points or less has 1. Size 0.6.
+	//
+	// Smallest change, best case: 2.801585 x square root of the sum of (2 x variance / runs), divided by 5.
+	//   A: 2 x 0.5 / 2 = 0.5.  B: 2 x (1/3) / 4 = 1/6.  E: 0.5.  Sum 7/6. Square root 1.0801234.
+	//   Divided by 5: 0.2160247. Multiplied by 2.801585: 0.6052115.
+	//   With two times the runs: 0.6052115 / 1.4142136 = 0.4279491.
+	//   2.801585 = 1.959964 + 0.841621 (the 97.5% point and the 80% point of the normal distribution).
+	got := NewNoise([][]float64{{1, 0}, {1, 1, 0, 0}, {1, 1}, {0, 0, 0}, {0, 1}})
+	want := Noise{
+		MeanScore:        0.5,
+		PassFail:         true,
+		RunDifference:    0.533333,
+		MixedTasks:       3,
+		Enough:           true,
+		Exact:            true,
+		Share3:           10.0 / 12,
+		Size95:           0.6,
+		SmallestChange:   0.6052115,
+		SmallestChange2x: 0.4279491,
+	}
+	checkNoise(t, got, want)
+}
+
+func TestNewNoiseScoresBetween0And1(t *testing.T) {
+	// Three tasks with scores that are not 0 or 1.
+	//   A: 0.2 0.4      mean 0.3  variance 0.02
+	//   B: 0.5 0.5 0.8  mean 0.6  variance 0.03
+	//   C: 0.9 0.7      mean 0.8  variance 0.02
+	// Mean score: 1.7 / 3 = 0.566667. Tasks with different scores: 3.
+	// Two runs of a task differ by: A 0.2, B (0 + 0.3 + 0.3) / 3 = 0.2, C 0.2. Mean 0.2.
+	//
+	// One run against one run, normal approximation: the variance of the difference of the mean scores is
+	// (2 x 0.02 + 2 x 0.03 + 2 x 0.02) / 3^2 = 0.14 / 9 = 0.0155556. Standard deviation 0.124722.
+	//   95% size: 1.959964 x 0.124722 = 0.244450.
+	//   3 points or more: python3 -c "import math; print(math.erfc(0.03 / 0.124722 / math.sqrt(2)))" gives 0.8099156.
+	//
+	// Smallest change: sum of (2 x variance / runs) = 0.02 + 0.02 + 0.02 = 0.06. Square root 0.244949.
+	//   Divided by 3: 0.0816497. Multiplied by 2.801585: 0.2287485. With two times the runs: 0.1617496.
+	got := NewNoise([][]float64{{0.2, 0.4}, {0.5, 0.5, 0.8}, {0.9, 0.7}})
+	want := Noise{
+		MeanScore:        0.566667,
+		PassFail:         false,
+		RunDifference:    0.2,
+		MixedTasks:       3,
+		Enough:           true,
+		Exact:            false,
+		Share3:           0.8099156,
+		Size95:           0.244450,
+		SmallestChange:   0.2287485,
+		SmallestChange2x: 0.1617496,
+	}
+	checkNoise(t, got, want)
+}
+
+func TestNewNoiseTooLittleVariation(t *testing.T) {
+	tests := []struct {
+		name  string
+		tasks [][]float64
+		want  Noise
+	}{
+		{
+			// Each task has the same score in all its runs.
+			name:  "no task has different scores",
+			tasks: [][]float64{{1, 1}, {0, 0, 0}, {1, 1}},
+			want:  Noise{MeanScore: 2.0 / 3, PassFail: true},
+		},
+		{
+			// Two tasks have different scores. That is fewer than 3, so the numbers that
+			// need the size of the noise are not given.
+			// Mean score: (0.5 + 0.5 + 1 + 0) / 4. Two runs differ: (1 + 2/3) / 4 = 0.416667.
+			name:  "two tasks have different scores",
+			tasks: [][]float64{{1, 0}, {1, 1, 0, 0}, {1, 1}, {0, 0, 0}},
+			want:  Noise{MeanScore: 0.5, PassFail: true, RunDifference: 0.416667, MixedTasks: 2},
+		},
+		{
+			name:  "no tasks",
+			tasks: nil,
+			want:  Noise{PassFail: true},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			checkNoise(t, NewNoise(tt.tasks), tt.want)
+		})
+	}
+}
+
+func checkNoise(t *testing.T, got, want Noise) {
+	t.Helper()
+	if got.PassFail != want.PassFail || got.Enough != want.Enough || got.Exact != want.Exact || got.MixedTasks != want.MixedTasks {
+		t.Errorf("PassFail, Enough, Exact, MixedTasks = %v, %v, %v, %d, want %v, %v, %v, %d",
+			got.PassFail, got.Enough, got.Exact, got.MixedTasks, want.PassFail, want.Enough, want.Exact, want.MixedTasks)
+	}
+	numbers := []struct {
+		name      string
+		got, want float64
+	}{
+		{"MeanScore", got.MeanScore, want.MeanScore},
+		{"RunDifference", got.RunDifference, want.RunDifference},
+		{"Share3", got.Share3, want.Share3},
+		{"Size95", got.Size95, want.Size95},
+		{"SmallestChange", got.SmallestChange, want.SmallestChange},
+		{"SmallestChange2x", got.SmallestChange2x, want.SmallestChange2x},
+	}
+	for _, n := range numbers {
+		if !near(n.got, n.want) {
+			t.Errorf("%s = %v, want %v", n.name, n.got, n.want)
+		}
+	}
+}
