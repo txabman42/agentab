@@ -34,6 +34,7 @@ If a method cannot keep the invariant for some shape of data, agentab must say `
 | C7 | With a control, the invariant holds also when the environment changed between the runs of the baseline and the runs of the candidate. | Simulation |
 | C8 | A reader gives the same runs that the runner wrote. | Files made by the real runner |
 | C9 | The output and the exit codes are stable. | Golden files |
+| C10 | The noise report is right: the size that it gives for "95% of the differences between two single runs are below this" holds for new runs. | Simulation, real data |
 
 ## The test layers
 
@@ -90,6 +91,7 @@ Each cell has 10,000 simulated comparisons. A true rate of 5% is then measured w
 | C3 | `not different` in not more than 3.2%, in the cells with a shift of 0.05 or 0.10 |
 | C5 | In the cells with 100 tasks, 4/4 runs, and a mean of 0.30 or 0.50: take the median of the number of tasks that agentab gives as necessary to show a change of the size of the margin. Simulate a shift of 0.05 with that number of tasks. The verdict is `better` in 70% to 90% of the comparisons. |
 | C7 | With a control: `better` plus `worse` in not more than 6.0% |
+| C10 | One version, 50 tasks or more, 2, 4, or 10 runs for each task, all values of the mean, the two types of task: a new pair of single runs has a difference below the reported size in 93.0% to 97.0% of the comparisons |
 
 Rules for these tests:
 
@@ -108,6 +110,7 @@ Simulated noise is simpler than real noise. Thus the same claims are tested on p
 - **A real pair with exchanged versions.** Take two different versions. On each task, exchange the two with probability 1/2. The mean difference is then 0 by construction, but the versions differ on single tasks. This is case 2 of the invariant, with the real differences between real versions.
 - For these two checks: use a minimum of four versions or pairs and 5,000 comparisons for each. Over all comparisons of one type together, `better` plus `worse` occurs in not more than 6.0%. A limit for one pair alone is not set, because one fixed set of about 100 tasks is not a sample of new tasks.
 - **The second implementation.** A Python script, written before the Go code and with no shared code, calculates the difference and its standard error for pairs of versions (the lines `Exact values` in its output). The Go code must give the same difference and the same standard error to 5 decimal places, on the same set of tasks. If the two use a different multiplier for the interval, the documents state that difference.
+- **The noise report against the reference.** For each version of the public data, the share of tasks where two runs differ and the size for 95% agree with `check_output.txt` (column `AA-diff`) and `one_run_trap_output.txt`, to 1 point.
 - **Data that the design did not see.** The method was developed with one data set. Before the first release, the same checks run on a second public data set. This shows that the method does not fit only the first data set.
 
 The data are downloaded, not stored in the repository. These tests do not run in each CI run.

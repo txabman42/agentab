@@ -24,7 +24,10 @@ agentab does not make these three things. It does the step that comes after them
 
 ## What agentab does
 
-It reads the results of a baseline and of a candidate on the same tasks. It gives a verdict (`better`, `worse`, `not different`, `not known`), the difference with its interval, the noise, and the comparison quality.
+agentab has two commands:
+
+- **`noise`** reads the repeated runs of one version. It reports how much the results of that version change when nothing changed, and how small a change a comparison on these tasks could show. It needs no candidate, so it is the first thing that a user can run.
+- **`compare`** reads the results of a baseline and of a candidate on the same tasks. It gives a verdict (`better`, `worse`, `not different`, `not known`), the difference with its interval, the noise, and the comparison quality.
 
 The scope ends at the verdict. [ADR 0001](adr/0001-scope-ends-at-the-verdict.md) lists what is out of scope.
 
@@ -45,9 +48,36 @@ The first input format is a plain file, one file for each version, one line for 
 | `score` | yes, unless `lost` | A number. Higher is better. Use 1 and 0 for pass and fail. |
 | `lost` | no | `true` when the run has no score because of a fault outside the agent. |
 
-More than one line with the same `task` means repeated runs.
+| `agent` | no | A stable name of the agent. See [Identity](#identity-of-the-agent-and-of-the-version). |
+| `version` | no | The version of the agent that made the run. |
 
-Readers for the result files of common runners come after the core works. A reader only converts a file to this model.
+Repeated runs have two forms, and they can be mixed:
+
+- More than one line with the same `task` in one file.
+- More than one file for the same version. Each file is then one more run of each task. Most runners write one file for each execution, so an eval that runs three times gives three files.
+
+```
+agentab noise run1.jsonl run2.jsonl run3.jsonl
+agentab compare --baseline base1.jsonl base2.jsonl --candidate cand1.jsonl cand2.jsonl
+```
+
+A reader converts the result file of one runner to this model. The first reader comes with the first command, so that a person can use agentab on files that they already have.
+
+### Identity of the agent and of the version
+
+The fields `agent` and `version` are optional. agentab uses them only to find mistakes in the input. It does not use them for the statistics.
+
+| Check | Result |
+|---|---|
+| The files of one side have more than one `version` | Error |
+| The baseline and the candidate have the same `version` | Warning: this is a comparison of a version with itself |
+| The baseline and the candidate have a different `agent` | Warning: this is a comparison of two agents, not of two versions of one agent |
+| The control and the baseline have a different `version` | Error |
+
+- `agent` is the answer to "which agent is this". It stays the same when the version changes. Any stable name is accepted. A team that has workload identities can use them here, for example a SPIFFE ID such as `spiffe://example.org/ns/support/sa/refund-agent`.
+- `version` is the answer to "which configuration of the agent made this run": the model, the prompts, the tools, and the code. A workload identity does not give this, because it usually stays the same across deployments.
+- In OpenTelemetry terms these are `gen_ai.agent.id` and `gen_ai.agent.version`.
+- agentab does not verify an identity. It does not talk to an identity system. A check that a result file really comes from the stated agent (for example a signature made with a workload identity) is a possible later step. It is not planned.
 
 ## Method
 
@@ -61,6 +91,16 @@ The method is simple by intent. Each step can be explained in one sentence.
 6. **The noise** comes from the repeated runs: how much the score of the same version changes on the same task.
 7. **The verdict** comes from the interval and the margin (see below).
 8. **What is missing.** From the measured variation, calculate how small a change these data can show, and how many tasks and runs are necessary to show a change of the size of the margin.
+
+### The noise report
+
+The `noise` command uses the repeated runs of one version. It needs two runs or more for each task. It reports:
+
+- The share of the tasks where two runs give a different score (for scores of 1 and 0), and the share of the tasks that pass in some runs and fail in others.
+- How large the difference between two single runs of this version is, with no change at all: how frequently it is 3 points or more, and the size that it stays below in 95% of the cases.
+- The smallest change that a comparison on these tasks could show, for the number of runs in the files and for more runs. This is the best case. The real number is higher when a candidate is better on some tasks and worse on others.
+
+The purpose is to tell a user, before any comparison, if a difference that they saw can be noise.
 
 ### What the interval is about
 
@@ -124,6 +164,10 @@ Text for a person (see the example in the [README](../README.md)), JSON for a pr
 
 The verdict names are in lower case in all outputs. The JSON output has the same content as the text output. A change of its fields is a breaking change after the first release.
 
+The JSON output is made for a program that acts on it: a CI job, a release step, or an agent that changes prompts in a loop. When the verdict is `not known`, it has a field that says what to do next, as numbers: how many more runs for each task, or how many more tasks.
+
+The `noise` command gives exit code 0 when it can report, and 3 for an error. It gives no verdict.
+
 ## Limits
 
 State these limits in the documents for users. Do not hide them.
@@ -134,7 +178,7 @@ State these limits in the documents for users. Do not hide them.
 - **Lost runs are taken as lost by chance.** If a version loses runs more frequently on tasks that it would fail, the verdict is too good for that version.
 - **Small changes need many tasks.** In the public data, a change of 3 points needs about 400 to 1,000 tasks with 4 runs each. With fewer tasks the verdict is `not known`.
 - **One in twenty.** With a 95% interval, a comparison of two versions with no difference gives `better` or `worse` in about 5% of the cases. This is the planned false alarm rate.
-- **Many comparisons add false alarms.** If you compare ten candidates, or you look at the result many times and stop when you like it, the false alarm rate is higher. The first version does not correct for this.
+- **Many comparisons add false alarms.** If you compare ten candidates, or you look at the result many times and stop when you like it, the false alarm rate is higher. Open question 14 is about this.
 
 ## Open questions
 
@@ -150,7 +194,7 @@ Each question gets an answer in an ADR before the code that depends on it is mer
 
 ### Interface
 
-Decide each of these before the first golden file, because the golden files fix them:
+Decide each of these before the first golden file that it affects, because the golden files fix them:
 
 6. The unit of `--margin` and of the word "points" for scores that are not 0 and 1.
 7. The noise number for scores that are not 0 and 1 ("differ on 18% of the tasks" has a meaning only for pass and fail).
@@ -159,8 +203,10 @@ Decide each of these before the first golden file, because the golden files fix 
 10. The limit for the warning about lost runs.
 11. The line between an error (exit code 3) and `not known`. Proposal: a file that cannot be read, an empty file, a wrong line, and two files with no shared task are errors. Shared tasks that cannot support an interval give `not known`.
 12. A line that has a `score` and also `"lost": true`.
+13. The checks of `agent` and `version`: which are errors and which are warnings (the proposal is in the table of the section about identity).
+14. **Many candidates.** A loop that tries 20 variants of a prompt and keeps the best one selects noise. Proposal: an option where the user gives the number of candidates that were tried, and agentab makes the interval wider for it. Decide before the first release, because programs and agents are callers of this tool.
 
 ### Later
 
-13. **Other measures.** Cost and duration for each run are as important as the score for many decisions. The first version compares the score only.
-14. **Tasks that are not shared.** Results from live traffic have different tasks for each version. That needs a method without pairs. It is not in the first version.
+15. **Other measures.** Cost and duration for each run are as important as the score for many decisions. The first version compares the score only.
+16. **Tasks that are not shared.** Results from live traffic have different tasks for each version. That needs a method without pairs. It is not in the first version.

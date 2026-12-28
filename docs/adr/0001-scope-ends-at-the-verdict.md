@@ -17,6 +17,7 @@ agentab reads results and gives a verdict. The scope ends there.
 In scope:
 
 - Read the scores of two versions (and of an optional control) from files.
+- Report the noise of one version from its repeated runs, and the size of change that a comparison could show.
 - Compare them with the task as the unit.
 - Give the difference, the interval, the noise, the verdict, and the comparison quality.
 - Tell the user how many more tasks or runs are necessary when the verdict is `not known`.
@@ -27,6 +28,7 @@ Out of scope:
 - To run agents or tasks.
 - To score a run (no judge model, no checks of the answer).
 - To split traffic, to control a release, to roll back.
+- To verify the identity of an agent. agentab reads an identity as a name and does not talk to an identity system.
 - To store results, to show a dashboard, to collect traces.
 
 For each system that is out of scope, the project gives an example of how to connect it (for example a CI job). The project does not give an integration that it must maintain.

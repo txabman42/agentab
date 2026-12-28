@@ -20,6 +20,8 @@ Use these words in the code, the tests, the documents, and the output. Use one w
 | **interval** | The range that holds the true difference with a stated confidence (95% by default). The true difference is the difference for the kind of work that the tasks are a sample of. |
 | **drift** | The difference between the baseline and the control. The two are the same version at two different times, so the drift shows a change of the environment. |
 | **noise** | The variation of the score between runs of the same version on the same task. |
+| **noise report** | The output of the `noise` command for one version: how much its results change with no change of the version. |
+| **agent identity** | A stable name of an agent that stays the same when the version changes. It can be a workload identity such as a SPIFFE ID. |
 | **margin** | The smallest difference that is important to the user. The user sets it. |
 | **verdict** | The answer of agentab: `better`, `worse`, `not different`, or `not known`. |
 | **false alarm** | A verdict of `better` or `worse` when the candidate is not better and not worse on average. |
