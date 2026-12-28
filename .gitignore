@@ -12,3 +12,6 @@ validation/**/data/
 
 # Output of validation/tau2/reproduce.sh
 validation/**/out/
+
+# Work folder of internal/input/testdata/inspect/make.sh. The script removes it at its end.
+/internal/input/testdata/inspect/out/
