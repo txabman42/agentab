@@ -3,7 +3,7 @@
 # Usage: sh validation/tau2/compare_check.sh
 # It downloads the data files that are not in the data folder, builds agentab, runs
 # compare_check.py, and compares its output with the recorded output in this folder.
-# compare_check.py runs the agentab command 40,000 times.
+# compare_check.py starts the agentab command about 40,000 times.
 # It needs go, python3, and curl, and no other package. It takes about 2 minutes.
 set -eu
 here="$(cd "$(dirname "$0")" && pwd)"

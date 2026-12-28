@@ -54,30 +54,30 @@ The three versions outside the limit (by 1.1 to 1.8 points) show the error of `o
 sh validation/tau2/compare_check.sh
 ```
 
-It needs Go, and it takes about 2 minutes. It runs the `agentab` command about 40,000 times, each time on files that the script writes.
+It needs Go, and it takes about 2 minutes. It starts the `agentab` command about 40,000 times, each time on files that the script writes.
 
 **The second implementation.** `check.py` gives the difference and its standard error for 5 pairs of versions (the lines `Exact values` of `check_output.txt`). agentab gives the same two numbers to 5 decimal places for the 5 pairs. The reference uses the tasks that have two runs or more with a score in each of the two versions, so the converter gets these tasks as a filter. For 4 pairs these are all 97 tasks. For the pair `gpt-5-5` and `gpt-5-6-sol` they are 93 tasks. Without the filter, agentab uses 96 tasks for that pair (each task that has a run with a score in the two versions), and gives +2.1 points where the reference gives +3.0 on its 93 tasks.
 
-**The interval is not the same, on purpose.** The reference uses the difference plus and minus 1.96 standard errors. agentab uses the interval of [ADR 0011](../docs/adr/0011-the-interval-method.md), which is wider for about 100 tasks:
+**The interval is not the same, on purpose.** The reference uses the difference plus and minus 1.96 standard errors. agentab uses the interval of [ADR 0011](../docs/adr/0011-the-interval-method.md), which is wider, with a centre that is nearer to 0:
 
 | Pair | Difference | Interval of the reference | Interval of agentab | Verdict of agentab (no margin) |
 |---|---|---|---|---|
-| `claude-opus-4-8` to `claude-opus-5` | +9.0 | +1.1 to +16.9 | +0.8 to +16.8 | `better` |
-| `claude-opus-4-7` to `claude-opus-4-8` | -0.5 | -4.6 to +3.6 | -4.8 to +3.8 | `not known` |
-| `gpt-5-5` to `gpt-5-6-sol` (96 tasks, 43 lost runs) | +2.1 | (93 tasks: -2.1 to +8.1) | -3.5 to +7.6 | `not known` |
-| `grok-4-fast` to `grok-4-1-fast` | -1.8 | -5.9 to +2.3 | -6.8 to +2.7 | `not known` |
-| `claude-opus-5` to `qwen3-8-max` | +6.4 | -0.6 to +13.5 | -0.8 to +13.5 | `not known` |
+| `claude-opus-4-8` to `claude-opus-5` | +9.0 | +1.1 to +16.9 | +0.2 to +17.2 | `better` |
+| `claude-opus-4-7` to `claude-opus-4-8` | -0.5 | -4.6 to +3.6 | -6.0 to +5.0 | `not known` |
+| `gpt-5-5` to `gpt-5-6-sol` (96 tasks, 43 lost runs) | +2.1 | (93 tasks: -2.1 to +8.1) | -4.4 to +8.4 | `not known` |
+| `grok-4-fast` to `grok-4-1-fast` | -1.8 | -5.9 to +2.3 | -7.2 to +3.8 | `not known` |
+| `claude-opus-5` to `qwen3-8-max` | +6.4 | -0.6 to +13.5 | -1.6 to +13.9 | `not known` |
 
-**The invariant on real results.** The two comparisons of `unit_check.py`, where the mean difference is 0 by construction, with 5,000 comparisons for each line. Each comparison is one run of the agentab command.
+**The invariant on real results.** The two comparisons of `unit_check.py`, where the mean difference is 0 by construction, with 5,000 comparisons for each line. For each comparison, the script starts the agentab command one time.
 
 | Comparison | agentab says `better` or `worse` | The interval of the reference excludes 0 |
 |---|---|---|
-| A version against itself, 4 versions, 20,000 comparisons | 3.9% (3.0% to 4.7% for one version) | 5.4% |
-| A real pair with exchanged versions, 4 pairs, 20,000 comparisons | 4.1% (2.8% to 5.4% for one pair) | 5.8% |
+| A version against itself, 4 versions, 20,000 comparisons | 1.3% (0.7% to 1.7% for one version) | 5.4% |
+| A real pair with exchanged versions, 4 pairs, 20,000 comparisons | 1.8% (0.6% to 3.4% for one pair) | 5.8% |
 
-The limit is 6.0% over all comparisons of one type ([`docs/testing.md`](../docs/testing.md)). agentab is below the planned 5%: with 74 to 97 tasks it is more careful than the plan ([ADR 0011](../docs/adr/0011-the-interval-method.md)).
+The limit is 6.0% over all comparisons of one type ([`docs/testing.md`](../docs/testing.md)). agentab is far below the planned 5%: with 74 to 97 tasks it is much more careful than the plan ([ADR 0011](../docs/adr/0011-the-interval-method.md) has the reason and the options). In these 40,000 comparisons, the interval does not hold 0 in 624, and the exact test confirms each of them.
 
-**The rule for lost runs.** agentab compares all 136 pairs of the 17 versions. In 91 pairs, one of the two versions has a lost run. In 67 of these 91, the interval from the runs with a score excludes 0. The rule for lost runs ([ADR 0013](../docs/adr/0013-lost-runs-in-a-comparison.md)) changes the verdict to `not known` in 8 of the 67. Some of these pairs ran with different commits of the benchmark, so their verdicts are not results about the versions. They only show how frequently the rule changes a verdict on real data.
+**The rule for lost runs.** agentab compares all 136 pairs of the 17 versions. In 91 pairs, one of the two versions has a lost run. In 63 of these 91, the interval from the runs with a score excludes 0. The rule for lost runs ([ADR 0013](../docs/adr/0013-lost-runs-in-a-comparison.md)) changes the verdict to `not known` in 5 of the 63. Of all 136 pairs, 92 have the verdict `better` or `worse`. Some of these pairs ran with different commits of the benchmark, so their verdicts are not results about the versions. They only show how frequently the rule changes a verdict on real data.
 
 ## What the recorded outputs show
 

@@ -21,7 +21,7 @@ is 0 by construction, as in unit_check.py:
   a real pair, exchanged     Two different versions. On each task, the two versions are
                              exchanged with probability 1/2.
 
-Each comparison is one run of the agentab command on files that this script writes.
+For each comparison, the script starts the agentab command one time, on files that it writes.
 Limit: over all comparisons of one type, agentab says `better` or `worse` in not more
 than 6.0%. The column "normal multiplier" is the rule of unit_check.py (the difference
 is more than 1.96 standard errors from 0) on the same data.
@@ -218,6 +218,7 @@ def part3(folder, binary, work):
     print("  %-52s %5s %18s %18s" % ("", "", "better or worse", "reports a difference"))
     rng = random.Random(11)
     totals = {"itself": [0, 0, 0], "exchanged": [0, 0, 0]}
+    all_intervals = all_verdicts = 0
     for a, b in EXCHANGED:
         ra, rb = load(folder, a), load(folder, b)
         tasks = sorted(t for t in ra if t in rb and len(ra[t]) >= RUNS and len(rb[t]) >= RUNS)
@@ -239,8 +240,11 @@ def part3(folder, binary, work):
         for kind, make, name in (("itself", itself, short(a) + " against itself"),
                                  ("exchanged", exchanged, short(a) + " and " + short(b) + ", exchanged")):
             verdicts, intervals, normal = rate(binary, os.path.join(work, "tmp"), tasks, make, rng)
-            if verdicts != intervals:
-                sys.exit("%s: %d verdicts and %d intervals that do not hold 0. With no lost run and no margin the two must be the same" % (name, verdicts, intervals))
+            # The exact test can take a verdict away (docs/adr/0011). Nothing can add one.
+            if verdicts > intervals:
+                sys.exit("%s: %d verdicts and %d intervals that do not hold 0. A verdict needs such an interval" % (name, verdicts, intervals))
+            all_intervals += intervals
+            all_verdicts += verdicts
             totals[kind][0] += verdicts
             totals[kind][1] += normal
             totals[kind][2] += COMPARISONS
@@ -254,6 +258,8 @@ def part3(folder, binary, work):
         ok = ok and inside
         print("  %-52s %5s %17.1f%% %17.1f%%  %s" % (text, "", share, 100 * normal / n,
                                                      "inside the limit of %.1f%%" % LIMIT if inside else "ABOVE the limit of %.1f%%" % LIMIT))
+    print("  the interval does not hold 0 in %d comparisons, and the exact test does not confirm %d of them" % (
+        all_intervals, all_intervals - all_verdicts))
     return ok
 
 
