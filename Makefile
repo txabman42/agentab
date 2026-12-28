@@ -22,7 +22,7 @@ fmt: ## Format the code.
 
 .PHONY: prove
 prove: ## Run all cells of the simulation tests and print the rates of each cell.
-	AGENTAB_PROVE=1 go test -count=1 -v ./internal/stats/
+	AGENTAB_PROVE=1 go test -count=1 -v -timeout 30m ./internal/stats/ ./internal/compare/
 
 .PHONY: check
 check: lint test build ## Run all gates. This must pass before each commit. CI runs the same gates.
