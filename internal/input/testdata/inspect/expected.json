@@ -1,0 +1,337 @@
+{
+ "runner": "inspect-ai 0.3.298",
+ "files": {
+  "all-pass.json": {
+   "runs": [
+    {
+     "task": "1",
+     "run": 1,
+     "score": 1
+    },
+    {
+     "task": "2",
+     "run": 1,
+     "score": 1
+    },
+    {
+     "task": "3",
+     "run": 1,
+     "score": 1
+    }
+   ]
+  },
+  "some-fail.json": {
+   "runs": [
+    {
+     "task": "t01",
+     "run": 1,
+     "score": 1
+    },
+    {
+     "task": "t02",
+     "run": 1,
+     "score": 0
+    },
+    {
+     "task": "t03",
+     "run": 1,
+     "score": 1
+    },
+    {
+     "task": "t04",
+     "run": 1,
+     "score": 0
+    }
+   ]
+  },
+  "epochs.json": {
+   "runs": [
+    {
+     "task": "t01",
+     "run": 1,
+     "score": 1
+    },
+    {
+     "task": "t01",
+     "run": 2,
+     "score": 1
+    },
+    {
+     "task": "t01",
+     "run": 3,
+     "score": 1
+    },
+    {
+     "task": "t02",
+     "run": 1,
+     "score": 1
+    },
+    {
+     "task": "t02",
+     "run": 2,
+     "score": 0
+    },
+    {
+     "task": "t02",
+     "run": 3,
+     "score": 1
+    },
+    {
+     "task": "t03",
+     "run": 1,
+     "score": 0
+    },
+    {
+     "task": "t03",
+     "run": 2,
+     "score": 0
+    },
+    {
+     "task": "t03",
+     "run": 3,
+     "score": 0
+    },
+    {
+     "task": "t04",
+     "run": 1,
+     "score": 0
+    },
+    {
+     "task": "t04",
+     "run": 2,
+     "score": 1
+    },
+    {
+     "task": "t04",
+     "run": 3,
+     "score": 0
+    }
+   ]
+  },
+  "execution-1.json": {
+   "runs": [
+    {
+     "task": "t01",
+     "run": 1,
+     "score": 1
+    },
+    {
+     "task": "t02",
+     "run": 1,
+     "score": 1
+    },
+    {
+     "task": "t03",
+     "run": 1,
+     "score": 0
+    },
+    {
+     "task": "t04",
+     "run": 1,
+     "score": 1
+    }
+   ]
+  },
+  "execution-2.json": {
+   "runs": [
+    {
+     "task": "t01",
+     "run": 1,
+     "score": 1
+    },
+    {
+     "task": "t02",
+     "run": 1,
+     "score": 0
+    },
+    {
+     "task": "t03",
+     "run": 1,
+     "score": 0
+    },
+    {
+     "task": "t04",
+     "run": 1,
+     "score": 0
+    }
+   ]
+  },
+  "sample-errors.json": {
+   "runs": [
+    {
+     "task": "t01",
+     "run": 1,
+     "score": 1
+    },
+    {
+     "task": "t01",
+     "run": 2,
+     "score": 0
+    },
+    {
+     "task": "t02",
+     "run": 1,
+     "lost": true
+    },
+    {
+     "task": "t02",
+     "run": 2,
+     "score": 1
+    },
+    {
+     "task": "t03",
+     "run": 1,
+     "score": 0
+    },
+    {
+     "task": "t03",
+     "run": 2,
+     "lost": true
+    }
+   ]
+  },
+  "stopped.json": {
+   "runs": [
+    {
+     "task": "t01",
+     "run": 1,
+     "score": 1
+    },
+    {
+     "task": "t01",
+     "run": 2,
+     "lost": true
+    },
+    {
+     "task": "t02",
+     "run": 1,
+     "lost": true
+    },
+    {
+     "task": "t02",
+     "run": 2,
+     "lost": true
+    },
+    {
+     "task": "t03",
+     "run": 1,
+     "lost": true
+    },
+    {
+     "task": "t03",
+     "run": 2,
+     "lost": true
+    }
+   ]
+  },
+  "limit.json": {
+   "runs": [
+    {
+     "task": "t01",
+     "run": 1,
+     "score": 1
+    },
+    {
+     "task": "t02",
+     "run": 1,
+     "score": 0
+    },
+    {
+     "task": "t03",
+     "run": 1,
+     "score": 1
+    }
+   ]
+  },
+  "other-eval.json": {
+   "runs": [
+    {
+     "task": "t01",
+     "run": 1,
+     "score": 1
+    },
+    {
+     "task": "t02",
+     "run": 1,
+     "score": 0
+    }
+   ]
+  },
+  "other-model.json": {
+   "runs": [
+    {
+     "task": "t01",
+     "run": 1,
+     "score": 1
+    },
+    {
+     "task": "t02",
+     "run": 1,
+     "score": 0
+    }
+   ]
+  },
+  "two-scorers.json": {
+   "error": "more than one scorer"
+  },
+  "value-types.json": {
+   "runs": [
+    {
+     "task": "t01",
+     "run": 1,
+     "score": 0.25
+    },
+    {
+     "task": "t02",
+     "run": 1,
+     "score": 1
+    },
+    {
+     "task": "t03",
+     "run": 1,
+     "score": 1
+    },
+    {
+     "task": "t04",
+     "run": 1,
+     "score": 0
+    },
+    {
+     "task": "t05",
+     "run": 1,
+     "score": 0.5
+    },
+    {
+     "task": "t06",
+     "run": 1,
+     "score": 0
+    },
+    {
+     "task": "t07",
+     "run": 1,
+     "score": 1
+    },
+    {
+     "task": "t08",
+     "run": 1,
+     "score": 0
+    }
+   ]
+  },
+  "value-object.json": {
+   "error": "object"
+  },
+  "value-list.json": {
+   "error": "list"
+  },
+  "value-text.json": {
+   "error": "maybe"
+  },
+  "value-range.json": {
+   "error": "from 0 to 1"
+  },
+  "default-format.eval": {
+   "error": "inspect log convert"
+  }
+ }
+}

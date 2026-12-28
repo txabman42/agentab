@@ -156,7 +156,7 @@ func TestReadFilePlainErrors(t *testing.T) {
 		{name: "text that is not JSON", content: "task,score\na,1\n", want: []string{"runs.jsonl", "does not start with a JSON object"}},
 		{name: "a JSON file of a different tool", content: "{\n  \"results\": [],\n  \"config\": {}\n}\n", want: []string{"runs.jsonl", "format", "not known"}},
 		{name: "UTF-16 text", content: "\xff\xfe{\x00\"\x00", want: []string{"runs.jsonl", "UTF-16", "UTF-8"}},
-		{name: "the default log file of Inspect AI", content: "PK\x03\x04rest of a zip archive", want: []string{"runs.jsonl", "inspect log convert --to json"}},
+		{name: "a file that starts as a zip archive", content: "PK\x03\x04rest of a zip archive", want: []string{"runs.jsonl", "zip archive"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

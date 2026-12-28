@@ -79,10 +79,14 @@ func ReadFiles(names []string) (Results, error) {
 func collect(files []File) (Results, error) {
 	var res Results
 	byID := make(map[string]*Task)
-	agents := newNames("agent")
-	versions := newNames("version")
+	agents := newNames("agent", "These files must be the results of one agent")
+	versions := newNames("version", "These files must be the results of one version")
+	evals := newNames("eval", "These files must be the results of one eval")
+	models := newNames("model", "The model is a part of the version, so these files are the results of more than one version")
 	for i, file := range files {
 		info := FileInfo{Name: file.Name, Format: file.Format, Runs: len(file.Runs)}
+		evals.add(file.Eval, file.Name)
+		models.add(file.Model, file.Name)
 		inFile := make(map[string]bool)
 		for _, run := range file.Runs {
 			task := byID[run.Task]
@@ -127,6 +131,12 @@ func collect(files []File) (Results, error) {
 	if res.Version, err = versions.one(); err != nil {
 		return Results{}, err
 	}
+	if _, err = evals.one(); err != nil {
+		return Results{}, err
+	}
+	if _, err = models.one(); err != nil {
+		return Results{}, err
+	}
 	for _, task := range byID {
 		res.Tasks = append(res.Tasks, *task)
 	}
@@ -134,16 +144,17 @@ func collect(files []File) (Results, error) {
 	return res, nil
 }
 
-// names collects the different values of the field "agent" or "version", with
+// names collects the different values of one field, for example "version", with
 // the first file that has each value.
 type names struct {
 	field  string
+	why    string // the sentence that says why more than one value is an error
 	values []string
 	files  map[string]string
 }
 
-func newNames(field string) *names {
-	return &names{field: field, files: make(map[string]string)}
+func newNames(field, why string) *names {
+	return &names{field: field, why: why, files: make(map[string]string)}
 }
 
 func (n *names) add(value, file string) {
@@ -171,6 +182,5 @@ func (n *names) one() (string, error) {
 		}
 		list += fmt.Sprintf("%q (%s)", value, n.files[value])
 	}
-	return "", fmt.Errorf("the files have more than one %s: %s. These files must be the results of one %s",
-		n.field, list, n.field)
+	return "", fmt.Errorf("the files have more than one %s: %s. %s", n.field, list, n.why)
 }

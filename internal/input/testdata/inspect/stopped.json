@@ -1,0 +1,892 @@
+{
+  "version": 2,
+  "status": "error",
+  "eval": {
+    "eval_id": "j3zFMpqu68BrN96yJH9dyB",
+    "run_id": "4fwqumv7jkrWnwoN26eawL",
+    "created": "2026-12-28T16:00:54+00:00",
+    "task": "probe",
+    "task_id": "7UL2AhFAaPXDXXETURNpV4",
+    "task_version": 0,
+    "task_display_name": "probe",
+    "task_attribs": {},
+    "task_args": {},
+    "task_args_passed": {},
+    "dataset": {
+      "samples": 3,
+      "sample_ids": [
+        "t01",
+        "t02",
+        "t03"
+      ],
+      "shuffled": false
+    },
+    "model": "mockllm/model",
+    "model_generate_config": {},
+    "model_args": {
+      "custom_outputs": null
+    },
+    "config": {
+      "epochs": 2,
+      "fail_on_error": true,
+      "continue_on_fail": false,
+      "score_on_error": false,
+      "max_samples": 1,
+      "sandbox_cleanup": true,
+      "sandbox_prebuilt": false,
+      "log_samples": true,
+      "log_realtime": true,
+      "log_images": true,
+      "score_display": true
+    },
+    "packages": {
+      "inspect_ai": "0.3.298"
+    },
+    "scorers": [
+      {
+        "name": "match",
+        "options": {},
+        "metrics": [
+          {
+            "name": "inspect_ai/accuracy",
+            "options": {}
+          },
+          {
+            "name": "inspect_ai/stderr",
+            "options": {}
+          }
+        ],
+        "metadata": {}
+      }
+    ]
+  },
+  "plan": {
+    "name": "plan",
+    "steps": [
+      {
+        "solver": "tell_run",
+        "params": {},
+        "params_passed": {}
+      },
+      {
+        "solver": "generate",
+        "params": {
+          "tool_calls": "loop"
+        },
+        "params_passed": {}
+      }
+    ],
+    "config": {}
+  },
+  "stats": {
+    "started_at": "2026-12-28T16:00:54+00:00",
+    "completed_at": "2026-12-28T16:00:54+00:00",
+    "model_usage": {
+      "mockllm/model": {
+        "input_tokens": 1,
+        "output_tokens": 1,
+        "total_tokens": 2
+      }
+    },
+    "role_usage": {},
+    "connection_limit_history": []
+  },
+  "error": {
+    "message": "RuntimeError('infrastructure error made by make_logs.py for task t02, run 1')",
+    "traceback": "Traceback (most recent call last):\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py\", line 2441, in task_run\n    keyed_results = await sample_scheduler.run(seed_plan, run_sample)\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/_eval/task/scheduler.py\", line 280, in run\n    async with unwrap_exception_group(\"first\"), anyio.create_task_group() as tg:\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/_util/_async.py\", line 135, in __aexit__\n    self.__exit__(exc_type, exc_value, traceback)\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/_util/_async.py\", line 124, in __exit__\n    raise_unwrapped(group, group.exceptions[0])\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/_util/_async.py\", line 188, in raise_unwrapped\n    raise error\n  File \"/usr/local/lib/python3.12/site-packages/anyio/_core/_tasks.py\", line 327, in _run_coro\n    retval = await self._coro\n             ^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/_eval/task/scheduler.py\", line 296, in run_one\n    result = await run_sample(sample_index, epoch, entry)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py\", line 1994, in run_sample\n    result = await task_run_sample(\n             ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py\", line 2922, in task_run_sample\n    result = await _task_run_sample_attempt(\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py\", line 4181, in _task_run_sample_attempt\n    raise propagate\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py\", line 3690, in _task_run_sample_attempt\n    raise_unwrapped(ex, first_or_combined_limit(ex))\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/_util/_async.py\", line 188, in raise_unwrapped\n    raise error\n  File \"/usr/local/lib/python3.12/site-packages/anyio/_core/_tasks.py\", line 327, in _run_coro\n    retval = await self._coro\n             ^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py\", line 3540, in run\n    state = await plan(state, generate)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/solver/_plan.py\", line 109, in __call__\n    state = await solver(state, generate)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/solver/_solver.py\", line 295, in solve\n    return await generate(state, tool_calls=tool_calls, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py\", line 1708, in generate\n    return await task_generate(\n           ^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/_eval/task/generate.py\", line 28, in task_generate\n    state.output = await model.generate(\n                   ^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/model/_model.py\", line 1279, in generate\n    return await self._generate_prepared(prepared, config, cache, on_stream)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/model/_model.py\", line 1355, in _generate_prepared\n    output, event = await self._generate(\n                    ^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/model/_model.py\", line 2574, in _generate\n    model_output, event = await generate()\n                          ^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/tenacity/asyncio/__init__.py\", line 232, in async_wrapped\n    return await copy(fn, *args, **kwargs)  # type: ignore[type-var]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/tenacity/asyncio/__init__.py\", line 126, in __call__\n    do = await self.iter(retry_state=retry_state)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/tenacity/asyncio/__init__.py\", line 171, in iter\n    result = await action(retry_state)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/tenacity/_utils.py\", line 130, in inner\n    return call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/tenacity/__init__.py\", line 462, in <lambda>\n    self._add_action_func(lambda rs: rs.outcome.result())\n                                     ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/concurrent/futures/_base.py\", line 449, in result\n    return self.__get_result()\n           ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/concurrent/futures/_base.py\", line 401, in __get_result\n    raise self._exception\n  File \"/usr/local/lib/python3.12/site-packages/tenacity/asyncio/__init__.py\", line 130, in __call__\n    result = await fn(*args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/model/_model.py\", line 2372, in generate\n    result = await send(attempt_scope, idle_scope)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/model/_model.py\", line 2287, in send\n    sent = await self.api.generate(\n           ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/model/_providers/mockllm.py\", line 91, in generate\n    output = self.outputs(input, tools, tool_choice, config)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/make_logs.py\", line 52, in answer\n    raise RuntimeError(\"infrastructure error made by make_logs.py for task %s, run %d\" % (task, run))\nRuntimeError: infrastructure error made by make_logs.py for task t02, run 1\n",
+    "traceback_ansi": "\u001b[31m┌─\u001b[0m\u001b[31m────────────────────\u001b[0m\u001b[31m \u001b[0m\u001b[1;31mTraceback \u001b[0m\u001b[1;2;31m(most recent call last)\u001b[0m\u001b[31m \u001b[0m\u001b[31m────────────────────\u001b[0m\u001b[31m─┐\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/_eval/task/\u001b[0m\u001b[1mrun.py\u001b[0m:2441   \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m in task_run                                                                 \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/_eval/task/\u001b[0m\u001b[1mscheduler.py\u001b[0m: \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m 280 in run                                                                  \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/_util/\u001b[0m\u001b[1m_async.py\u001b[0m:135 in   \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m __aexit__                                                                   \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/_util/\u001b[0m\u001b[1m_async.py\u001b[0m:124 in   \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m __exit__                                                                    \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/_util/\u001b[0m\u001b[1m_async.py\u001b[0m:188 in   \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m raise_unwrapped                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/anyio/_core/\u001b[0m\u001b[1m_tasks.py\u001b[0m:327 in        \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m _run_coro                                                                   \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m324 \u001b[0m\u001b[2m│   │   \u001b[0m                                                              \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m325 \u001b[0m\u001b[2m│   │   \u001b[0mwith self._cancel_scope:                                      \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m326 \u001b[0m\u001b[2m│   │   │   \u001b[0mtry:                                                      \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[31m> \u001b[0m327 \u001b[2m│   │   │   │   \u001b[0mretval = await self._coro                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m328 \u001b[0m\u001b[2m│   │   │   \u001b[0mexcept BaseException as exc:                              \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m329 \u001b[0m\u001b[2m│   │   │   │   \u001b[0mself._exception = exc                                 \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m330 \u001b[0m\u001b[2m│   │   │   │   \u001b[0mraise                                                 \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/_eval/task/\u001b[0m\u001b[1mscheduler.py\u001b[0m: \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m 296 in run_one                                                              \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/_eval/task/\u001b[0m\u001b[1mrun.py\u001b[0m:1994   \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m in run_sample                                                               \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/_eval/task/\u001b[0m\u001b[1mrun.py\u001b[0m:2922   \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m in task_run_sample                                                          \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/_eval/task/\u001b[0m\u001b[1mrun.py\u001b[0m:4181   \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m in _task_run_sample_attempt                                                 \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/_eval/task/\u001b[0m\u001b[1mrun.py\u001b[0m:3690   \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m in _task_run_sample_attempt                                                 \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/_util/\u001b[0m\u001b[1m_async.py\u001b[0m:188 in   \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m raise_unwrapped                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/anyio/_core/\u001b[0m\u001b[1m_tasks.py\u001b[0m:327 in        \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m _run_coro                                                                   \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m324 \u001b[0m\u001b[2m│   │   \u001b[0m                                                              \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m325 \u001b[0m\u001b[2m│   │   \u001b[0mwith self._cancel_scope:                                      \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m326 \u001b[0m\u001b[2m│   │   │   \u001b[0mtry:                                                      \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[31m> \u001b[0m327 \u001b[2m│   │   │   │   \u001b[0mretval = await self._coro                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m328 \u001b[0m\u001b[2m│   │   │   \u001b[0mexcept BaseException as exc:                              \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m329 \u001b[0m\u001b[2m│   │   │   │   \u001b[0mself._exception = exc                                 \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m330 \u001b[0m\u001b[2m│   │   │   │   \u001b[0mraise                                                 \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/_eval/task/\u001b[0m\u001b[1mrun.py\u001b[0m:3540   \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m in run                                                                      \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/solver/\u001b[0m\u001b[1m_plan.py\u001b[0m:109 in   \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m __call__                                                                    \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/solver/\u001b[0m\u001b[1m_solver.py\u001b[0m:295 in \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m solve                                                                       \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/_eval/task/\u001b[0m\u001b[1mrun.py\u001b[0m:1708   \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m in generate                                                                 \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/_eval/task/\u001b[0m\u001b[1mgenerate.py\u001b[0m:2 \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m 8 in task_generate                                                          \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/model/\u001b[0m\u001b[1m_model.py\u001b[0m:1279 in  \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m generate                                                                    \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/model/\u001b[0m\u001b[1m_model.py\u001b[0m:1355 in  \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m _generate_prepared                                                          \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/model/\u001b[0m\u001b[1m_model.py\u001b[0m:2574 in  \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m _generate                                                                   \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/tenacity/asyncio/\u001b[0m\u001b[1m__init__.py\u001b[0m:232 in \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m async_wrapped                                                               \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/tenacity/asyncio/\u001b[0m\u001b[1m__init__.py\u001b[0m:126 in \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m __call__                                                                    \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/tenacity/asyncio/\u001b[0m\u001b[1m__init__.py\u001b[0m:171 in \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m iter                                                                        \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/tenacity/\u001b[0m\u001b[1m_utils.py\u001b[0m:130 in inner     \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/tenacity/\u001b[0m\u001b[1m__init__.py\u001b[0m:462 in         \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m <lambda>                                                                    \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/concurrent/futures/\u001b[0m\u001b[1m_base.py\u001b[0m:449 in result         \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m446 \u001b[0m\u001b[2m│   │   │   │   \u001b[0mif self._state in [CANCELLED, CANCELLED_AND_NOTIFIED] \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m447 \u001b[0m\u001b[2m│   │   │   │   │   \u001b[0mraise CancelledError()                            \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m448 \u001b[0m\u001b[2m│   │   │   │   \u001b[0melif self._state == FINISHED:                         \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[31m> \u001b[0m449 \u001b[2m│   │   │   │   │   \u001b[0mreturn self.__get_result()                        \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m450 \u001b[0m\u001b[2m│   │   │   │   \u001b[0m                                                      \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m451 \u001b[0m\u001b[2m│   │   │   │   \u001b[0mself._condition.wait(timeout)                         \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m452 \u001b[0m                                                                      \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/concurrent/futures/\u001b[0m\u001b[1m_base.py\u001b[0m:401 in __get_result   \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m398 \u001b[0m\u001b[2m│   \u001b[0mdef __get_result(self):                                           \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m399 \u001b[0m\u001b[2m│   │   \u001b[0mif self._exception:                                           \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m400 \u001b[0m\u001b[2m│   │   │   \u001b[0mtry:                                                      \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[31m> \u001b[0m401 \u001b[2m│   │   │   │   \u001b[0mraise self._exception                                 \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m402 \u001b[0m\u001b[2m│   │   │   \u001b[0mfinally:                                                  \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m403 \u001b[0m\u001b[2m│   │   │   │   \u001b[0m# Break a reference cycle with the exception in self. \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m404 \u001b[0m\u001b[2m│   │   │   │   \u001b[0m\u001b[1;4mself\u001b[0m = None                                           \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/tenacity/asyncio/\u001b[0m\u001b[1m__init__.py\u001b[0m:130 in \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m __call__                                                                    \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/model/\u001b[0m\u001b[1m_model.py\u001b[0m:2372 in  \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m generate                                                                    \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/model/\u001b[0m\u001b[1m_model.py\u001b[0m:2287 in  \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m send                                                                        \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/model/_providers/\u001b[0m\u001b[1mmockllm\u001b[0m \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[1m.py\u001b[0m:91 in generate                                                          \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/work/\u001b[0m\u001b[1mmake_logs.py\u001b[0m:52 in answer                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 49 \u001b[0m\u001b[2m│   │   \u001b[0mif calls is not None:                                         \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 50 \u001b[0m\u001b[2m│   │   │   \u001b[0mcalls.append((task, run))                                 \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 51 \u001b[0m\u001b[2m│   │   \u001b[0mif (task, run) in errors:                                     \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[31m> \u001b[0m 52 \u001b[2m│   │   │   \u001b[0m\u001b[1;4mraise RuntimeError(\"infrastructure error made by make_log\u001b[0m \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 53 \u001b[0m\u001b[2m│   │   \u001b[0moutput = ModelOutput.from_content(model=\"mockllm/model\", cont \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 54 \u001b[0m\u001b[2m│   │   \u001b[0m# Without a usage, the mock provider counts tokens with a pac \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 55 \u001b[0m\u001b[2m│   │   \u001b[0moutput.usage = ModelUsage(input_tokens=1, output_tokens=1, to \u001b[31m│\u001b[0m\n\u001b[31m└─────────────────────────────────────────────────────────────────────────────┘\u001b[0m\n\u001b[1;91mRuntimeError: \u001b[0minfrastructure error made by make_logs.py for task t02, run \u001b[1;36m1\u001b[0m\n"
+  },
+  "invalidated": false,
+  "total_samples": 6,
+  "tags": [],
+  "metadata": {},
+  "samples": [
+    {
+      "id": "t01",
+      "epoch": 1,
+      "input": "Task t01. Answer with the word yes.",
+      "target": "yes",
+      "messages": [
+        {
+          "id": "WQp2WT3X2LcAbtyMamH7fC",
+          "content": "Task t01. Answer with the word yes. Run 1.",
+          "source": "input",
+          "role": "user"
+        },
+        {
+          "id": "cZKpCUbSVGnboSS6coUskx",
+          "content": "yes",
+          "source": "generate",
+          "role": "assistant",
+          "model": "mockllm/model"
+        }
+      ],
+      "output": {
+        "model": "mockllm/model",
+        "choices": [
+          {
+            "message": {
+              "id": "cZKpCUbSVGnboSS6coUskx",
+              "content": "yes",
+              "source": "generate",
+              "role": "assistant",
+              "model": "mockllm/model"
+            },
+            "stop_reason": "stop"
+          }
+        ],
+        "completion": "yes",
+        "usage": {
+          "input_tokens": 1,
+          "output_tokens": 1,
+          "total_tokens": 2
+        },
+        "input_context_tokens": 1,
+        "time": 0.00007025001104921103
+      },
+      "scores": {
+        "match": {
+          "value": "C",
+          "answer": "yes",
+          "explanation": "yes",
+          "history": []
+        }
+      },
+      "metadata": {},
+      "store": {},
+      "events": [
+        {
+          "uuid": "VdjTwUV3m7vMCwwjVFhkJw",
+          "span_id": "jKdxct7iogBgx6TTMYAFBr",
+          "timestamp": "2026-12-28T16:00:54.632325+00:00",
+          "working_start": 253430.450593684,
+          "event": "span_begin",
+          "id": "jKdxct7iogBgx6TTMYAFBr",
+          "type": "init",
+          "name": "init"
+        },
+        {
+          "uuid": "M4TWEqqAwQBjk5QJzXPpFF",
+          "span_id": "jKdxct7iogBgx6TTMYAFBr",
+          "timestamp": "2026-12-28T16:00:54.632542+00:00",
+          "working_start": 253430.450810518,
+          "event": "sample_init",
+          "sample": {
+            "input": "Task t01. Answer with the word yes.",
+            "target": "yes",
+            "id": "t01"
+          },
+          "state": {
+            "messages": [
+              {
+                "id": "WQp2WT3X2LcAbtyMamH7fC",
+                "content": "Task t01. Answer with the word yes.",
+                "source": "input",
+                "role": "user"
+              }
+            ],
+            "tools": [],
+            "tool_choice": null,
+            "store": {},
+            "output": {
+              "model": "mockllm/model",
+              "choices": [],
+              "completion": ""
+            },
+            "completed": false,
+            "metadata": {}
+          }
+        },
+        {
+          "uuid": "EQSxZwysURBB5podaTURUs",
+          "span_id": "jKdxct7iogBgx6TTMYAFBr",
+          "timestamp": "2026-12-28T16:00:54.632636+00:00",
+          "working_start": 253430.450904352,
+          "event": "span_end",
+          "id": "jKdxct7iogBgx6TTMYAFBr"
+        },
+        {
+          "uuid": "7LqEcpNqSan2EiAtorzD6g",
+          "span_id": "UzEBXDifprBvfCdxxRYA4u",
+          "timestamp": "2026-12-28T16:00:54.632901+00:00",
+          "working_start": 0.0002086260064970702,
+          "event": "span_begin",
+          "id": "UzEBXDifprBvfCdxxRYA4u",
+          "type": "solvers",
+          "name": "solvers"
+        },
+        {
+          "uuid": "BGbFThPnv6vDgrKJB3za5E",
+          "span_id": "7sydSvinsdMAcHh9BGDZZu",
+          "timestamp": "2026-12-28T16:00:54.632987+00:00",
+          "working_start": 0.00029450099100358784,
+          "event": "span_begin",
+          "id": "7sydSvinsdMAcHh9BGDZZu",
+          "parent_id": "UzEBXDifprBvfCdxxRYA4u",
+          "type": "solver",
+          "name": "tell_run"
+        },
+        {
+          "uuid": "fozpFTGPca7m2iR7KsNdCD",
+          "span_id": "7sydSvinsdMAcHh9BGDZZu",
+          "timestamp": "2026-12-28T16:00:54.633089+00:00",
+          "working_start": 0.0003961689944844693,
+          "event": "state",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/messages/0/content",
+              "value": "Task t01. Answer with the word yes. Run 1.",
+              "replaced": "Task t01. Answer with the word yes."
+            }
+          ]
+        },
+        {
+          "uuid": "mD4SzVsYo59j5gjqewiqKT",
+          "span_id": "7sydSvinsdMAcHh9BGDZZu",
+          "timestamp": "2026-12-28T16:00:54.633517+00:00",
+          "working_start": 0.0008243790070991963,
+          "event": "span_end",
+          "id": "7sydSvinsdMAcHh9BGDZZu"
+        },
+        {
+          "uuid": "b55YCENTveJTqmX9jeep3p",
+          "span_id": "KM8maFitG6KsvZSxHepnTa",
+          "timestamp": "2026-12-28T16:00:54.633859+00:00",
+          "working_start": 0.001167214009910822,
+          "event": "span_begin",
+          "id": "KM8maFitG6KsvZSxHepnTa",
+          "parent_id": "UzEBXDifprBvfCdxxRYA4u",
+          "type": "solver",
+          "name": "generate"
+        },
+        {
+          "uuid": "ffszEmGeuNs4HMvvzZeei2",
+          "span_id": "KM8maFitG6KsvZSxHepnTa",
+          "timestamp": "2026-12-28T16:00:54.634047+00:00",
+          "working_start": 0.001355048007098958,
+          "event": "model",
+          "model": "mockllm/model",
+          "origin": "agent",
+          "input": [],
+          "input_refs": [
+            [
+              0,
+              1
+            ]
+          ],
+          "tools": [],
+          "tool_choice": "none",
+          "config": {},
+          "output": {
+            "model": "mockllm/model",
+            "choices": [
+              {
+                "message": {
+                  "id": "cZKpCUbSVGnboSS6coUskx",
+                  "content": "yes",
+                  "source": "generate",
+                  "role": "assistant",
+                  "model": "mockllm/model"
+                },
+                "stop_reason": "stop"
+              }
+            ],
+            "completion": "yes",
+            "usage": {
+              "input_tokens": 1,
+              "output_tokens": 1,
+              "total_tokens": 2
+            },
+            "input_context_tokens": 1,
+            "time": 0.00007025001104921103
+          },
+          "call": {
+            "request": {
+              "model": "model"
+            },
+            "response": {
+              "content": "yes"
+            },
+            "call_refs": [
+              [
+                0,
+                1
+              ]
+            ],
+            "call_key": "messages"
+          },
+          "completed": "2026-12-28T16:00:54.635309+00:00",
+          "working_time": 0.00007025001104921103
+        },
+        {
+          "uuid": "D8hZEV7jsjnjT5yM4Myqqb",
+          "span_id": "KM8maFitG6KsvZSxHepnTa",
+          "timestamp": "2026-12-28T16:00:54.635484+00:00",
+          "working_start": 0.0027645539958029985,
+          "event": "state",
+          "changes": [
+            {
+              "op": "add",
+              "path": "/messages/1",
+              "value": {
+                "id": "cZKpCUbSVGnboSS6coUskx",
+                "content": "yes",
+                "source": "generate",
+                "role": "assistant",
+                "model": "mockllm/model"
+              }
+            },
+            {
+              "op": "add",
+              "path": "/output/usage",
+              "value": {
+                "input_tokens": 1,
+                "output_tokens": 1,
+                "total_tokens": 2
+              }
+            },
+            {
+              "op": "add",
+              "path": "/output/input_context_tokens",
+              "value": 1
+            },
+            {
+              "op": "add",
+              "path": "/output/time",
+              "value": 0.00007025001104921103
+            },
+            {
+              "op": "add",
+              "path": "/output/choices/0",
+              "value": {
+                "message": {
+                  "id": "cZKpCUbSVGnboSS6coUskx",
+                  "content": "yes",
+                  "source": "generate",
+                  "role": "assistant",
+                  "model": "mockllm/model"
+                },
+                "stop_reason": "stop"
+              }
+            },
+            {
+              "op": "replace",
+              "path": "/output/completion",
+              "value": "yes",
+              "replaced": ""
+            }
+          ]
+        },
+        {
+          "uuid": "2iwLuJbDGdf8PbzLRoB4Zq",
+          "span_id": "KM8maFitG6KsvZSxHepnTa",
+          "timestamp": "2026-12-28T16:00:54.635607+00:00",
+          "working_start": 0.002887554990593344,
+          "event": "span_end",
+          "id": "KM8maFitG6KsvZSxHepnTa"
+        },
+        {
+          "uuid": "ZA8fmRTnxPk8ACqk9KmW4r",
+          "span_id": "UzEBXDifprBvfCdxxRYA4u",
+          "timestamp": "2026-12-28T16:00:54.635707+00:00",
+          "working_start": 0.0029871389851905406,
+          "event": "span_end",
+          "id": "UzEBXDifprBvfCdxxRYA4u"
+        },
+        {
+          "uuid": "novpX72bYreTbKFEsJwwf5",
+          "span_id": "eVR8Ki9q5LDg9uL5aeMKtY",
+          "timestamp": "2026-12-28T16:00:54.635898+00:00",
+          "working_start": 0.0031785139872226864,
+          "event": "span_begin",
+          "id": "eVR8Ki9q5LDg9uL5aeMKtY",
+          "type": "scorers",
+          "name": "scorers"
+        },
+        {
+          "uuid": "EgwPHQToAHyvzaLcAm6N9n",
+          "span_id": "gGhSTM9N2KPFQjT9XRFh9a",
+          "timestamp": "2026-12-28T16:00:54.635991+00:00",
+          "working_start": 0.003271222987677902,
+          "event": "span_begin",
+          "id": "gGhSTM9N2KPFQjT9XRFh9a",
+          "parent_id": "eVR8Ki9q5LDg9uL5aeMKtY",
+          "type": "scorer",
+          "name": "match"
+        },
+        {
+          "uuid": "VWoZZnPeDX2kY35ZxypWPY",
+          "span_id": "gGhSTM9N2KPFQjT9XRFh9a",
+          "timestamp": "2026-12-28T16:00:54.636079+00:00",
+          "working_start": 0.003359681984875351,
+          "event": "score",
+          "score": {
+            "value": "C",
+            "answer": "yes",
+            "explanation": "yes",
+            "history": []
+          },
+          "target": "yes",
+          "intermediate": false,
+          "scorer": "match",
+          "scorer_args": {},
+          "model_usage": {
+            "mockllm/model": {
+              "input_tokens": 1,
+              "output_tokens": 1,
+              "total_tokens": 2
+            }
+          }
+        },
+        {
+          "uuid": "3XQt9gJxE3kHaXDfqWPaxH",
+          "span_id": "gGhSTM9N2KPFQjT9XRFh9a",
+          "timestamp": "2026-12-28T16:00:54.636156+00:00",
+          "working_start": 0.003436141007114202,
+          "event": "span_end",
+          "id": "gGhSTM9N2KPFQjT9XRFh9a"
+        },
+        {
+          "uuid": "44iT3VT6GqvSza2j3UFyC9",
+          "span_id": "eVR8Ki9q5LDg9uL5aeMKtY",
+          "timestamp": "2026-12-28T16:00:54.636219+00:00",
+          "working_start": 0.0034989739942830056,
+          "event": "span_end",
+          "id": "eVR8Ki9q5LDg9uL5aeMKtY"
+        }
+      ],
+      "model_usage": {
+        "mockllm/model": {
+          "input_tokens": 1,
+          "output_tokens": 1,
+          "total_tokens": 2
+        }
+      },
+      "role_usage": {},
+      "started_at": "2026-12-28T16:00:54.632693+00:00",
+      "completed_at": "2026-12-28T16:00:54.636355+00:00",
+      "total_time": 0.004,
+      "working_time": 0.004,
+      "uuid": "cCorWTaAYZqZ4mQJ4QEA5J",
+      "error_retries": [],
+      "attachments": {},
+      "events_data": {
+        "messages": [
+          {
+            "id": "WQp2WT3X2LcAbtyMamH7fC",
+            "content": "Task t01. Answer with the word yes. Run 1.",
+            "source": "input",
+            "role": "user"
+          }
+        ],
+        "calls": [
+          {
+            "id": "WQp2WT3X2LcAbtyMamH7fC",
+            "content": "Task t01. Answer with the word yes. Run 1.",
+            "source": "input",
+            "metadata": null,
+            "role": "user",
+            "tool_call_id": null
+          }
+        ]
+      },
+      "turn_count": 1
+    },
+    {
+      "id": "t02",
+      "epoch": 1,
+      "input": "Task t02. Answer with the word yes.",
+      "target": "yes",
+      "messages": [
+        {
+          "id": "cLhKoBW6rTiko9WdDeuph6",
+          "content": "Task t02. Answer with the word yes. Run 1.",
+          "source": "input",
+          "role": "user"
+        }
+      ],
+      "output": {
+        "model": "mockllm/model",
+        "choices": [],
+        "completion": ""
+      },
+      "scores": {},
+      "metadata": {},
+      "store": {},
+      "events": [
+        {
+          "uuid": "Pkv9jTcM3iJDe9fap8RtAL",
+          "span_id": "oFfmyYMwEc9Mo95ior2vxv",
+          "timestamp": "2026-12-28T16:00:54.637157+00:00",
+          "working_start": 253430.455425747,
+          "event": "span_begin",
+          "id": "oFfmyYMwEc9Mo95ior2vxv",
+          "type": "init",
+          "name": "init"
+        },
+        {
+          "uuid": "Wekoe64iQLd8P2haNMzGUf",
+          "span_id": "oFfmyYMwEc9Mo95ior2vxv",
+          "timestamp": "2026-12-28T16:00:54.637329+00:00",
+          "working_start": 253430.455597832,
+          "event": "sample_init",
+          "sample": {
+            "input": "Task t02. Answer with the word yes.",
+            "target": "yes",
+            "id": "t02"
+          },
+          "state": {
+            "messages": [
+              {
+                "id": "cLhKoBW6rTiko9WdDeuph6",
+                "content": "Task t02. Answer with the word yes.",
+                "source": "input",
+                "role": "user"
+              }
+            ],
+            "tools": [],
+            "tool_choice": null,
+            "store": {},
+            "output": {
+              "model": "mockllm/model",
+              "choices": [],
+              "completion": ""
+            },
+            "completed": false,
+            "metadata": {}
+          }
+        },
+        {
+          "uuid": "CmErvtBTZMw6FGejMca7sT",
+          "span_id": "oFfmyYMwEc9Mo95ior2vxv",
+          "timestamp": "2026-12-28T16:00:54.637776+00:00",
+          "working_start": 253430.4560445,
+          "event": "span_end",
+          "id": "oFfmyYMwEc9Mo95ior2vxv"
+        },
+        {
+          "uuid": "nj27JbFuj6hoS9iyDV8Lvw",
+          "span_id": "4bWU5oFdZrj9xzCmKMcHKN",
+          "timestamp": "2026-12-28T16:00:54.638796+00:00",
+          "working_start": 0.000946087995544076,
+          "event": "span_begin",
+          "id": "4bWU5oFdZrj9xzCmKMcHKN",
+          "type": "solvers",
+          "name": "solvers"
+        },
+        {
+          "uuid": "nGVF9RJyRXmfGttqqJCRrf",
+          "span_id": "jCQnTTMKM4nYuiym7kpyiw",
+          "timestamp": "2026-12-28T16:00:54.638874+00:00",
+          "working_start": 0.001024005003273487,
+          "event": "span_begin",
+          "id": "jCQnTTMKM4nYuiym7kpyiw",
+          "parent_id": "4bWU5oFdZrj9xzCmKMcHKN",
+          "type": "solver",
+          "name": "tell_run"
+        },
+        {
+          "uuid": "cdv6UZVdTsx4oneattceo5",
+          "span_id": "jCQnTTMKM4nYuiym7kpyiw",
+          "timestamp": "2026-12-28T16:00:54.638962+00:00",
+          "working_start": 0.0011121720017399639,
+          "event": "state",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/messages/0/content",
+              "value": "Task t02. Answer with the word yes. Run 1.",
+              "replaced": "Task t02. Answer with the word yes."
+            }
+          ]
+        },
+        {
+          "uuid": "VvdUqHw4JtL77CAAx3dgsf",
+          "span_id": "jCQnTTMKM4nYuiym7kpyiw",
+          "timestamp": "2026-12-28T16:00:54.639020+00:00",
+          "working_start": 0.0011705050128512084,
+          "event": "span_end",
+          "id": "jCQnTTMKM4nYuiym7kpyiw"
+        },
+        {
+          "uuid": "nEyKNrak5XED2Nx7qY4h6u",
+          "span_id": "czz3dAk4YWNsDWAksUt8YZ",
+          "timestamp": "2026-12-28T16:00:54.639105+00:00",
+          "working_start": 0.0012559230090118945,
+          "event": "span_begin",
+          "id": "czz3dAk4YWNsDWAksUt8YZ",
+          "parent_id": "4bWU5oFdZrj9xzCmKMcHKN",
+          "type": "solver",
+          "name": "generate"
+        },
+        {
+          "uuid": "4MTF3JDSTmL5X2Q3SdB2wp",
+          "span_id": "czz3dAk4YWNsDWAksUt8YZ",
+          "timestamp": "2026-12-28T16:00:54.640242+00:00",
+          "working_start": 0.0023659690050408244,
+          "event": "model",
+          "model": "mockllm/model",
+          "origin": "agent",
+          "input": [],
+          "input_refs": [
+            [
+              0,
+              1
+            ]
+          ],
+          "tools": [],
+          "tool_choice": "none",
+          "config": {},
+          "output": {
+            "model": "mockllm/model",
+            "choices": [
+              {
+                "message": {
+                  "id": "Qk9MAVQN779MV4mmzy9wzL",
+                  "content": "",
+                  "source": "generate",
+                  "role": "assistant",
+                  "model": "mockllm/model"
+                },
+                "stop_reason": "stop"
+              }
+            ],
+            "completion": ""
+          },
+          "error": "RuntimeError('infrastructure error made by make_logs.py for task t02, run 1')",
+          "traceback": "Traceback (most recent call last):\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/model/_model.py\", line 2372, in generate\n    result = await send(attempt_scope, idle_scope)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/model/_model.py\", line 2287, in send\n    sent = await self.api.generate(\n           ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/model/_providers/mockllm.py\", line 91, in generate\n    output = self.outputs(input, tools, tool_choice, config)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/make_logs.py\", line 52, in answer\n    raise RuntimeError(\"infrastructure error made by make_logs.py for task %s, run %d\" % (task, run))\nRuntimeError: infrastructure error made by make_logs.py for task t02, run 1\n",
+          "traceback_ansi": "\u001b[31m┌─\u001b[0m\u001b[31m────────────────────\u001b[0m\u001b[31m \u001b[0m\u001b[1;31mTraceback \u001b[0m\u001b[1;2;31m(most recent call last)\u001b[0m\u001b[31m \u001b[0m\u001b[31m────────────────────\u001b[0m\u001b[31m─┐\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/model/\u001b[0m\u001b[1m_model.py\u001b[0m:2372 in  \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m generate                                                                    \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/model/\u001b[0m\u001b[1m_model.py\u001b[0m:2287 in  \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m send                                                                        \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/model/_providers/\u001b[0m\u001b[1mmockllm\u001b[0m \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[1m.py\u001b[0m:91 in generate                                                          \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/work/\u001b[0m\u001b[1mmake_logs.py\u001b[0m:52 in answer                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 49 \u001b[0m\u001b[2m│   │   \u001b[0mif calls is not None:                                         \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 50 \u001b[0m\u001b[2m│   │   │   \u001b[0mcalls.append((task, run))                                 \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 51 \u001b[0m\u001b[2m│   │   \u001b[0mif (task, run) in errors:                                     \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[31m> \u001b[0m 52 \u001b[2m│   │   │   \u001b[0m\u001b[1;4mraise RuntimeError(\"infrastructure error made by make_log\u001b[0m \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 53 \u001b[0m\u001b[2m│   │   \u001b[0moutput = ModelOutput.from_content(model=\"mockllm/model\", cont \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 54 \u001b[0m\u001b[2m│   │   \u001b[0m# Without a usage, the mock provider counts tokens with a pac \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 55 \u001b[0m\u001b[2m│   │   \u001b[0moutput.usage = ModelUsage(input_tokens=1, output_tokens=1, to \u001b[31m│\u001b[0m\n\u001b[31m└─────────────────────────────────────────────────────────────────────────────┘\u001b[0m\n\u001b[1;91mRuntimeError: \u001b[0minfrastructure error made by make_logs.py for task t02, run \u001b[1;36m1\u001b[0m\n"
+        },
+        {
+          "uuid": "VNHsVjRmMKHGoUixGCxesD",
+          "span_id": "czz3dAk4YWNsDWAksUt8YZ",
+          "timestamp": "2026-12-28T16:00:54.641166+00:00",
+          "working_start": 0.00329001501086168,
+          "event": "span_end",
+          "id": "czz3dAk4YWNsDWAksUt8YZ"
+        },
+        {
+          "uuid": "6vQ3ZfskgKdAKSddom2kU8",
+          "span_id": "4bWU5oFdZrj9xzCmKMcHKN",
+          "timestamp": "2026-12-28T16:00:54.641695+00:00",
+          "working_start": 0.0038191420026123524,
+          "event": "span_end",
+          "id": "4bWU5oFdZrj9xzCmKMcHKN"
+        },
+        {
+          "uuid": "bwKuQLEqAi4rUtAUuuDp9c",
+          "timestamp": "2026-12-28T16:00:54.643034+00:00",
+          "working_start": 0.005158231011591852,
+          "event": "error",
+          "error": {
+            "message": "RuntimeError('infrastructure error made by make_logs.py for task t02, run 1')",
+            "traceback": "Traceback (most recent call last):\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py\", line 3690, in _task_run_sample_attempt\n    raise_unwrapped(ex, first_or_combined_limit(ex))\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/_util/_async.py\", line 188, in raise_unwrapped\n    raise error\n  File \"/usr/local/lib/python3.12/site-packages/anyio/_core/_tasks.py\", line 327, in _run_coro\n    retval = await self._coro\n             ^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py\", line 3540, in run\n    state = await plan(state, generate)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/solver/_plan.py\", line 109, in __call__\n    state = await solver(state, generate)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/solver/_solver.py\", line 295, in solve\n    return await generate(state, tool_calls=tool_calls, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py\", line 1708, in generate\n    return await task_generate(\n           ^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/_eval/task/generate.py\", line 28, in task_generate\n    state.output = await model.generate(\n                   ^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/model/_model.py\", line 1279, in generate\n    return await self._generate_prepared(prepared, config, cache, on_stream)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/model/_model.py\", line 1355, in _generate_prepared\n    output, event = await self._generate(\n                    ^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/model/_model.py\", line 2574, in _generate\n    model_output, event = await generate()\n                          ^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/tenacity/asyncio/__init__.py\", line 232, in async_wrapped\n    return await copy(fn, *args, **kwargs)  # type: ignore[type-var]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/tenacity/asyncio/__init__.py\", line 126, in __call__\n    do = await self.iter(retry_state=retry_state)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/tenacity/asyncio/__init__.py\", line 171, in iter\n    result = await action(retry_state)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/tenacity/_utils.py\", line 130, in inner\n    return call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/tenacity/__init__.py\", line 462, in <lambda>\n    self._add_action_func(lambda rs: rs.outcome.result())\n                                     ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/concurrent/futures/_base.py\", line 449, in result\n    return self.__get_result()\n           ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/concurrent/futures/_base.py\", line 401, in __get_result\n    raise self._exception\n  File \"/usr/local/lib/python3.12/site-packages/tenacity/asyncio/__init__.py\", line 130, in __call__\n    result = await fn(*args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/model/_model.py\", line 2372, in generate\n    result = await send(attempt_scope, idle_scope)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/model/_model.py\", line 2287, in send\n    sent = await self.api.generate(\n           ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/model/_providers/mockllm.py\", line 91, in generate\n    output = self.outputs(input, tools, tool_choice, config)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/make_logs.py\", line 52, in answer\n    raise RuntimeError(\"infrastructure error made by make_logs.py for task %s, run %d\" % (task, run))\nRuntimeError: infrastructure error made by make_logs.py for task t02, run 1\n",
+            "traceback_ansi": "\u001b[31m┌─\u001b[0m\u001b[31m────────────────────\u001b[0m\u001b[31m \u001b[0m\u001b[1;31mTraceback \u001b[0m\u001b[1;2;31m(most recent call last)\u001b[0m\u001b[31m \u001b[0m\u001b[31m────────────────────\u001b[0m\u001b[31m─┐\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/_eval/task/\u001b[0m\u001b[1mrun.py\u001b[0m:3690   \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m in _task_run_sample_attempt                                                 \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/_util/\u001b[0m\u001b[1m_async.py\u001b[0m:188 in   \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m raise_unwrapped                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/anyio/_core/\u001b[0m\u001b[1m_tasks.py\u001b[0m:327 in        \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m _run_coro                                                                   \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m324 \u001b[0m\u001b[2m│   │   \u001b[0m                                                              \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m325 \u001b[0m\u001b[2m│   │   \u001b[0mwith self._cancel_scope:                                      \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m326 \u001b[0m\u001b[2m│   │   │   \u001b[0mtry:                                                      \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[31m> \u001b[0m327 \u001b[2m│   │   │   │   \u001b[0mretval = await self._coro                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m328 \u001b[0m\u001b[2m│   │   │   \u001b[0mexcept BaseException as exc:                              \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m329 \u001b[0m\u001b[2m│   │   │   │   \u001b[0mself._exception = exc                                 \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m330 \u001b[0m\u001b[2m│   │   │   │   \u001b[0mraise                                                 \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/_eval/task/\u001b[0m\u001b[1mrun.py\u001b[0m:3540   \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m in run                                                                      \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/solver/\u001b[0m\u001b[1m_plan.py\u001b[0m:109 in   \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m __call__                                                                    \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/solver/\u001b[0m\u001b[1m_solver.py\u001b[0m:295 in \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m solve                                                                       \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/_eval/task/\u001b[0m\u001b[1mrun.py\u001b[0m:1708   \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m in generate                                                                 \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/_eval/task/\u001b[0m\u001b[1mgenerate.py\u001b[0m:2 \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m 8 in task_generate                                                          \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/model/\u001b[0m\u001b[1m_model.py\u001b[0m:1279 in  \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m generate                                                                    \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/model/\u001b[0m\u001b[1m_model.py\u001b[0m:1355 in  \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m _generate_prepared                                                          \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/model/\u001b[0m\u001b[1m_model.py\u001b[0m:2574 in  \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m _generate                                                                   \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/tenacity/asyncio/\u001b[0m\u001b[1m__init__.py\u001b[0m:232 in \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m async_wrapped                                                               \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/tenacity/asyncio/\u001b[0m\u001b[1m__init__.py\u001b[0m:126 in \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m __call__                                                                    \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/tenacity/asyncio/\u001b[0m\u001b[1m__init__.py\u001b[0m:171 in \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m iter                                                                        \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/tenacity/\u001b[0m\u001b[1m_utils.py\u001b[0m:130 in inner     \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/tenacity/\u001b[0m\u001b[1m__init__.py\u001b[0m:462 in         \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m <lambda>                                                                    \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/concurrent/futures/\u001b[0m\u001b[1m_base.py\u001b[0m:449 in result         \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m446 \u001b[0m\u001b[2m│   │   │   │   \u001b[0mif self._state in [CANCELLED, CANCELLED_AND_NOTIFIED] \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m447 \u001b[0m\u001b[2m│   │   │   │   │   \u001b[0mraise CancelledError()                            \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m448 \u001b[0m\u001b[2m│   │   │   │   \u001b[0melif self._state == FINISHED:                         \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[31m> \u001b[0m449 \u001b[2m│   │   │   │   │   \u001b[0mreturn self.__get_result()                        \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m450 \u001b[0m\u001b[2m│   │   │   │   \u001b[0m                                                      \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m451 \u001b[0m\u001b[2m│   │   │   │   \u001b[0mself._condition.wait(timeout)                         \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m452 \u001b[0m                                                                      \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/concurrent/futures/\u001b[0m\u001b[1m_base.py\u001b[0m:401 in __get_result   \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m398 \u001b[0m\u001b[2m│   \u001b[0mdef __get_result(self):                                           \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m399 \u001b[0m\u001b[2m│   │   \u001b[0mif self._exception:                                           \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m400 \u001b[0m\u001b[2m│   │   │   \u001b[0mtry:                                                      \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[31m> \u001b[0m401 \u001b[2m│   │   │   │   \u001b[0mraise self._exception                                 \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m402 \u001b[0m\u001b[2m│   │   │   \u001b[0mfinally:                                                  \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m403 \u001b[0m\u001b[2m│   │   │   │   \u001b[0m# Break a reference cycle with the exception in self. \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m404 \u001b[0m\u001b[2m│   │   │   │   \u001b[0m\u001b[1;4mself\u001b[0m = None                                           \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/tenacity/asyncio/\u001b[0m\u001b[1m__init__.py\u001b[0m:130 in \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m __call__                                                                    \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/model/\u001b[0m\u001b[1m_model.py\u001b[0m:2372 in  \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m generate                                                                    \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/model/\u001b[0m\u001b[1m_model.py\u001b[0m:2287 in  \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m send                                                                        \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/model/_providers/\u001b[0m\u001b[1mmockllm\u001b[0m \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[1m.py\u001b[0m:91 in generate                                                          \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/work/\u001b[0m\u001b[1mmake_logs.py\u001b[0m:52 in answer                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 49 \u001b[0m\u001b[2m│   │   \u001b[0mif calls is not None:                                         \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 50 \u001b[0m\u001b[2m│   │   │   \u001b[0mcalls.append((task, run))                                 \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 51 \u001b[0m\u001b[2m│   │   \u001b[0mif (task, run) in errors:                                     \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[31m> \u001b[0m 52 \u001b[2m│   │   │   \u001b[0m\u001b[1;4mraise RuntimeError(\"infrastructure error made by make_log\u001b[0m \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 53 \u001b[0m\u001b[2m│   │   \u001b[0moutput = ModelOutput.from_content(model=\"mockllm/model\", cont \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 54 \u001b[0m\u001b[2m│   │   \u001b[0m# Without a usage, the mock provider counts tokens with a pac \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 55 \u001b[0m\u001b[2m│   │   \u001b[0moutput.usage = ModelUsage(input_tokens=1, output_tokens=1, to \u001b[31m│\u001b[0m\n\u001b[31m└─────────────────────────────────────────────────────────────────────────────┘\u001b[0m\n\u001b[1;91mRuntimeError: \u001b[0minfrastructure error made by make_logs.py for task t02, run \u001b[1;36m1\u001b[0m\n"
+          }
+        }
+      ],
+      "model_usage": {},
+      "role_usage": {},
+      "started_at": "2026-12-28T16:00:54.637851+00:00",
+      "completed_at": "2026-12-28T16:00:54.643239+00:00",
+      "total_time": 0.005,
+      "working_time": 0.005,
+      "uuid": "fLFao3aLLFdXS4GSHpeinp",
+      "error": {
+        "message": "RuntimeError('infrastructure error made by make_logs.py for task t02, run 1')",
+        "traceback": "Traceback (most recent call last):\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py\", line 3690, in _task_run_sample_attempt\n    raise_unwrapped(ex, first_or_combined_limit(ex))\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/_util/_async.py\", line 188, in raise_unwrapped\n    raise error\n  File \"/usr/local/lib/python3.12/site-packages/anyio/_core/_tasks.py\", line 327, in _run_coro\n    retval = await self._coro\n             ^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py\", line 3540, in run\n    state = await plan(state, generate)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/solver/_plan.py\", line 109, in __call__\n    state = await solver(state, generate)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/solver/_solver.py\", line 295, in solve\n    return await generate(state, tool_calls=tool_calls, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py\", line 1708, in generate\n    return await task_generate(\n           ^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/_eval/task/generate.py\", line 28, in task_generate\n    state.output = await model.generate(\n                   ^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/model/_model.py\", line 1279, in generate\n    return await self._generate_prepared(prepared, config, cache, on_stream)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/model/_model.py\", line 1355, in _generate_prepared\n    output, event = await self._generate(\n                    ^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/model/_model.py\", line 2574, in _generate\n    model_output, event = await generate()\n                          ^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/tenacity/asyncio/__init__.py\", line 232, in async_wrapped\n    return await copy(fn, *args, **kwargs)  # type: ignore[type-var]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/tenacity/asyncio/__init__.py\", line 126, in __call__\n    do = await self.iter(retry_state=retry_state)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/tenacity/asyncio/__init__.py\", line 171, in iter\n    result = await action(retry_state)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/tenacity/_utils.py\", line 130, in inner\n    return call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/tenacity/__init__.py\", line 462, in <lambda>\n    self._add_action_func(lambda rs: rs.outcome.result())\n                                     ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/concurrent/futures/_base.py\", line 449, in result\n    return self.__get_result()\n           ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/concurrent/futures/_base.py\", line 401, in __get_result\n    raise self._exception\n  File \"/usr/local/lib/python3.12/site-packages/tenacity/asyncio/__init__.py\", line 130, in __call__\n    result = await fn(*args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/model/_model.py\", line 2372, in generate\n    result = await send(attempt_scope, idle_scope)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/model/_model.py\", line 2287, in send\n    sent = await self.api.generate(\n           ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/model/_providers/mockllm.py\", line 91, in generate\n    output = self.outputs(input, tools, tool_choice, config)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/make_logs.py\", line 52, in answer\n    raise RuntimeError(\"infrastructure error made by make_logs.py for task %s, run %d\" % (task, run))\nRuntimeError: infrastructure error made by make_logs.py for task t02, run 1\n",
+        "traceback_ansi": "\u001b[31m┌─\u001b[0m\u001b[31m────────────────────\u001b[0m\u001b[31m \u001b[0m\u001b[1;31mTraceback \u001b[0m\u001b[1;2;31m(most recent call last)\u001b[0m\u001b[31m \u001b[0m\u001b[31m────────────────────\u001b[0m\u001b[31m─┐\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/_eval/task/\u001b[0m\u001b[1mrun.py\u001b[0m:3690   \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m in _task_run_sample_attempt                                                 \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/_util/\u001b[0m\u001b[1m_async.py\u001b[0m:188 in   \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m raise_unwrapped                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/anyio/_core/\u001b[0m\u001b[1m_tasks.py\u001b[0m:327 in        \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m _run_coro                                                                   \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m324 \u001b[0m\u001b[2m│   │   \u001b[0m                                                              \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m325 \u001b[0m\u001b[2m│   │   \u001b[0mwith self._cancel_scope:                                      \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m326 \u001b[0m\u001b[2m│   │   │   \u001b[0mtry:                                                      \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[31m> \u001b[0m327 \u001b[2m│   │   │   │   \u001b[0mretval = await self._coro                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m328 \u001b[0m\u001b[2m│   │   │   \u001b[0mexcept BaseException as exc:                              \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m329 \u001b[0m\u001b[2m│   │   │   │   \u001b[0mself._exception = exc                                 \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m330 \u001b[0m\u001b[2m│   │   │   │   \u001b[0mraise                                                 \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/_eval/task/\u001b[0m\u001b[1mrun.py\u001b[0m:3540   \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m in run                                                                      \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/solver/\u001b[0m\u001b[1m_plan.py\u001b[0m:109 in   \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m __call__                                                                    \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/solver/\u001b[0m\u001b[1m_solver.py\u001b[0m:295 in \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m solve                                                                       \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/_eval/task/\u001b[0m\u001b[1mrun.py\u001b[0m:1708   \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m in generate                                                                 \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/_eval/task/\u001b[0m\u001b[1mgenerate.py\u001b[0m:2 \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m 8 in task_generate                                                          \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/model/\u001b[0m\u001b[1m_model.py\u001b[0m:1279 in  \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m generate                                                                    \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/model/\u001b[0m\u001b[1m_model.py\u001b[0m:1355 in  \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m _generate_prepared                                                          \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/model/\u001b[0m\u001b[1m_model.py\u001b[0m:2574 in  \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m _generate                                                                   \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/tenacity/asyncio/\u001b[0m\u001b[1m__init__.py\u001b[0m:232 in \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m async_wrapped                                                               \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/tenacity/asyncio/\u001b[0m\u001b[1m__init__.py\u001b[0m:126 in \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m __call__                                                                    \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/tenacity/asyncio/\u001b[0m\u001b[1m__init__.py\u001b[0m:171 in \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m iter                                                                        \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/tenacity/\u001b[0m\u001b[1m_utils.py\u001b[0m:130 in inner     \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/tenacity/\u001b[0m\u001b[1m__init__.py\u001b[0m:462 in         \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m <lambda>                                                                    \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/concurrent/futures/\u001b[0m\u001b[1m_base.py\u001b[0m:449 in result         \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m446 \u001b[0m\u001b[2m│   │   │   │   \u001b[0mif self._state in [CANCELLED, CANCELLED_AND_NOTIFIED] \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m447 \u001b[0m\u001b[2m│   │   │   │   │   \u001b[0mraise CancelledError()                            \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m448 \u001b[0m\u001b[2m│   │   │   │   \u001b[0melif self._state == FINISHED:                         \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[31m> \u001b[0m449 \u001b[2m│   │   │   │   │   \u001b[0mreturn self.__get_result()                        \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m450 \u001b[0m\u001b[2m│   │   │   │   \u001b[0m                                                      \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m451 \u001b[0m\u001b[2m│   │   │   │   \u001b[0mself._condition.wait(timeout)                         \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m452 \u001b[0m                                                                      \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/concurrent/futures/\u001b[0m\u001b[1m_base.py\u001b[0m:401 in __get_result   \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m398 \u001b[0m\u001b[2m│   \u001b[0mdef __get_result(self):                                           \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m399 \u001b[0m\u001b[2m│   │   \u001b[0mif self._exception:                                           \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m400 \u001b[0m\u001b[2m│   │   │   \u001b[0mtry:                                                      \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[31m> \u001b[0m401 \u001b[2m│   │   │   │   \u001b[0mraise self._exception                                 \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m402 \u001b[0m\u001b[2m│   │   │   \u001b[0mfinally:                                                  \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m403 \u001b[0m\u001b[2m│   │   │   │   \u001b[0m# Break a reference cycle with the exception in self. \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m404 \u001b[0m\u001b[2m│   │   │   │   \u001b[0m\u001b[1;4mself\u001b[0m = None                                           \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/tenacity/asyncio/\u001b[0m\u001b[1m__init__.py\u001b[0m:130 in \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m __call__                                                                    \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/model/\u001b[0m\u001b[1m_model.py\u001b[0m:2372 in  \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m generate                                                                    \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/model/\u001b[0m\u001b[1m_model.py\u001b[0m:2287 in  \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m send                                                                        \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/model/_providers/\u001b[0m\u001b[1mmockllm\u001b[0m \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[1m.py\u001b[0m:91 in generate                                                          \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/work/\u001b[0m\u001b[1mmake_logs.py\u001b[0m:52 in answer                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 49 \u001b[0m\u001b[2m│   │   \u001b[0mif calls is not None:                                         \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 50 \u001b[0m\u001b[2m│   │   │   \u001b[0mcalls.append((task, run))                                 \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 51 \u001b[0m\u001b[2m│   │   \u001b[0mif (task, run) in errors:                                     \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[31m> \u001b[0m 52 \u001b[2m│   │   │   \u001b[0m\u001b[1;4mraise RuntimeError(\"infrastructure error made by make_log\u001b[0m \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 53 \u001b[0m\u001b[2m│   │   \u001b[0moutput = ModelOutput.from_content(model=\"mockllm/model\", cont \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 54 \u001b[0m\u001b[2m│   │   \u001b[0m# Without a usage, the mock provider counts tokens with a pac \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 55 \u001b[0m\u001b[2m│   │   \u001b[0moutput.usage = ModelUsage(input_tokens=1, output_tokens=1, to \u001b[31m│\u001b[0m\n\u001b[31m└─────────────────────────────────────────────────────────────────────────────┘\u001b[0m\n\u001b[1;91mRuntimeError: \u001b[0minfrastructure error made by make_logs.py for task t02, run \u001b[1;36m1\u001b[0m\n"
+      },
+      "error_retries": [],
+      "attachments": {},
+      "events_data": {
+        "messages": [
+          {
+            "id": "cLhKoBW6rTiko9WdDeuph6",
+            "content": "Task t02. Answer with the word yes. Run 1.",
+            "source": "input",
+            "role": "user"
+          }
+        ],
+        "calls": []
+      },
+      "turn_count": 0
+    },
+    {
+      "id": "t03",
+      "epoch": 1,
+      "input": "Task t03. Answer with the word yes.",
+      "target": "yes",
+      "messages": [
+        {
+          "id": "ZxDXd2GNZ8Nj6XREYU6EL3",
+          "content": "Task t03. Answer with the word yes. Run 1.",
+          "source": "input",
+          "role": "user"
+        }
+      ],
+      "output": {
+        "model": "mockllm/model",
+        "choices": [],
+        "completion": ""
+      },
+      "scores": {},
+      "metadata": {},
+      "store": {},
+      "events": [
+        {
+          "uuid": "4GBGmgWu7F6ZAdwdPV3h5U",
+          "span_id": "KmeCnqP3mXUWe7MpwLNUTK",
+          "timestamp": "2026-12-28T16:00:54.643743+00:00",
+          "working_start": 253430.462010944,
+          "event": "span_begin",
+          "id": "KmeCnqP3mXUWe7MpwLNUTK",
+          "type": "init",
+          "name": "init"
+        },
+        {
+          "uuid": "H2Tx3P8wE4GjN7RbWhPpW9",
+          "span_id": "KmeCnqP3mXUWe7MpwLNUTK",
+          "timestamp": "2026-12-28T16:00:54.643974+00:00",
+          "working_start": 253430.462242861,
+          "event": "sample_init",
+          "sample": {
+            "input": "Task t03. Answer with the word yes.",
+            "target": "yes",
+            "id": "t03"
+          },
+          "state": {
+            "messages": [
+              {
+                "id": "ZxDXd2GNZ8Nj6XREYU6EL3",
+                "content": "Task t03. Answer with the word yes.",
+                "source": "input",
+                "role": "user"
+              }
+            ],
+            "tools": [],
+            "tool_choice": null,
+            "store": {},
+            "output": {
+              "model": "mockllm/model",
+              "choices": [],
+              "completion": ""
+            },
+            "completed": false,
+            "metadata": {}
+          }
+        },
+        {
+          "uuid": "7U7huaNzaAQ2ijwBbiAtau",
+          "span_id": "KmeCnqP3mXUWe7MpwLNUTK",
+          "timestamp": "2026-12-28T16:00:54.644047+00:00",
+          "working_start": 253430.462315112,
+          "event": "span_end",
+          "id": "KmeCnqP3mXUWe7MpwLNUTK"
+        },
+        {
+          "uuid": "ha6Qa8xMwRpumdqmzm2ib4",
+          "span_id": "nNFg8W38Ac47yYH8aCzybW",
+          "timestamp": "2026-12-28T16:00:54.644216+00:00",
+          "working_start": 0.00011358401388861239,
+          "event": "span_begin",
+          "id": "nNFg8W38Ac47yYH8aCzybW",
+          "type": "solvers",
+          "name": "solvers"
+        },
+        {
+          "uuid": "AYKBXrtBFGkgF3EHs8mBeq",
+          "span_id": "BrjAsB2ZgxXTDwK2Y5zVBw",
+          "timestamp": "2026-12-28T16:00:54.644304+00:00",
+          "working_start": 0.00020200101425871253,
+          "event": "span_begin",
+          "id": "BrjAsB2ZgxXTDwK2Y5zVBw",
+          "parent_id": "nNFg8W38Ac47yYH8aCzybW",
+          "type": "solver",
+          "name": "tell_run"
+        },
+        {
+          "uuid": "aHmy2btJC4Ff4EtgZxXSb5",
+          "span_id": "BrjAsB2ZgxXTDwK2Y5zVBw",
+          "timestamp": "2026-12-28T16:00:54.644394+00:00",
+          "working_start": 0.00029162701684981585,
+          "event": "state",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/messages/0/content",
+              "value": "Task t03. Answer with the word yes. Run 1.",
+              "replaced": "Task t03. Answer with the word yes."
+            }
+          ]
+        },
+        {
+          "uuid": "AFXsiUaszVwjYy6k2bjxtX",
+          "span_id": "BrjAsB2ZgxXTDwK2Y5zVBw",
+          "timestamp": "2026-12-28T16:00:54.644446+00:00",
+          "working_start": 0.0003441680164542049,
+          "event": "span_end",
+          "id": "BrjAsB2ZgxXTDwK2Y5zVBw"
+        },
+        {
+          "uuid": "LGqnW6dJBaGEBDX9P86syL",
+          "span_id": "Hm3hYggL3sJxSff7Lg98fW",
+          "timestamp": "2026-12-28T16:00:54.644515+00:00",
+          "working_start": 0.0004130440065637231,
+          "event": "span_begin",
+          "id": "Hm3hYggL3sJxSff7Lg98fW",
+          "parent_id": "nNFg8W38Ac47yYH8aCzybW",
+          "type": "solver",
+          "name": "generate"
+        },
+        {
+          "uuid": "PU9E9htcnxKEEnidKbPDAY",
+          "span_id": "Hm3hYggL3sJxSff7Lg98fW",
+          "timestamp": "2026-12-28T16:00:54.644775+00:00",
+          "working_start": 0.0005934200016781688,
+          "event": "span_end",
+          "id": "Hm3hYggL3sJxSff7Lg98fW"
+        },
+        {
+          "uuid": "brEWNsdCUUiyiupSxichn9",
+          "span_id": "nNFg8W38Ac47yYH8aCzybW",
+          "timestamp": "2026-12-28T16:00:54.645216+00:00",
+          "working_start": 0.0010345470218453556,
+          "event": "span_end",
+          "id": "nNFg8W38Ac47yYH8aCzybW"
+        },
+        {
+          "uuid": "XX3xppGWe7Tq7ZvvqMQpBr",
+          "timestamp": "2026-12-28T16:00:54.659474+00:00",
+          "working_start": 0.015293361007934436,
+          "event": "error",
+          "error": {
+            "message": "CancelledError('Cancelled via cancel scope fb74a6b36030')",
+            "traceback": "Traceback (most recent call last):\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py\", line 3665, in _task_run_sample_attempt\n    async with anyio.create_task_group() as tg:\n               ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/anyio/_backends/_asyncio.py\", line 875, in __aexit__\n    raise exc_val\n  File \"/usr/local/lib/python3.12/site-packages/anyio/_backends/_asyncio.py\", line 844, in __aexit__\n    await self._on_completed_fut\nasyncio.exceptions.CancelledError: Cancelled via cancel scope fb74a6b36030\n",
+            "traceback_ansi": "\u001b[31m┌─\u001b[0m\u001b[31m────────────────────\u001b[0m\u001b[31m \u001b[0m\u001b[1;31mTraceback \u001b[0m\u001b[1;2;31m(most recent call last)\u001b[0m\u001b[31m \u001b[0m\u001b[31m────────────────────\u001b[0m\u001b[31m─┐\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/_eval/task/\u001b[0m\u001b[1mrun.py\u001b[0m:3665   \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m in _task_run_sample_attempt                                                 \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/anyio/_backends/\u001b[0m\u001b[1m_asyncio.py\u001b[0m:875 in  \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m __aexit__                                                                   \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 872 \u001b[0m\u001b[2m│   │   │   │   │   │   \u001b[0m\"unhandled errors in a TaskGroup\", self._exc \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 873 \u001b[0m\u001b[2m│   │   │   │   │   \u001b[0m) from None                                      \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 874 \u001b[0m\u001b[2m│   │   │   │   \u001b[0melif exc_val:                                        \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[31m> \u001b[0m 875 \u001b[2m│   │   │   │   │   \u001b[0mraise exc_val                                    \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 876 \u001b[0m\u001b[2m│   │   │   \u001b[0mexcept BaseException as exc:                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 877 \u001b[0m\u001b[2m│   │   │   │   \u001b[0mif self.cancel_scope.__exit__(type(exc), exc, exc.__ \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 878 \u001b[0m\u001b[2m│   │   │   │   │   \u001b[0mreturn True                                      \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/anyio/_backends/\u001b[0m\u001b[1m_asyncio.py\u001b[0m:844 in  \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m __aexit__                                                                   \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 841 \u001b[0m\u001b[2m│   │   │   │   │   │   │   \u001b[0mself._on_completed_fut = loop.create_fut \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 842 \u001b[0m\u001b[2m│   │   │   │   │   │   │   \u001b[0m                                         \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 843 \u001b[0m\u001b[2m│   │   │   │   │   │   │   \u001b[0mtry:                                     \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[31m> \u001b[0m 844 \u001b[2m│   │   │   │   │   │   │   │   \u001b[0mawait self._on_completed_fut         \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 845 \u001b[0m\u001b[2m│   │   │   │   │   │   │   \u001b[0mexcept CancelledError as exc:            \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 846 \u001b[0m\u001b[2m│   │   │   │   │   │   │   │   \u001b[0m# Shield the scope against further c \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 847 \u001b[0m\u001b[2m│   │   │   │   │   │   │   │   \u001b[0m# as they're not productive (#695)   \u001b[31m│\u001b[0m\n\u001b[31m└─────────────────────────────────────────────────────────────────────────────┘\u001b[0m\n\u001b[1;91mCancelledError: \u001b[0mCancelled via cancel scope fb74a6b36030\n"
+          }
+        }
+      ],
+      "model_usage": {},
+      "role_usage": {},
+      "started_at": "2026-12-28T16:00:54.644103+00:00",
+      "completed_at": "2026-12-28T16:00:54.660620+00:00",
+      "total_time": 0.017,
+      "working_time": 0.016,
+      "uuid": "ma2rteUUxhLyZaHxqfs5Fu",
+      "error": {
+        "message": "CancelledError('Cancelled via cancel scope fb74a6b36030')",
+        "traceback": "Traceback (most recent call last):\n  File \"/usr/local/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py\", line 3665, in _task_run_sample_attempt\n    async with anyio.create_task_group() as tg:\n               ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/anyio/_backends/_asyncio.py\", line 875, in __aexit__\n    raise exc_val\n  File \"/usr/local/lib/python3.12/site-packages/anyio/_backends/_asyncio.py\", line 844, in __aexit__\n    await self._on_completed_fut\nasyncio.exceptions.CancelledError: Cancelled via cancel scope fb74a6b36030\n",
+        "traceback_ansi": "\u001b[31m┌─\u001b[0m\u001b[31m────────────────────\u001b[0m\u001b[31m \u001b[0m\u001b[1;31mTraceback \u001b[0m\u001b[1;2;31m(most recent call last)\u001b[0m\u001b[31m \u001b[0m\u001b[31m────────────────────\u001b[0m\u001b[31m─┐\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/inspect_ai/_eval/task/\u001b[0m\u001b[1mrun.py\u001b[0m:3665   \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m in _task_run_sample_attempt                                                 \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/anyio/_backends/\u001b[0m\u001b[1m_asyncio.py\u001b[0m:875 in  \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m __aexit__                                                                   \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 872 \u001b[0m\u001b[2m│   │   │   │   │   │   \u001b[0m\"unhandled errors in a TaskGroup\", self._exc \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 873 \u001b[0m\u001b[2m│   │   │   │   │   \u001b[0m) from None                                      \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 874 \u001b[0m\u001b[2m│   │   │   │   \u001b[0melif exc_val:                                        \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[31m> \u001b[0m 875 \u001b[2m│   │   │   │   │   \u001b[0mraise exc_val                                    \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 876 \u001b[0m\u001b[2m│   │   │   \u001b[0mexcept BaseException as exc:                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 877 \u001b[0m\u001b[2m│   │   │   │   \u001b[0mif self.cancel_scope.__exit__(type(exc), exc, exc.__ \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 878 \u001b[0m\u001b[2m│   │   │   │   │   \u001b[0mreturn True                                      \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[2m/usr/local/lib/python3.12/site-packages/anyio/_backends/\u001b[0m\u001b[1m_asyncio.py\u001b[0m:844 in  \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m __aexit__                                                                   \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m                                                                             \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 841 \u001b[0m\u001b[2m│   │   │   │   │   │   │   \u001b[0mself._on_completed_fut = loop.create_fut \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 842 \u001b[0m\u001b[2m│   │   │   │   │   │   │   \u001b[0m                                         \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 843 \u001b[0m\u001b[2m│   │   │   │   │   │   │   \u001b[0mtry:                                     \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m \u001b[31m> \u001b[0m 844 \u001b[2m│   │   │   │   │   │   │   │   \u001b[0mawait self._on_completed_fut         \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 845 \u001b[0m\u001b[2m│   │   │   │   │   │   │   \u001b[0mexcept CancelledError as exc:            \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 846 \u001b[0m\u001b[2m│   │   │   │   │   │   │   │   \u001b[0m# Shield the scope against further c \u001b[31m│\u001b[0m\n\u001b[31m│\u001b[0m   \u001b[2m 847 \u001b[0m\u001b[2m│   │   │   │   │   │   │   │   \u001b[0m# as they're not productive (#695)   \u001b[31m│\u001b[0m\n\u001b[31m└─────────────────────────────────────────────────────────────────────────────┘\u001b[0m\n\u001b[1;91mCancelledError: \u001b[0mCancelled via cancel scope fb74a6b36030\n"
+      },
+      "error_retries": [],
+      "attachments": {},
+      "events_data": {
+        "messages": [],
+        "calls": []
+      },
+      "turn_count": 0
+    }
+  ]
+}

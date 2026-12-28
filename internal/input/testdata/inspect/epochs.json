@@ -1,0 +1,4865 @@
+{
+  "version": 2,
+  "status": "success",
+  "eval": {
+    "eval_id": "kBywFaPUfYWgwZqMM52ZtF",
+    "run_id": "ZJetm89kgdg5LrPKr9pgbp",
+    "created": "2026-12-28T16:00:54+00:00",
+    "task": "probe",
+    "task_id": "CmRsa4dEueicNjsg5LBuXR",
+    "task_version": 0,
+    "task_display_name": "probe",
+    "task_attribs": {},
+    "task_args": {},
+    "task_args_passed": {},
+    "dataset": {
+      "samples": 4,
+      "sample_ids": [
+        "t01",
+        "t02",
+        "t03",
+        "t04"
+      ],
+      "shuffled": false
+    },
+    "model": "mockllm/model",
+    "model_generate_config": {},
+    "model_args": {
+      "custom_outputs": null
+    },
+    "config": {
+      "epochs": 3,
+      "fail_on_error": true,
+      "continue_on_fail": false,
+      "score_on_error": false,
+      "sandbox_cleanup": true,
+      "sandbox_prebuilt": false,
+      "log_samples": true,
+      "log_realtime": true,
+      "log_images": true,
+      "score_display": true
+    },
+    "packages": {
+      "inspect_ai": "0.3.298"
+    },
+    "scorers": [
+      {
+        "name": "match",
+        "options": {},
+        "metrics": [
+          {
+            "name": "inspect_ai/accuracy",
+            "options": {}
+          },
+          {
+            "name": "inspect_ai/stderr",
+            "options": {}
+          }
+        ],
+        "metadata": {}
+      }
+    ]
+  },
+  "plan": {
+    "name": "plan",
+    "steps": [
+      {
+        "solver": "tell_run",
+        "params": {},
+        "params_passed": {}
+      },
+      {
+        "solver": "generate",
+        "params": {
+          "tool_calls": "loop"
+        },
+        "params_passed": {}
+      }
+    ],
+    "config": {}
+  },
+  "results": {
+    "total_samples": 12,
+    "completed_samples": 12,
+    "scores": [
+      {
+        "name": "match",
+        "scorer": "match",
+        "scored_samples": 4,
+        "unscored_samples": 0,
+        "params": {},
+        "metrics": {
+          "accuracy": {
+            "name": "accuracy",
+            "value": 0.49999999999999994,
+            "params": {}
+          },
+          "stderr": {
+            "name": "stderr",
+            "value": 0.2151657414559676,
+            "params": {}
+          }
+        }
+      }
+    ],
+    "headline": {
+      "scorer": "match",
+      "score": "match",
+      "metric": "accuracy"
+    }
+  },
+  "stats": {
+    "started_at": "2026-12-28T16:00:54+00:00",
+    "completed_at": "2026-12-28T16:00:54+00:00",
+    "model_usage": {
+      "mockllm/model": {
+        "input_tokens": 12,
+        "output_tokens": 12,
+        "total_tokens": 24
+      }
+    },
+    "role_usage": {},
+    "connection_limit_history": []
+  },
+  "invalidated": false,
+  "total_samples": 12,
+  "tags": [],
+  "metadata": {},
+  "samples": [
+    {
+      "id": "t01",
+      "epoch": 1,
+      "input": "Task t01. Answer with the word yes.",
+      "target": "yes",
+      "messages": [
+        {
+          "id": "6nDWmLHYmJHUjem97n8Nqa",
+          "content": "Task t01. Answer with the word yes. Run 1.",
+          "source": "input",
+          "role": "user"
+        },
+        {
+          "id": "BNLcGpJ3V5fNEBZjeAjKju",
+          "content": "yes",
+          "source": "generate",
+          "role": "assistant",
+          "model": "mockllm/model"
+        }
+      ],
+      "output": {
+        "model": "mockllm/model",
+        "choices": [
+          {
+            "message": {
+              "id": "BNLcGpJ3V5fNEBZjeAjKju",
+              "content": "yes",
+              "source": "generate",
+              "role": "assistant",
+              "model": "mockllm/model"
+            },
+            "stop_reason": "stop"
+          }
+        ],
+        "completion": "yes",
+        "usage": {
+          "input_tokens": 1,
+          "output_tokens": 1,
+          "total_tokens": 2
+        },
+        "input_context_tokens": 1,
+        "time": 0.0000857920094858855
+      },
+      "scores": {
+        "match": {
+          "value": "C",
+          "answer": "yes",
+          "explanation": "yes",
+          "history": []
+        }
+      },
+      "metadata": {},
+      "store": {},
+      "events": [
+        {
+          "uuid": "FehL2Qgkk2LXYjuZEvDVf3",
+          "span_id": "RWUAdvzY3cchcjpb9nBWQM",
+          "timestamp": "2026-12-28T16:00:54.345111+00:00",
+          "working_start": 253430.163380229,
+          "event": "span_begin",
+          "id": "RWUAdvzY3cchcjpb9nBWQM",
+          "type": "init",
+          "name": "init"
+        },
+        {
+          "uuid": "DidLNGjDWGEDmMhBM7NBC7",
+          "span_id": "RWUAdvzY3cchcjpb9nBWQM",
+          "timestamp": "2026-12-28T16:00:54.345330+00:00",
+          "working_start": 253430.163598563,
+          "event": "sample_init",
+          "sample": {
+            "input": "Task t01. Answer with the word yes.",
+            "target": "yes",
+            "id": "t01"
+          },
+          "state": {
+            "messages": [
+              {
+                "id": "6nDWmLHYmJHUjem97n8Nqa",
+                "content": "Task t01. Answer with the word yes.",
+                "source": "input",
+                "role": "user"
+              }
+            ],
+            "tools": [],
+            "tool_choice": null,
+            "store": {},
+            "output": {
+              "model": "mockllm/model",
+              "choices": [],
+              "completion": ""
+            },
+            "completed": false,
+            "metadata": {}
+          }
+        },
+        {
+          "uuid": "DiLNDG85YHSk4q3CtWXjzr",
+          "span_id": "RWUAdvzY3cchcjpb9nBWQM",
+          "timestamp": "2026-12-28T16:00:54.345423+00:00",
+          "working_start": 253430.16369123,
+          "event": "span_end",
+          "id": "RWUAdvzY3cchcjpb9nBWQM"
+        },
+        {
+          "uuid": "hYNiWWhoc4npjAUfkTP5ck",
+          "span_id": "Gzf3ApscSZKspYGCNzzFES",
+          "timestamp": "2026-12-28T16:00:54.356519+00:00",
+          "working_start": 0.010606422001728788,
+          "event": "span_begin",
+          "id": "Gzf3ApscSZKspYGCNzzFES",
+          "type": "solvers",
+          "name": "solvers"
+        },
+        {
+          "uuid": "5mQQsuuSbF8UmvwgGQcRdu",
+          "span_id": "KW6Gi7z8QHik9RcWoHwz5S",
+          "timestamp": "2026-12-28T16:00:54.356615+00:00",
+          "working_start": 0.010702255996875465,
+          "event": "span_begin",
+          "id": "KW6Gi7z8QHik9RcWoHwz5S",
+          "parent_id": "Gzf3ApscSZKspYGCNzzFES",
+          "type": "solver",
+          "name": "tell_run"
+        },
+        {
+          "uuid": "M3NNSArMuDbDd63xdHkobg",
+          "span_id": "KW6Gi7z8QHik9RcWoHwz5S",
+          "timestamp": "2026-12-28T16:00:54.356744+00:00",
+          "working_start": 0.010832005995325744,
+          "event": "state",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/messages/0/content",
+              "value": "Task t01. Answer with the word yes. Run 1.",
+              "replaced": "Task t01. Answer with the word yes."
+            }
+          ]
+        },
+        {
+          "uuid": "V3Qf8UKN5bT9gKsmJ8FXGt",
+          "span_id": "KW6Gi7z8QHik9RcWoHwz5S",
+          "timestamp": "2026-12-28T16:00:54.356818+00:00",
+          "working_start": 0.010905964998528361,
+          "event": "span_end",
+          "id": "KW6Gi7z8QHik9RcWoHwz5S"
+        },
+        {
+          "uuid": "FKjQG8vqi2zFU6CFV6hFL5",
+          "span_id": "cSYBnrsjhz7YiAA6nrv4uQ",
+          "timestamp": "2026-12-28T16:00:54.357621+00:00",
+          "working_start": 0.011709259997587651,
+          "event": "span_begin",
+          "id": "cSYBnrsjhz7YiAA6nrv4uQ",
+          "parent_id": "Gzf3ApscSZKspYGCNzzFES",
+          "type": "solver",
+          "name": "generate"
+        },
+        {
+          "uuid": "b8xsRC6Qb9v56m28iaUQDW",
+          "span_id": "cSYBnrsjhz7YiAA6nrv4uQ",
+          "timestamp": "2026-12-28T16:00:54.357862+00:00",
+          "working_start": 0.011949512001592666,
+          "event": "model",
+          "model": "mockllm/model",
+          "origin": "agent",
+          "input": [],
+          "input_refs": [
+            [
+              0,
+              1
+            ]
+          ],
+          "tools": [],
+          "tool_choice": "none",
+          "config": {},
+          "output": {
+            "model": "mockllm/model",
+            "choices": [
+              {
+                "message": {
+                  "id": "BNLcGpJ3V5fNEBZjeAjKju",
+                  "content": "yes",
+                  "source": "generate",
+                  "role": "assistant",
+                  "model": "mockllm/model"
+                },
+                "stop_reason": "stop"
+              }
+            ],
+            "completion": "yes",
+            "usage": {
+              "input_tokens": 1,
+              "output_tokens": 1,
+              "total_tokens": 2
+            },
+            "input_context_tokens": 1,
+            "time": 0.0000857920094858855
+          },
+          "call": {
+            "request": {
+              "model": "model"
+            },
+            "response": {
+              "content": "yes"
+            },
+            "call_refs": [
+              [
+                0,
+                1
+              ]
+            ],
+            "call_key": "messages"
+          },
+          "completed": "2026-12-28T16:00:54.369439+00:00",
+          "working_time": 0.0000857920094858855
+        },
+        {
+          "uuid": "no9mpy9ePKPgZKJGg3if5H",
+          "span_id": "cSYBnrsjhz7YiAA6nrv4uQ",
+          "timestamp": "2026-12-28T16:00:54.369619+00:00",
+          "working_start": 0.013192934013204649,
+          "event": "state",
+          "changes": [
+            {
+              "op": "add",
+              "path": "/messages/1",
+              "value": {
+                "id": "BNLcGpJ3V5fNEBZjeAjKju",
+                "content": "yes",
+                "source": "generate",
+                "role": "assistant",
+                "model": "mockllm/model"
+              }
+            },
+            {
+              "op": "add",
+              "path": "/output/usage",
+              "value": {
+                "input_tokens": 1,
+                "output_tokens": 1,
+                "total_tokens": 2
+              }
+            },
+            {
+              "op": "add",
+              "path": "/output/input_context_tokens",
+              "value": 1
+            },
+            {
+              "op": "add",
+              "path": "/output/time",
+              "value": 0.0000857920094858855
+            },
+            {
+              "op": "add",
+              "path": "/output/choices/0",
+              "value": {
+                "message": {
+                  "id": "BNLcGpJ3V5fNEBZjeAjKju",
+                  "content": "yes",
+                  "source": "generate",
+                  "role": "assistant",
+                  "model": "mockllm/model"
+                },
+                "stop_reason": "stop"
+              }
+            },
+            {
+              "op": "replace",
+              "path": "/output/completion",
+              "value": "yes",
+              "replaced": ""
+            }
+          ]
+        },
+        {
+          "uuid": "BkkoRTWsG3mpdEyVJRuV6n",
+          "span_id": "cSYBnrsjhz7YiAA6nrv4uQ",
+          "timestamp": "2026-12-28T16:00:54.370187+00:00",
+          "working_start": 0.013761645008344203,
+          "event": "span_end",
+          "id": "cSYBnrsjhz7YiAA6nrv4uQ"
+        },
+        {
+          "uuid": "iTh2nPZdRpqe9igKdY4bex",
+          "span_id": "Gzf3ApscSZKspYGCNzzFES",
+          "timestamp": "2026-12-28T16:00:54.370272+00:00",
+          "working_start": 0.013846312009263784,
+          "event": "span_end",
+          "id": "Gzf3ApscSZKspYGCNzzFES"
+        },
+        {
+          "uuid": "ZNpAk4ndGUp7PQsceedJEe",
+          "span_id": "FrSChDpDjF93Hbgqb7e5EV",
+          "timestamp": "2026-12-28T16:00:54.397743+00:00",
+          "working_start": 0.04131768501247279,
+          "event": "span_begin",
+          "id": "FrSChDpDjF93Hbgqb7e5EV",
+          "type": "scorers",
+          "name": "scorers"
+        },
+        {
+          "uuid": "5ZdYutjrUQdDZjS97uhJRe",
+          "span_id": "TLA7bfzPmJ6mwcwMA68gyq",
+          "timestamp": "2026-12-28T16:00:54.397826+00:00",
+          "working_start": 0.04139985199435614,
+          "event": "span_begin",
+          "id": "TLA7bfzPmJ6mwcwMA68gyq",
+          "parent_id": "FrSChDpDjF93Hbgqb7e5EV",
+          "type": "scorer",
+          "name": "match"
+        },
+        {
+          "uuid": "dQrZkpTqSNMLtxG25kqPCU",
+          "span_id": "TLA7bfzPmJ6mwcwMA68gyq",
+          "timestamp": "2026-12-28T16:00:54.397904+00:00",
+          "working_start": 0.0414782690058928,
+          "event": "score",
+          "score": {
+            "value": "C",
+            "answer": "yes",
+            "explanation": "yes",
+            "history": []
+          },
+          "target": "yes",
+          "intermediate": false,
+          "scorer": "match",
+          "scorer_args": {},
+          "model_usage": {
+            "mockllm/model": {
+              "input_tokens": 1,
+              "output_tokens": 1,
+              "total_tokens": 2
+            }
+          }
+        },
+        {
+          "uuid": "Z5b2w7rHJasVYSuCPEgNAj",
+          "span_id": "TLA7bfzPmJ6mwcwMA68gyq",
+          "timestamp": "2026-12-28T16:00:54.397965+00:00",
+          "working_start": 0.04153943600249477,
+          "event": "span_end",
+          "id": "TLA7bfzPmJ6mwcwMA68gyq"
+        },
+        {
+          "uuid": "nDkSqueV3gcCiLCjmJHJoh",
+          "span_id": "FrSChDpDjF93Hbgqb7e5EV",
+          "timestamp": "2026-12-28T16:00:54.398015+00:00",
+          "working_start": 0.0415891449956689,
+          "event": "span_end",
+          "id": "FrSChDpDjF93Hbgqb7e5EV"
+        }
+      ],
+      "model_usage": {
+        "mockllm/model": {
+          "input_tokens": 1,
+          "output_tokens": 1,
+          "total_tokens": 2
+        }
+      },
+      "role_usage": {},
+      "started_at": "2026-12-28T16:00:54.345914+00:00",
+      "completed_at": "2026-12-28T16:00:54.402227+00:00",
+      "total_time": 0.056,
+      "working_time": 0.046,
+      "uuid": "97SaZAAewdh2vPfQKU7KgW",
+      "error_retries": [],
+      "attachments": {},
+      "events_data": {
+        "messages": [
+          {
+            "id": "6nDWmLHYmJHUjem97n8Nqa",
+            "content": "Task t01. Answer with the word yes. Run 1.",
+            "source": "input",
+            "role": "user"
+          }
+        ],
+        "calls": [
+          {
+            "id": "6nDWmLHYmJHUjem97n8Nqa",
+            "content": "Task t01. Answer with the word yes. Run 1.",
+            "source": "input",
+            "metadata": null,
+            "role": "user",
+            "tool_call_id": null
+          }
+        ]
+      },
+      "turn_count": 1
+    },
+    {
+      "id": "t02",
+      "epoch": 1,
+      "input": "Task t02. Answer with the word yes.",
+      "target": "yes",
+      "messages": [
+        {
+          "id": "JQ7YgZRMwYomRRMep4Gsgq",
+          "content": "Task t02. Answer with the word yes. Run 1.",
+          "source": "input",
+          "role": "user"
+        },
+        {
+          "id": "EqAVFNrxYy49iG3LyGcUWN",
+          "content": "yes",
+          "source": "generate",
+          "role": "assistant",
+          "model": "mockllm/model"
+        }
+      ],
+      "output": {
+        "model": "mockllm/model",
+        "choices": [
+          {
+            "message": {
+              "id": "EqAVFNrxYy49iG3LyGcUWN",
+              "content": "yes",
+              "source": "generate",
+              "role": "assistant",
+              "model": "mockllm/model"
+            },
+            "stop_reason": "stop"
+          }
+        ],
+        "completion": "yes",
+        "usage": {
+          "input_tokens": 1,
+          "output_tokens": 1,
+          "total_tokens": 2
+        },
+        "input_context_tokens": 1,
+        "time": 0.00006525102071464062
+      },
+      "scores": {
+        "match": {
+          "value": "C",
+          "answer": "yes",
+          "explanation": "yes",
+          "history": []
+        }
+      },
+      "metadata": {},
+      "store": {},
+      "events": [
+        {
+          "uuid": "BpekVc6qDujP6iwCNjAjpJ",
+          "span_id": "eWzpqwMEJcsYbfrA4RgD6y",
+          "timestamp": "2026-12-28T16:00:54.346228+00:00",
+          "working_start": 253430.164496067,
+          "event": "span_begin",
+          "id": "eWzpqwMEJcsYbfrA4RgD6y",
+          "type": "init",
+          "name": "init"
+        },
+        {
+          "uuid": "j4WTBNDcHK6XzdtCirBPwB",
+          "span_id": "eWzpqwMEJcsYbfrA4RgD6y",
+          "timestamp": "2026-12-28T16:00:54.347171+00:00",
+          "working_start": 253430.165439447,
+          "event": "sample_init",
+          "sample": {
+            "input": "Task t02. Answer with the word yes.",
+            "target": "yes",
+            "id": "t02"
+          },
+          "state": {
+            "messages": [
+              {
+                "id": "JQ7YgZRMwYomRRMep4Gsgq",
+                "content": "Task t02. Answer with the word yes.",
+                "source": "input",
+                "role": "user"
+              }
+            ],
+            "tools": [],
+            "tool_choice": null,
+            "store": {},
+            "output": {
+              "model": "mockllm/model",
+              "choices": [],
+              "completion": ""
+            },
+            "completed": false,
+            "metadata": {}
+          }
+        },
+        {
+          "uuid": "SEfpPnadNNza8ss6mLu3iU",
+          "span_id": "eWzpqwMEJcsYbfrA4RgD6y",
+          "timestamp": "2026-12-28T16:00:54.347282+00:00",
+          "working_start": 253430.165550822,
+          "event": "span_end",
+          "id": "eWzpqwMEJcsYbfrA4RgD6y"
+        },
+        {
+          "uuid": "TtWhXUBHGnSDWRUzffD6LE",
+          "span_id": "67hJzgfHEQi6D7ziEBKKZb",
+          "timestamp": "2026-12-28T16:00:54.357953+00:00",
+          "working_start": 0.010600590001558885,
+          "event": "span_begin",
+          "id": "67hJzgfHEQi6D7ziEBKKZb",
+          "type": "solvers",
+          "name": "solvers"
+        },
+        {
+          "uuid": "gXtj5Hi87CxKtsDv2ULsob",
+          "span_id": "5e2M3d2RqnnK2ier3mtEPD",
+          "timestamp": "2026-12-28T16:00:54.358073+00:00",
+          "working_start": 0.010721382015617564,
+          "event": "span_begin",
+          "id": "5e2M3d2RqnnK2ier3mtEPD",
+          "parent_id": "67hJzgfHEQi6D7ziEBKKZb",
+          "type": "solver",
+          "name": "tell_run"
+        },
+        {
+          "uuid": "nSTXfEzF4Mh3NpUNEMsduW",
+          "span_id": "5e2M3d2RqnnK2ier3mtEPD",
+          "timestamp": "2026-12-28T16:00:54.358203+00:00",
+          "working_start": 0.010850966005818918,
+          "event": "state",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/messages/0/content",
+              "value": "Task t02. Answer with the word yes. Run 1.",
+              "replaced": "Task t02. Answer with the word yes."
+            }
+          ]
+        },
+        {
+          "uuid": "o5jkiwGMnQnNpbFhwF2hrv",
+          "span_id": "5e2M3d2RqnnK2ier3mtEPD",
+          "timestamp": "2026-12-28T16:00:54.358293+00:00",
+          "working_start": 0.010940923995804042,
+          "event": "span_end",
+          "id": "5e2M3d2RqnnK2ier3mtEPD"
+        },
+        {
+          "uuid": "9hLUVLe7L7GNr7E4AHi95n",
+          "span_id": "9bQnsq48TPr2vdsZRPGQim",
+          "timestamp": "2026-12-28T16:00:54.358387+00:00",
+          "working_start": 0.01103484199848026,
+          "event": "span_begin",
+          "id": "9bQnsq48TPr2vdsZRPGQim",
+          "parent_id": "67hJzgfHEQi6D7ziEBKKZb",
+          "type": "solver",
+          "name": "generate"
+        },
+        {
+          "uuid": "KgRoBHkL759n52DLuRtAk5",
+          "span_id": "9bQnsq48TPr2vdsZRPGQim",
+          "timestamp": "2026-12-28T16:00:54.358547+00:00",
+          "working_start": 0.011194966995390132,
+          "event": "model",
+          "model": "mockllm/model",
+          "origin": "agent",
+          "input": [],
+          "input_refs": [
+            [
+              0,
+              1
+            ]
+          ],
+          "tools": [],
+          "tool_choice": "none",
+          "config": {},
+          "output": {
+            "model": "mockllm/model",
+            "choices": [
+              {
+                "message": {
+                  "id": "EqAVFNrxYy49iG3LyGcUWN",
+                  "content": "yes",
+                  "source": "generate",
+                  "role": "assistant",
+                  "model": "mockllm/model"
+                },
+                "stop_reason": "stop"
+              }
+            ],
+            "completion": "yes",
+            "usage": {
+              "input_tokens": 1,
+              "output_tokens": 1,
+              "total_tokens": 2
+            },
+            "input_context_tokens": 1,
+            "time": 0.00006525102071464062
+          },
+          "call": {
+            "request": {
+              "model": "model"
+            },
+            "response": {
+              "content": "yes"
+            },
+            "call_refs": [
+              [
+                0,
+                1
+              ]
+            ],
+            "call_key": "messages"
+          },
+          "completed": "2026-12-28T16:00:54.371489+00:00",
+          "working_time": 0.00006525102071464062
+        },
+        {
+          "uuid": "CkG3KV4aQzCokfoSxQj2Ap",
+          "span_id": "9bQnsq48TPr2vdsZRPGQim",
+          "timestamp": "2026-12-28T16:00:54.372005+00:00",
+          "working_start": 0.012467473017750308,
+          "event": "state",
+          "changes": [
+            {
+              "op": "add",
+              "path": "/messages/1",
+              "value": {
+                "id": "EqAVFNrxYy49iG3LyGcUWN",
+                "content": "yes",
+                "source": "generate",
+                "role": "assistant",
+                "model": "mockllm/model"
+              }
+            },
+            {
+              "op": "add",
+              "path": "/output/usage",
+              "value": {
+                "input_tokens": 1,
+                "output_tokens": 1,
+                "total_tokens": 2
+              }
+            },
+            {
+              "op": "add",
+              "path": "/output/input_context_tokens",
+              "value": 1
+            },
+            {
+              "op": "add",
+              "path": "/output/time",
+              "value": 0.00006525102071464062
+            },
+            {
+              "op": "add",
+              "path": "/output/choices/0",
+              "value": {
+                "message": {
+                  "id": "EqAVFNrxYy49iG3LyGcUWN",
+                  "content": "yes",
+                  "source": "generate",
+                  "role": "assistant",
+                  "model": "mockllm/model"
+                },
+                "stop_reason": "stop"
+              }
+            },
+            {
+              "op": "replace",
+              "path": "/output/completion",
+              "value": "yes",
+              "replaced": ""
+            }
+          ]
+        },
+        {
+          "uuid": "nTkhRxqWnD7k7BHgSfdYjA",
+          "span_id": "9bQnsq48TPr2vdsZRPGQim",
+          "timestamp": "2026-12-28T16:00:54.372101+00:00",
+          "working_start": 0.012563432013848796,
+          "event": "span_end",
+          "id": "9bQnsq48TPr2vdsZRPGQim"
+        },
+        {
+          "uuid": "KnJQL3kqW8rXF9YtuWvjZ4",
+          "span_id": "67hJzgfHEQi6D7ziEBKKZb",
+          "timestamp": "2026-12-28T16:00:54.372190+00:00",
+          "working_start": 0.012652015022467822,
+          "event": "span_end",
+          "id": "67hJzgfHEQi6D7ziEBKKZb"
+        },
+        {
+          "uuid": "WebDwig7gbLogvzrsZEcyr",
+          "span_id": "ijwajhBdeYVsEBnC85c2Km",
+          "timestamp": "2026-12-28T16:00:54.398124+00:00",
+          "working_start": 0.038585882022744045,
+          "event": "span_begin",
+          "id": "ijwajhBdeYVsEBnC85c2Km",
+          "type": "scorers",
+          "name": "scorers"
+        },
+        {
+          "uuid": "UxkPHZsxzjxkJFor6XZ2vs",
+          "span_id": "ZQcP44HZdYxqrYdMGNPPUo",
+          "timestamp": "2026-12-28T16:00:54.398196+00:00",
+          "working_start": 0.03865867402055301,
+          "event": "span_begin",
+          "id": "ZQcP44HZdYxqrYdMGNPPUo",
+          "parent_id": "ijwajhBdeYVsEBnC85c2Km",
+          "type": "scorer",
+          "name": "match"
+        },
+        {
+          "uuid": "7XYbrvjyoh4spRarqCedRT",
+          "span_id": "ZQcP44HZdYxqrYdMGNPPUo",
+          "timestamp": "2026-12-28T16:00:54.398265+00:00",
+          "working_start": 0.03872754902113229,
+          "event": "score",
+          "score": {
+            "value": "C",
+            "answer": "yes",
+            "explanation": "yes",
+            "history": []
+          },
+          "target": "yes",
+          "intermediate": false,
+          "scorer": "match",
+          "scorer_args": {},
+          "model_usage": {
+            "mockllm/model": {
+              "input_tokens": 1,
+              "output_tokens": 1,
+              "total_tokens": 2
+            }
+          }
+        },
+        {
+          "uuid": "A4CZips6WJ37Xroe48aymd",
+          "span_id": "ZQcP44HZdYxqrYdMGNPPUo",
+          "timestamp": "2026-12-28T16:00:54.398323+00:00",
+          "working_start": 0.03878479902050458,
+          "event": "span_end",
+          "id": "ZQcP44HZdYxqrYdMGNPPUo"
+        },
+        {
+          "uuid": "EQ68EtEiBWnkjibDyJMvLE",
+          "span_id": "ijwajhBdeYVsEBnC85c2Km",
+          "timestamp": "2026-12-28T16:00:54.398374+00:00",
+          "working_start": 0.03883630002383143,
+          "event": "span_end",
+          "id": "ijwajhBdeYVsEBnC85c2Km"
+        }
+      ],
+      "model_usage": {
+        "mockllm/model": {
+          "input_tokens": 1,
+          "output_tokens": 1,
+          "total_tokens": 2
+        }
+      },
+      "role_usage": {},
+      "started_at": "2026-12-28T16:00:54.347353+00:00",
+      "completed_at": "2026-12-28T16:00:54.402798+00:00",
+      "total_time": 0.055,
+      "working_time": 0.043,
+      "uuid": "kjYiZiKeXB8SyczjqoUBH2",
+      "error_retries": [],
+      "attachments": {},
+      "events_data": {
+        "messages": [
+          {
+            "id": "JQ7YgZRMwYomRRMep4Gsgq",
+            "content": "Task t02. Answer with the word yes. Run 1.",
+            "source": "input",
+            "role": "user"
+          }
+        ],
+        "calls": [
+          {
+            "id": "JQ7YgZRMwYomRRMep4Gsgq",
+            "content": "Task t02. Answer with the word yes. Run 1.",
+            "source": "input",
+            "metadata": null,
+            "role": "user",
+            "tool_call_id": null
+          }
+        ]
+      },
+      "turn_count": 1
+    },
+    {
+      "id": "t03",
+      "epoch": 1,
+      "input": "Task t03. Answer with the word yes.",
+      "target": "yes",
+      "messages": [
+        {
+          "id": "WCoYnVa2iCPBsb7m37uWpY",
+          "content": "Task t03. Answer with the word yes. Run 1.",
+          "source": "input",
+          "role": "user"
+        },
+        {
+          "id": "HTwsBtpxADsgLyRLS4hfe7",
+          "content": "no",
+          "source": "generate",
+          "role": "assistant",
+          "model": "mockllm/model"
+        }
+      ],
+      "output": {
+        "model": "mockllm/model",
+        "choices": [
+          {
+            "message": {
+              "id": "HTwsBtpxADsgLyRLS4hfe7",
+              "content": "no",
+              "source": "generate",
+              "role": "assistant",
+              "model": "mockllm/model"
+            },
+            "stop_reason": "stop"
+          }
+        ],
+        "completion": "no",
+        "usage": {
+          "input_tokens": 1,
+          "output_tokens": 1,
+          "total_tokens": 2
+        },
+        "input_context_tokens": 1,
+        "time": 0.00006291599129326642
+      },
+      "scores": {
+        "match": {
+          "value": "I",
+          "answer": "no",
+          "explanation": "no",
+          "history": []
+        }
+      },
+      "metadata": {},
+      "store": {},
+      "events": [
+        {
+          "uuid": "5TFaNszSsRxWYDX6ov9riX",
+          "span_id": "4nXXZZ9GD3B7kpeN7qmnes",
+          "timestamp": "2026-12-28T16:00:54.347607+00:00",
+          "working_start": 253430.165875824,
+          "event": "span_begin",
+          "id": "4nXXZZ9GD3B7kpeN7qmnes",
+          "type": "init",
+          "name": "init"
+        },
+        {
+          "uuid": "8mrbDWFWHsVxYnTZRsMZhu",
+          "span_id": "4nXXZZ9GD3B7kpeN7qmnes",
+          "timestamp": "2026-12-28T16:00:54.348169+00:00",
+          "working_start": 253430.166437284,
+          "event": "sample_init",
+          "sample": {
+            "input": "Task t03. Answer with the word yes.",
+            "target": "yes",
+            "id": "t03"
+          },
+          "state": {
+            "messages": [
+              {
+                "id": "WCoYnVa2iCPBsb7m37uWpY",
+                "content": "Task t03. Answer with the word yes.",
+                "source": "input",
+                "role": "user"
+              }
+            ],
+            "tools": [],
+            "tool_choice": null,
+            "store": {},
+            "output": {
+              "model": "mockllm/model",
+              "choices": [],
+              "completion": ""
+            },
+            "completed": false,
+            "metadata": {}
+          }
+        },
+        {
+          "uuid": "DgLpp6655PrnhGKQK9htRB",
+          "span_id": "4nXXZZ9GD3B7kpeN7qmnes",
+          "timestamp": "2026-12-28T16:00:54.348561+00:00",
+          "working_start": 253430.166830119,
+          "event": "span_end",
+          "id": "4nXXZZ9GD3B7kpeN7qmnes"
+        },
+        {
+          "uuid": "C3K722JApi8kv2ZSsmp42B",
+          "span_id": "7xVbjfUGWYAs5dmWngDfYY",
+          "timestamp": "2026-12-28T16:00:54.358669+00:00",
+          "working_start": 0.010037503991043195,
+          "event": "span_begin",
+          "id": "7xVbjfUGWYAs5dmWngDfYY",
+          "type": "solvers",
+          "name": "solvers"
+        },
+        {
+          "uuid": "Vts5MDHAfFsztXqYSnxUMj",
+          "span_id": "hJjjf2AeRmYjjuWhVAypfA",
+          "timestamp": "2026-12-28T16:00:54.358756+00:00",
+          "working_start": 0.01012462898506783,
+          "event": "span_begin",
+          "id": "hJjjf2AeRmYjjuWhVAypfA",
+          "parent_id": "7xVbjfUGWYAs5dmWngDfYY",
+          "type": "solver",
+          "name": "tell_run"
+        },
+        {
+          "uuid": "SgZzv6FeHV4gpbiMaCk5rt",
+          "span_id": "hJjjf2AeRmYjjuWhVAypfA",
+          "timestamp": "2026-12-28T16:00:54.358862+00:00",
+          "working_start": 0.010230670974124223,
+          "event": "state",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/messages/0/content",
+              "value": "Task t03. Answer with the word yes. Run 1.",
+              "replaced": "Task t03. Answer with the word yes."
+            }
+          ]
+        },
+        {
+          "uuid": "Q7irHsGhf9kX8hW35yQb5v",
+          "span_id": "hJjjf2AeRmYjjuWhVAypfA",
+          "timestamp": "2026-12-28T16:00:54.359258+00:00",
+          "working_start": 0.010627089999616146,
+          "event": "span_end",
+          "id": "hJjjf2AeRmYjjuWhVAypfA"
+        },
+        {
+          "uuid": "nCTyMmsJD3GtHczLDRQEgx",
+          "span_id": "G39t9jNqm8fSPsPitM47aT",
+          "timestamp": "2026-12-28T16:00:54.359354+00:00",
+          "working_start": 0.010722756996983662,
+          "event": "span_begin",
+          "id": "G39t9jNqm8fSPsPitM47aT",
+          "parent_id": "7xVbjfUGWYAs5dmWngDfYY",
+          "type": "solver",
+          "name": "generate"
+        },
+        {
+          "uuid": "eVMvqLAL2yeECCwRudfXa4",
+          "span_id": "G39t9jNqm8fSPsPitM47aT",
+          "timestamp": "2026-12-28T16:00:54.359520+00:00",
+          "working_start": 0.010888757999055088,
+          "event": "model",
+          "model": "mockllm/model",
+          "origin": "agent",
+          "input": [],
+          "input_refs": [
+            [
+              0,
+              1
+            ]
+          ],
+          "tools": [],
+          "tool_choice": "none",
+          "config": {},
+          "output": {
+            "model": "mockllm/model",
+            "choices": [
+              {
+                "message": {
+                  "id": "HTwsBtpxADsgLyRLS4hfe7",
+                  "content": "no",
+                  "source": "generate",
+                  "role": "assistant",
+                  "model": "mockllm/model"
+                },
+                "stop_reason": "stop"
+              }
+            ],
+            "completion": "no",
+            "usage": {
+              "input_tokens": 1,
+              "output_tokens": 1,
+              "total_tokens": 2
+            },
+            "input_context_tokens": 1,
+            "time": 0.00006291599129326642
+          },
+          "call": {
+            "request": {
+              "model": "model"
+            },
+            "response": {
+              "content": "no"
+            },
+            "call_refs": [
+              [
+                0,
+                1
+              ]
+            ],
+            "call_key": "messages"
+          },
+          "completed": "2026-12-28T16:00:54.373091+00:00",
+          "working_time": 0.00006291599129326642
+        },
+        {
+          "uuid": "jhk5ZkihugpGRJXzVMLhAk",
+          "span_id": "G39t9jNqm8fSPsPitM47aT",
+          "timestamp": "2026-12-28T16:00:54.374798+00:00",
+          "working_start": 0.013394018984399736,
+          "event": "state",
+          "changes": [
+            {
+              "op": "add",
+              "path": "/messages/1",
+              "value": {
+                "id": "HTwsBtpxADsgLyRLS4hfe7",
+                "content": "no",
+                "source": "generate",
+                "role": "assistant",
+                "model": "mockllm/model"
+              }
+            },
+            {
+              "op": "add",
+              "path": "/output/usage",
+              "value": {
+                "input_tokens": 1,
+                "output_tokens": 1,
+                "total_tokens": 2
+              }
+            },
+            {
+              "op": "add",
+              "path": "/output/input_context_tokens",
+              "value": 1
+            },
+            {
+              "op": "add",
+              "path": "/output/time",
+              "value": 0.00006291599129326642
+            },
+            {
+              "op": "add",
+              "path": "/output/choices/0",
+              "value": {
+                "message": {
+                  "id": "HTwsBtpxADsgLyRLS4hfe7",
+                  "content": "no",
+                  "source": "generate",
+                  "role": "assistant",
+                  "model": "mockllm/model"
+                },
+                "stop_reason": "stop"
+              }
+            },
+            {
+              "op": "replace",
+              "path": "/output/completion",
+              "value": "no",
+              "replaced": ""
+            }
+          ]
+        },
+        {
+          "uuid": "P4SktXbAXh2KWru7SvNWrQ",
+          "span_id": "G39t9jNqm8fSPsPitM47aT",
+          "timestamp": "2026-12-28T16:00:54.376181+00:00",
+          "working_start": 0.014776982978219166,
+          "event": "span_end",
+          "id": "G39t9jNqm8fSPsPitM47aT"
+        },
+        {
+          "uuid": "derzz5gTPxJKEi3rgsALAq",
+          "span_id": "7xVbjfUGWYAs5dmWngDfYY",
+          "timestamp": "2026-12-28T16:00:54.376272+00:00",
+          "working_start": 0.014867608988424763,
+          "event": "span_end",
+          "id": "7xVbjfUGWYAs5dmWngDfYY"
+        },
+        {
+          "uuid": "ALqq92BmGtjQQZipHEJPQU",
+          "span_id": "aUEtiqZ8KWVf5armCwqXdP",
+          "timestamp": "2026-12-28T16:00:54.398486+00:00",
+          "working_start": 0.037081166985444725,
+          "event": "span_begin",
+          "id": "aUEtiqZ8KWVf5armCwqXdP",
+          "type": "scorers",
+          "name": "scorers"
+        },
+        {
+          "uuid": "dgKov9RfwTL9JsLNNtaeCy",
+          "span_id": "7rRNTC9YLZ2JULwC9hPy59",
+          "timestamp": "2026-12-28T16:00:54.398563+00:00",
+          "working_start": 0.037158874969463795,
+          "event": "span_begin",
+          "id": "7rRNTC9YLZ2JULwC9hPy59",
+          "parent_id": "aUEtiqZ8KWVf5armCwqXdP",
+          "type": "scorer",
+          "name": "match"
+        },
+        {
+          "uuid": "bAJX8L3kxuwMfRco48zD4y",
+          "span_id": "7rRNTC9YLZ2JULwC9hPy59",
+          "timestamp": "2026-12-28T16:00:54.398638+00:00",
+          "working_start": 0.03723362597520463,
+          "event": "score",
+          "score": {
+            "value": "I",
+            "answer": "no",
+            "explanation": "no",
+            "history": []
+          },
+          "target": "yes",
+          "intermediate": false,
+          "scorer": "match",
+          "scorer_args": {},
+          "model_usage": {
+            "mockllm/model": {
+              "input_tokens": 1,
+              "output_tokens": 1,
+              "total_tokens": 2
+            }
+          }
+        },
+        {
+          "uuid": "f2U5CLpfg7VEXwi7TV2FJx",
+          "span_id": "7rRNTC9YLZ2JULwC9hPy59",
+          "timestamp": "2026-12-28T16:00:54.398694+00:00",
+          "working_start": 0.037288875988451764,
+          "event": "span_end",
+          "id": "7rRNTC9YLZ2JULwC9hPy59"
+        },
+        {
+          "uuid": "DAmZq8NPoHFMC9zKJydSep",
+          "span_id": "aUEtiqZ8KWVf5armCwqXdP",
+          "timestamp": "2026-12-28T16:00:54.398759+00:00",
+          "working_start": 0.03735416798735969,
+          "event": "span_end",
+          "id": "aUEtiqZ8KWVf5armCwqXdP"
+        }
+      ],
+      "model_usage": {
+        "mockllm/model": {
+          "input_tokens": 1,
+          "output_tokens": 1,
+          "total_tokens": 2
+        }
+      },
+      "role_usage": {},
+      "started_at": "2026-12-28T16:00:54.348633+00:00",
+      "completed_at": "2026-12-28T16:00:54.403252+00:00",
+      "total_time": 0.055,
+      "working_time": 0.042,
+      "uuid": "KaztqCBTkCjnfHMRiC6845",
+      "error_retries": [],
+      "attachments": {},
+      "events_data": {
+        "messages": [
+          {
+            "id": "WCoYnVa2iCPBsb7m37uWpY",
+            "content": "Task t03. Answer with the word yes. Run 1.",
+            "source": "input",
+            "role": "user"
+          }
+        ],
+        "calls": [
+          {
+            "id": "WCoYnVa2iCPBsb7m37uWpY",
+            "content": "Task t03. Answer with the word yes. Run 1.",
+            "source": "input",
+            "metadata": null,
+            "role": "user",
+            "tool_call_id": null
+          }
+        ]
+      },
+      "turn_count": 1
+    },
+    {
+      "id": "t04",
+      "epoch": 1,
+      "input": "Task t04. Answer with the word yes.",
+      "target": "yes",
+      "messages": [
+        {
+          "id": "BrznHDXVLwdof9EUFJjnDX",
+          "content": "Task t04. Answer with the word yes. Run 1.",
+          "source": "input",
+          "role": "user"
+        },
+        {
+          "id": "PAXRXkRXnTwkZrN4cS9Wsg",
+          "content": "no",
+          "source": "generate",
+          "role": "assistant",
+          "model": "mockllm/model"
+        }
+      ],
+      "output": {
+        "model": "mockllm/model",
+        "choices": [
+          {
+            "message": {
+              "id": "PAXRXkRXnTwkZrN4cS9Wsg",
+              "content": "no",
+              "source": "generate",
+              "role": "assistant",
+              "model": "mockllm/model"
+            },
+            "stop_reason": "stop"
+          }
+        ],
+        "completion": "no",
+        "usage": {
+          "input_tokens": 1,
+          "output_tokens": 1,
+          "total_tokens": 2
+        },
+        "input_context_tokens": 1,
+        "time": 0.00005770899588242173
+      },
+      "scores": {
+        "match": {
+          "value": "I",
+          "answer": "no",
+          "explanation": "no",
+          "history": []
+        }
+      },
+      "metadata": {},
+      "store": {},
+      "events": [
+        {
+          "uuid": "6WKS2YpxmhaWWL6D2NfrSN",
+          "span_id": "jQNJrp5bpPVHMbHCTjw5v7",
+          "timestamp": "2026-12-28T16:00:54.349149+00:00",
+          "working_start": 253430.167416997,
+          "event": "span_begin",
+          "id": "jQNJrp5bpPVHMbHCTjw5v7",
+          "type": "init",
+          "name": "init"
+        },
+        {
+          "uuid": "nQZF38ue3UQFPMVKDotwZj",
+          "span_id": "jQNJrp5bpPVHMbHCTjw5v7",
+          "timestamp": "2026-12-28T16:00:54.349329+00:00",
+          "working_start": 253430.167597415,
+          "event": "sample_init",
+          "sample": {
+            "input": "Task t04. Answer with the word yes.",
+            "target": "yes",
+            "id": "t04"
+          },
+          "state": {
+            "messages": [
+              {
+                "id": "BrznHDXVLwdof9EUFJjnDX",
+                "content": "Task t04. Answer with the word yes.",
+                "source": "input",
+                "role": "user"
+              }
+            ],
+            "tools": [],
+            "tool_choice": null,
+            "store": {},
+            "output": {
+              "model": "mockllm/model",
+              "choices": [],
+              "completion": ""
+            },
+            "completed": false,
+            "metadata": {}
+          }
+        },
+        {
+          "uuid": "LKJTTKKXY4iM7Sm2Lv5Xve",
+          "span_id": "jQNJrp5bpPVHMbHCTjw5v7",
+          "timestamp": "2026-12-28T16:00:54.349421+00:00",
+          "working_start": 253430.167689665,
+          "event": "span_end",
+          "id": "jQNJrp5bpPVHMbHCTjw5v7"
+        },
+        {
+          "uuid": "LyN2EihUvyhyTtUghCYkf2",
+          "span_id": "YyGCWXE5soMz3DUVLnNQFW",
+          "timestamp": "2026-12-28T16:00:54.359579+00:00",
+          "working_start": 0.009649251005612314,
+          "event": "span_begin",
+          "id": "YyGCWXE5soMz3DUVLnNQFW",
+          "type": "solvers",
+          "name": "solvers"
+        },
+        {
+          "uuid": "argKPnQ6Jm76VBfPyDLUQJ",
+          "span_id": "ddgftVn5w4x2cEna5vVNYK",
+          "timestamp": "2026-12-28T16:00:54.359663+00:00",
+          "working_start": 0.009732835023896769,
+          "event": "span_begin",
+          "id": "ddgftVn5w4x2cEna5vVNYK",
+          "parent_id": "YyGCWXE5soMz3DUVLnNQFW",
+          "type": "solver",
+          "name": "tell_run"
+        },
+        {
+          "uuid": "X3roLiiFinqwrTqyAXNQSc",
+          "span_id": "ddgftVn5w4x2cEna5vVNYK",
+          "timestamp": "2026-12-28T16:00:54.359815+00:00",
+          "working_start": 0.009886044019367546,
+          "event": "state",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/messages/0/content",
+              "value": "Task t04. Answer with the word yes. Run 1.",
+              "replaced": "Task t04. Answer with the word yes."
+            }
+          ]
+        },
+        {
+          "uuid": "FZ5H5nqsPr2Z4sQFvbrE75",
+          "span_id": "ddgftVn5w4x2cEna5vVNYK",
+          "timestamp": "2026-12-28T16:00:54.359888+00:00",
+          "working_start": 0.009958711016224697,
+          "event": "span_end",
+          "id": "ddgftVn5w4x2cEna5vVNYK"
+        },
+        {
+          "uuid": "8RwbJtFkhpsCpmkywyFVeN",
+          "span_id": "ApXZiDytDUAgdQnG78YRFT",
+          "timestamp": "2026-12-28T16:00:54.359995+00:00",
+          "working_start": 0.010065628011943772,
+          "event": "span_begin",
+          "id": "ApXZiDytDUAgdQnG78YRFT",
+          "parent_id": "YyGCWXE5soMz3DUVLnNQFW",
+          "type": "solver",
+          "name": "generate"
+        },
+        {
+          "uuid": "W9gxWLMRBBEfL5EgW3RHsS",
+          "span_id": "ApXZiDytDUAgdQnG78YRFT",
+          "timestamp": "2026-12-28T16:00:54.360170+00:00",
+          "working_start": 0.010240837000310421,
+          "event": "model",
+          "model": "mockllm/model",
+          "origin": "agent",
+          "input": [],
+          "input_refs": [
+            [
+              0,
+              1
+            ]
+          ],
+          "tools": [],
+          "tool_choice": "none",
+          "config": {},
+          "output": {
+            "model": "mockllm/model",
+            "choices": [
+              {
+                "message": {
+                  "id": "PAXRXkRXnTwkZrN4cS9Wsg",
+                  "content": "no",
+                  "source": "generate",
+                  "role": "assistant",
+                  "model": "mockllm/model"
+                },
+                "stop_reason": "stop"
+              }
+            ],
+            "completion": "no",
+            "usage": {
+              "input_tokens": 1,
+              "output_tokens": 1,
+              "total_tokens": 2
+            },
+            "input_context_tokens": 1,
+            "time": 0.00005770899588242173
+          },
+          "call": {
+            "request": {
+              "model": "model"
+            },
+            "response": {
+              "content": "no"
+            },
+            "call_refs": [
+              [
+                0,
+                1
+              ]
+            ],
+            "call_key": "messages"
+          },
+          "completed": "2026-12-28T16:00:54.377032+00:00",
+          "working_time": 0.00005770899588242173
+        },
+        {
+          "uuid": "aTW9fT6yVPPPJzdGpvn6CQ",
+          "span_id": "ApXZiDytDUAgdQnG78YRFT",
+          "timestamp": "2026-12-28T16:00:54.377165+00:00",
+          "working_start": 0.011023549013771117,
+          "event": "state",
+          "changes": [
+            {
+              "op": "add",
+              "path": "/messages/1",
+              "value": {
+                "id": "PAXRXkRXnTwkZrN4cS9Wsg",
+                "content": "no",
+                "source": "generate",
+                "role": "assistant",
+                "model": "mockllm/model"
+              }
+            },
+            {
+              "op": "add",
+              "path": "/output/usage",
+              "value": {
+                "input_tokens": 1,
+                "output_tokens": 1,
+                "total_tokens": 2
+              }
+            },
+            {
+              "op": "add",
+              "path": "/output/input_context_tokens",
+              "value": 1
+            },
+            {
+              "op": "add",
+              "path": "/output/time",
+              "value": 0.00005770899588242173
+            },
+            {
+              "op": "add",
+              "path": "/output/choices/0",
+              "value": {
+                "message": {
+                  "id": "PAXRXkRXnTwkZrN4cS9Wsg",
+                  "content": "no",
+                  "source": "generate",
+                  "role": "assistant",
+                  "model": "mockllm/model"
+                },
+                "stop_reason": "stop"
+              }
+            },
+            {
+              "op": "replace",
+              "path": "/output/completion",
+              "value": "no",
+              "replaced": ""
+            }
+          ]
+        },
+        {
+          "uuid": "6SGeZS58KFzrXZFeqhWx53",
+          "span_id": "ApXZiDytDUAgdQnG78YRFT",
+          "timestamp": "2026-12-28T16:00:54.377655+00:00",
+          "working_start": 0.01151450999896042,
+          "event": "span_end",
+          "id": "ApXZiDytDUAgdQnG78YRFT"
+        },
+        {
+          "uuid": "hJKD5caACteHj9AYMuD9Lg",
+          "span_id": "YyGCWXE5soMz3DUVLnNQFW",
+          "timestamp": "2026-12-28T16:00:54.377755+00:00",
+          "working_start": 0.011613676993874833,
+          "event": "span_end",
+          "id": "YyGCWXE5soMz3DUVLnNQFW"
+        },
+        {
+          "uuid": "h75M5XsMMr4g2seANURcV7",
+          "span_id": "2Nwqj7MummK2WBcXpjoh5G",
+          "timestamp": "2026-12-28T16:00:54.398871+00:00",
+          "working_start": 0.03273018801701255,
+          "event": "span_begin",
+          "id": "2Nwqj7MummK2WBcXpjoh5G",
+          "type": "scorers",
+          "name": "scorers"
+        },
+        {
+          "uuid": "YedqyVEjWXb3NUYqaKuEXe",
+          "span_id": "NTCdon4r4vYK4fuTtR2dky",
+          "timestamp": "2026-12-28T16:00:54.398939+00:00",
+          "working_start": 0.03279818801092915,
+          "event": "span_begin",
+          "id": "NTCdon4r4vYK4fuTtR2dky",
+          "parent_id": "2Nwqj7MummK2WBcXpjoh5G",
+          "type": "scorer",
+          "name": "match"
+        },
+        {
+          "uuid": "BfEnWWsjuumrZ5DrTDEGc8",
+          "span_id": "NTCdon4r4vYK4fuTtR2dky",
+          "timestamp": "2026-12-28T16:00:54.399001+00:00",
+          "working_start": 0.0328603140078485,
+          "event": "score",
+          "score": {
+            "value": "I",
+            "answer": "no",
+            "explanation": "no",
+            "history": []
+          },
+          "target": "yes",
+          "intermediate": false,
+          "scorer": "match",
+          "scorer_args": {},
+          "model_usage": {
+            "mockllm/model": {
+              "input_tokens": 1,
+              "output_tokens": 1,
+              "total_tokens": 2
+            }
+          }
+        },
+        {
+          "uuid": "QMNvcNRDpsAeGLhLPW2dTw",
+          "span_id": "NTCdon4r4vYK4fuTtR2dky",
+          "timestamp": "2026-12-28T16:00:54.399056+00:00",
+          "working_start": 0.03291514699230902,
+          "event": "span_end",
+          "id": "NTCdon4r4vYK4fuTtR2dky"
+        },
+        {
+          "uuid": "mKYcMzBcGHnCeeRbfQmdAr",
+          "span_id": "2Nwqj7MummK2WBcXpjoh5G",
+          "timestamp": "2026-12-28T16:00:54.399108+00:00",
+          "working_start": 0.03296664799563587,
+          "event": "span_end",
+          "id": "2Nwqj7MummK2WBcXpjoh5G"
+        }
+      ],
+      "model_usage": {
+        "mockllm/model": {
+          "input_tokens": 1,
+          "output_tokens": 1,
+          "total_tokens": 2
+        }
+      },
+      "role_usage": {},
+      "started_at": "2026-12-28T16:00:54.349931+00:00",
+      "completed_at": "2026-12-28T16:00:54.403686+00:00",
+      "total_time": 0.054,
+      "working_time": 0.038,
+      "uuid": "JgAke5WZp3YqjprLxtgAj6",
+      "error_retries": [],
+      "attachments": {},
+      "events_data": {
+        "messages": [
+          {
+            "id": "BrznHDXVLwdof9EUFJjnDX",
+            "content": "Task t04. Answer with the word yes. Run 1.",
+            "source": "input",
+            "role": "user"
+          }
+        ],
+        "calls": [
+          {
+            "id": "BrznHDXVLwdof9EUFJjnDX",
+            "content": "Task t04. Answer with the word yes. Run 1.",
+            "source": "input",
+            "metadata": null,
+            "role": "user",
+            "tool_call_id": null
+          }
+        ]
+      },
+      "turn_count": 1
+    },
+    {
+      "id": "t01",
+      "epoch": 2,
+      "input": "Task t01. Answer with the word yes.",
+      "target": "yes",
+      "messages": [
+        {
+          "id": "KaewE6BLw3MvLhTzZeUsN8",
+          "content": "Task t01. Answer with the word yes. Run 2.",
+          "source": "input",
+          "role": "user"
+        },
+        {
+          "id": "LackYTyUmp5qZQmrFWrXfL",
+          "content": "yes",
+          "source": "generate",
+          "role": "assistant",
+          "model": "mockllm/model"
+        }
+      ],
+      "output": {
+        "model": "mockllm/model",
+        "choices": [
+          {
+            "message": {
+              "id": "LackYTyUmp5qZQmrFWrXfL",
+              "content": "yes",
+              "source": "generate",
+              "role": "assistant",
+              "model": "mockllm/model"
+            },
+            "stop_reason": "stop"
+          }
+        ],
+        "completion": "yes",
+        "usage": {
+          "input_tokens": 1,
+          "output_tokens": 1,
+          "total_tokens": 2
+        },
+        "input_context_tokens": 1,
+        "time": 0.000051125010941177607
+      },
+      "scores": {
+        "match": {
+          "value": "C",
+          "answer": "yes",
+          "explanation": "yes",
+          "history": []
+        }
+      },
+      "metadata": {},
+      "store": {},
+      "events": [
+        {
+          "uuid": "iiDDvDw3dAYpj4UmMBoUnh",
+          "span_id": "5GZCQipVqBcihhGptGpJon",
+          "timestamp": "2026-12-28T16:00:54.350555+00:00",
+          "working_start": 253430.168823087,
+          "event": "span_begin",
+          "id": "5GZCQipVqBcihhGptGpJon",
+          "type": "init",
+          "name": "init"
+        },
+        {
+          "uuid": "Cw4hKfkqK7USSeFF3b7ZaL",
+          "span_id": "5GZCQipVqBcihhGptGpJon",
+          "timestamp": "2026-12-28T16:00:54.350755+00:00",
+          "working_start": 253430.169023629,
+          "event": "sample_init",
+          "sample": {
+            "input": "Task t01. Answer with the word yes.",
+            "target": "yes",
+            "id": "t01"
+          },
+          "state": {
+            "messages": [
+              {
+                "id": "KaewE6BLw3MvLhTzZeUsN8",
+                "content": "Task t01. Answer with the word yes.",
+                "source": "input",
+                "role": "user"
+              }
+            ],
+            "tools": [],
+            "tool_choice": null,
+            "store": {},
+            "output": {
+              "model": "mockllm/model",
+              "choices": [],
+              "completion": ""
+            },
+            "completed": false,
+            "metadata": {}
+          }
+        },
+        {
+          "uuid": "Ptmx2hnFaTajipT9jSqfrL",
+          "span_id": "5GZCQipVqBcihhGptGpJon",
+          "timestamp": "2026-12-28T16:00:54.350844+00:00",
+          "working_start": 253430.169112921,
+          "event": "span_end",
+          "id": "5GZCQipVqBcihhGptGpJon"
+        },
+        {
+          "uuid": "JvcsyWsWR5diqwH4NzGLj4",
+          "span_id": "6TSQJ9NruCrDVnErEvrcTi",
+          "timestamp": "2026-12-28T16:00:54.360234+00:00",
+          "working_start": 0.008740913996007293,
+          "event": "span_begin",
+          "id": "6TSQJ9NruCrDVnErEvrcTi",
+          "type": "solvers",
+          "name": "solvers"
+        },
+        {
+          "uuid": "cLSdRt6PxBrzohEbT9yHYH",
+          "span_id": "PbvXxQ5zvLzpkmjjEPEVor",
+          "timestamp": "2026-12-28T16:00:54.360322+00:00",
+          "working_start": 0.00882908099447377,
+          "event": "span_begin",
+          "id": "PbvXxQ5zvLzpkmjjEPEVor",
+          "parent_id": "6TSQJ9NruCrDVnErEvrcTi",
+          "type": "solver",
+          "name": "tell_run"
+        },
+        {
+          "uuid": "JgKYzUuGaTxLtJbCyN9xbJ",
+          "span_id": "PbvXxQ5zvLzpkmjjEPEVor",
+          "timestamp": "2026-12-28T16:00:54.360417+00:00",
+          "working_start": 0.00892741497955285,
+          "event": "state",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/messages/0/content",
+              "value": "Task t01. Answer with the word yes. Run 2.",
+              "replaced": "Task t01. Answer with the word yes."
+            }
+          ]
+        },
+        {
+          "uuid": "5M8nfq55oL66bFHtjsz5ZE",
+          "span_id": "PbvXxQ5zvLzpkmjjEPEVor",
+          "timestamp": "2026-12-28T16:00:54.360498+00:00",
+          "working_start": 0.009005289990454912,
+          "event": "span_end",
+          "id": "PbvXxQ5zvLzpkmjjEPEVor"
+        },
+        {
+          "uuid": "cvJmQm8Vqo4znknZKEgDqf",
+          "span_id": "oDXJ7knzRUtMy3fbz8emU5",
+          "timestamp": "2026-12-28T16:00:54.360599+00:00",
+          "working_start": 0.009106915997108445,
+          "event": "span_begin",
+          "id": "oDXJ7knzRUtMy3fbz8emU5",
+          "parent_id": "6TSQJ9NruCrDVnErEvrcTi",
+          "type": "solver",
+          "name": "generate"
+        },
+        {
+          "uuid": "KFc3ChaRSyzVfqrtWaV54s",
+          "span_id": "oDXJ7knzRUtMy3fbz8emU5",
+          "timestamp": "2026-12-28T16:00:54.360777+00:00",
+          "working_start": 0.009284166997531429,
+          "event": "model",
+          "model": "mockllm/model",
+          "origin": "agent",
+          "input": [],
+          "input_refs": [
+            [
+              0,
+              1
+            ]
+          ],
+          "tools": [],
+          "tool_choice": "none",
+          "config": {},
+          "output": {
+            "model": "mockllm/model",
+            "choices": [
+              {
+                "message": {
+                  "id": "LackYTyUmp5qZQmrFWrXfL",
+                  "content": "yes",
+                  "source": "generate",
+                  "role": "assistant",
+                  "model": "mockllm/model"
+                },
+                "stop_reason": "stop"
+              }
+            ],
+            "completion": "yes",
+            "usage": {
+              "input_tokens": 1,
+              "output_tokens": 1,
+              "total_tokens": 2
+            },
+            "input_context_tokens": 1,
+            "time": 0.000051125010941177607
+          },
+          "call": {
+            "request": {
+              "model": "model"
+            },
+            "response": {
+              "content": "yes"
+            },
+            "call_refs": [
+              [
+                0,
+                1
+              ]
+            ],
+            "call_key": "messages"
+          },
+          "completed": "2026-12-28T16:00:54.378965+00:00",
+          "working_time": 0.000051125010941177607
+        },
+        {
+          "uuid": "UmoeSiFaMzGMygxwJeHp68",
+          "span_id": "oDXJ7knzRUtMy3fbz8emU5",
+          "timestamp": "2026-12-28T16:00:54.379183+00:00",
+          "working_start": 0.010279087000526488,
+          "event": "state",
+          "changes": [
+            {
+              "op": "add",
+              "path": "/messages/1",
+              "value": {
+                "id": "LackYTyUmp5qZQmrFWrXfL",
+                "content": "yes",
+                "source": "generate",
+                "role": "assistant",
+                "model": "mockllm/model"
+              }
+            },
+            {
+              "op": "add",
+              "path": "/output/usage",
+              "value": {
+                "input_tokens": 1,
+                "output_tokens": 1,
+                "total_tokens": 2
+              }
+            },
+            {
+              "op": "add",
+              "path": "/output/input_context_tokens",
+              "value": 1
+            },
+            {
+              "op": "add",
+              "path": "/output/time",
+              "value": 0.000051125010941177607
+            },
+            {
+              "op": "add",
+              "path": "/output/choices/0",
+              "value": {
+                "message": {
+                  "id": "LackYTyUmp5qZQmrFWrXfL",
+                  "content": "yes",
+                  "source": "generate",
+                  "role": "assistant",
+                  "model": "mockllm/model"
+                },
+                "stop_reason": "stop"
+              }
+            },
+            {
+              "op": "replace",
+              "path": "/output/completion",
+              "value": "yes",
+              "replaced": ""
+            }
+          ]
+        },
+        {
+          "uuid": "CUb6XGYDjgGA5PRNDuLUYb",
+          "span_id": "oDXJ7knzRUtMy3fbz8emU5",
+          "timestamp": "2026-12-28T16:00:54.379312+00:00",
+          "working_start": 0.010408212983747944,
+          "event": "span_end",
+          "id": "oDXJ7knzRUtMy3fbz8emU5"
+        },
+        {
+          "uuid": "BUkgjGXYTxwsNxQWVrKk5N",
+          "span_id": "6TSQJ9NruCrDVnErEvrcTi",
+          "timestamp": "2026-12-28T16:00:54.379902+00:00",
+          "working_start": 0.010997923993272707,
+          "event": "span_end",
+          "id": "6TSQJ9NruCrDVnErEvrcTi"
+        },
+        {
+          "uuid": "ADUraN9bAuALwLzj6Fz5cn",
+          "span_id": "oUQpPaSydvB5x7JeVv5G9S",
+          "timestamp": "2026-12-28T16:00:54.399207+00:00",
+          "working_start": 0.03030263597611338,
+          "event": "span_begin",
+          "id": "oUQpPaSydvB5x7JeVv5G9S",
+          "type": "scorers",
+          "name": "scorers"
+        },
+        {
+          "uuid": "SQyXh7YNXmrS3pFrjbyE5z",
+          "span_id": "ctrGe6TTKxgjygH2BYWnP6",
+          "timestamp": "2026-12-28T16:00:54.399265+00:00",
+          "working_start": 0.030360468983417377,
+          "event": "span_begin",
+          "id": "ctrGe6TTKxgjygH2BYWnP6",
+          "parent_id": "oUQpPaSydvB5x7JeVv5G9S",
+          "type": "scorer",
+          "name": "match"
+        },
+        {
+          "uuid": "CA9UTwr4YVJrBugdzNnuAc",
+          "span_id": "ctrGe6TTKxgjygH2BYWnP6",
+          "timestamp": "2026-12-28T16:00:54.399330+00:00",
+          "working_start": 0.030426010984228924,
+          "event": "score",
+          "score": {
+            "value": "C",
+            "answer": "yes",
+            "explanation": "yes",
+            "history": []
+          },
+          "target": "yes",
+          "intermediate": false,
+          "scorer": "match",
+          "scorer_args": {},
+          "model_usage": {
+            "mockllm/model": {
+              "input_tokens": 1,
+              "output_tokens": 1,
+              "total_tokens": 2
+            }
+          }
+        },
+        {
+          "uuid": "W89A5Ft6b3Eums4KCak6Zv",
+          "span_id": "ctrGe6TTKxgjygH2BYWnP6",
+          "timestamp": "2026-12-28T16:00:54.399387+00:00",
+          "working_start": 0.030482677975669503,
+          "event": "span_end",
+          "id": "ctrGe6TTKxgjygH2BYWnP6"
+        },
+        {
+          "uuid": "E7G6ZnAfnC6eZ4ZFxhQMTb",
+          "span_id": "oUQpPaSydvB5x7JeVv5G9S",
+          "timestamp": "2026-12-28T16:00:54.399434+00:00",
+          "working_start": 0.03053013698081486,
+          "event": "span_end",
+          "id": "oUQpPaSydvB5x7JeVv5G9S"
+        }
+      ],
+      "model_usage": {
+        "mockllm/model": {
+          "input_tokens": 1,
+          "output_tokens": 1,
+          "total_tokens": 2
+        }
+      },
+      "role_usage": {},
+      "started_at": "2026-12-28T16:00:54.351494+00:00",
+      "completed_at": "2026-12-28T16:00:54.404086+00:00",
+      "total_time": 0.053,
+      "working_time": 0.035,
+      "uuid": "WNV9Z2wW954dLSV5FheAPr",
+      "error_retries": [],
+      "attachments": {},
+      "events_data": {
+        "messages": [
+          {
+            "id": "KaewE6BLw3MvLhTzZeUsN8",
+            "content": "Task t01. Answer with the word yes. Run 2.",
+            "source": "input",
+            "role": "user"
+          }
+        ],
+        "calls": [
+          {
+            "id": "KaewE6BLw3MvLhTzZeUsN8",
+            "content": "Task t01. Answer with the word yes. Run 2.",
+            "source": "input",
+            "metadata": null,
+            "role": "user",
+            "tool_call_id": null
+          }
+        ]
+      },
+      "turn_count": 1
+    },
+    {
+      "id": "t02",
+      "epoch": 2,
+      "input": "Task t02. Answer with the word yes.",
+      "target": "yes",
+      "messages": [
+        {
+          "id": "VxmibcVmWBkrZn7P65Gxr2",
+          "content": "Task t02. Answer with the word yes. Run 2.",
+          "source": "input",
+          "role": "user"
+        },
+        {
+          "id": "Pdi8jY6VNFKjYQBRfsMe8K",
+          "content": "no",
+          "source": "generate",
+          "role": "assistant",
+          "model": "mockllm/model"
+        }
+      ],
+      "output": {
+        "model": "mockllm/model",
+        "choices": [
+          {
+            "message": {
+              "id": "Pdi8jY6VNFKjYQBRfsMe8K",
+              "content": "no",
+              "source": "generate",
+              "role": "assistant",
+              "model": "mockllm/model"
+            },
+            "stop_reason": "stop"
+          }
+        ],
+        "completion": "no",
+        "usage": {
+          "input_tokens": 1,
+          "output_tokens": 1,
+          "total_tokens": 2
+        },
+        "input_context_tokens": 1,
+        "time": 0.00005662499461323023
+      },
+      "scores": {
+        "match": {
+          "value": "I",
+          "answer": "no",
+          "explanation": "no",
+          "history": []
+        }
+      },
+      "metadata": {},
+      "store": {},
+      "events": [
+        {
+          "uuid": "Bbf9zrXo85GbuDMuZVDUjc",
+          "span_id": "9unYPRzFDf78Gjo6vLRNJA",
+          "timestamp": "2026-12-28T16:00:54.351727+00:00",
+          "working_start": 253430.169995759,
+          "event": "span_begin",
+          "id": "9unYPRzFDf78Gjo6vLRNJA",
+          "type": "init",
+          "name": "init"
+        },
+        {
+          "uuid": "mrXvg5YMTqmSfZfoxPZoA3",
+          "span_id": "9unYPRzFDf78Gjo6vLRNJA",
+          "timestamp": "2026-12-28T16:00:54.351882+00:00",
+          "working_start": 253430.170150593,
+          "event": "sample_init",
+          "sample": {
+            "input": "Task t02. Answer with the word yes.",
+            "target": "yes",
+            "id": "t02"
+          },
+          "state": {
+            "messages": [
+              {
+                "id": "VxmibcVmWBkrZn7P65Gxr2",
+                "content": "Task t02. Answer with the word yes.",
+                "source": "input",
+                "role": "user"
+              }
+            ],
+            "tools": [],
+            "tool_choice": null,
+            "store": {},
+            "output": {
+              "model": "mockllm/model",
+              "choices": [],
+              "completion": ""
+            },
+            "completed": false,
+            "metadata": {}
+          }
+        },
+        {
+          "uuid": "9AHhr3gY82Kr8M4PRFBy3D",
+          "span_id": "9unYPRzFDf78Gjo6vLRNJA",
+          "timestamp": "2026-12-28T16:00:54.351954+00:00",
+          "working_start": 253430.170221926,
+          "event": "span_end",
+          "id": "9unYPRzFDf78Gjo6vLRNJA"
+        },
+        {
+          "uuid": "8ed2s2EUGp2y44X72mBGm4",
+          "span_id": "6YzV6t5UTaWJ9zLfuZgxdR",
+          "timestamp": "2026-12-28T16:00:54.360883+00:00",
+          "working_start": 0.0088593729888089,
+          "event": "span_begin",
+          "id": "6YzV6t5UTaWJ9zLfuZgxdR",
+          "type": "solvers",
+          "name": "solvers"
+        },
+        {
+          "uuid": "FiiEd6ifNbFHpQe436drKp",
+          "span_id": "JzWJcoZocueKPTF6RTf44f",
+          "timestamp": "2026-12-28T16:00:54.361367+00:00",
+          "working_start": 0.00934449999476783,
+          "event": "span_begin",
+          "id": "JzWJcoZocueKPTF6RTf44f",
+          "parent_id": "6YzV6t5UTaWJ9zLfuZgxdR",
+          "type": "solver",
+          "name": "tell_run"
+        },
+        {
+          "uuid": "EGExW2S78JDc9mEKgPZsgv",
+          "span_id": "JzWJcoZocueKPTF6RTf44f",
+          "timestamp": "2026-12-28T16:00:54.361479+00:00",
+          "working_start": 0.009455583989620209,
+          "event": "state",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/messages/0/content",
+              "value": "Task t02. Answer with the word yes. Run 2.",
+              "replaced": "Task t02. Answer with the word yes."
+            }
+          ]
+        },
+        {
+          "uuid": "avCn43RwnbbrV34U9mBQLA",
+          "span_id": "JzWJcoZocueKPTF6RTf44f",
+          "timestamp": "2026-12-28T16:00:54.361570+00:00",
+          "working_start": 0.009547583991661668,
+          "event": "span_end",
+          "id": "JzWJcoZocueKPTF6RTf44f"
+        },
+        {
+          "uuid": "DrjqnoohyEqc48qH84LapS",
+          "span_id": "S2NSQpJNu8eToVPMGuLeDt",
+          "timestamp": "2026-12-28T16:00:54.362000+00:00",
+          "working_start": 0.009977336012525484,
+          "event": "span_begin",
+          "id": "S2NSQpJNu8eToVPMGuLeDt",
+          "parent_id": "6YzV6t5UTaWJ9zLfuZgxdR",
+          "type": "solver",
+          "name": "generate"
+        },
+        {
+          "uuid": "CiQ6JEDv6YcBnJGmLkCHMy",
+          "span_id": "S2NSQpJNu8eToVPMGuLeDt",
+          "timestamp": "2026-12-28T16:00:54.362170+00:00",
+          "working_start": 0.010146879008971155,
+          "event": "model",
+          "model": "mockllm/model",
+          "origin": "agent",
+          "input": [],
+          "input_refs": [
+            [
+              0,
+              1
+            ]
+          ],
+          "tools": [],
+          "tool_choice": "none",
+          "config": {},
+          "output": {
+            "model": "mockllm/model",
+            "choices": [
+              {
+                "message": {
+                  "id": "Pdi8jY6VNFKjYQBRfsMe8K",
+                  "content": "no",
+                  "source": "generate",
+                  "role": "assistant",
+                  "model": "mockllm/model"
+                },
+                "stop_reason": "stop"
+              }
+            ],
+            "completion": "no",
+            "usage": {
+              "input_tokens": 1,
+              "output_tokens": 1,
+              "total_tokens": 2
+            },
+            "input_context_tokens": 1,
+            "time": 0.00005662499461323023
+          },
+          "call": {
+            "request": {
+              "model": "model"
+            },
+            "response": {
+              "content": "no"
+            },
+            "call_refs": [
+              [
+                0,
+                1
+              ]
+            ],
+            "call_key": "messages"
+          },
+          "completed": "2026-12-28T16:00:54.384437+00:00",
+          "working_time": 0.00005662499461323023
+        },
+        {
+          "uuid": "oL59mvFB7SZV6ohtDKQura",
+          "span_id": "S2NSQpJNu8eToVPMGuLeDt",
+          "timestamp": "2026-12-28T16:00:54.384595+00:00",
+          "working_start": 0.014579481998225674,
+          "event": "state",
+          "changes": [
+            {
+              "op": "add",
+              "path": "/messages/1",
+              "value": {
+                "id": "Pdi8jY6VNFKjYQBRfsMe8K",
+                "content": "no",
+                "source": "generate",
+                "role": "assistant",
+                "model": "mockllm/model"
+              }
+            },
+            {
+              "op": "add",
+              "path": "/output/usage",
+              "value": {
+                "input_tokens": 1,
+                "output_tokens": 1,
+                "total_tokens": 2
+              }
+            },
+            {
+              "op": "add",
+              "path": "/output/input_context_tokens",
+              "value": 1
+            },
+            {
+              "op": "add",
+              "path": "/output/time",
+              "value": 0.00005662499461323023
+            },
+            {
+              "op": "add",
+              "path": "/output/choices/0",
+              "value": {
+                "message": {
+                  "id": "Pdi8jY6VNFKjYQBRfsMe8K",
+                  "content": "no",
+                  "source": "generate",
+                  "role": "assistant",
+                  "model": "mockllm/model"
+                },
+                "stop_reason": "stop"
+              }
+            },
+            {
+              "op": "replace",
+              "path": "/output/completion",
+              "value": "no",
+              "replaced": ""
+            }
+          ]
+        },
+        {
+          "uuid": "8MvYRVUrQkqXt4J5s37QRi",
+          "span_id": "S2NSQpJNu8eToVPMGuLeDt",
+          "timestamp": "2026-12-28T16:00:54.384712+00:00",
+          "working_start": 0.01469685698975809,
+          "event": "span_end",
+          "id": "S2NSQpJNu8eToVPMGuLeDt"
+        },
+        {
+          "uuid": "CMTSGGNvKqzW8irgdP2F9p",
+          "span_id": "6YzV6t5UTaWJ9zLfuZgxdR",
+          "timestamp": "2026-12-28T16:00:54.384815+00:00",
+          "working_start": 0.014799358003074303,
+          "event": "span_end",
+          "id": "6YzV6t5UTaWJ9zLfuZgxdR"
+        },
+        {
+          "uuid": "UFDhqdAnRScAjqb2wvWhA5",
+          "span_id": "nm5e28dGKyc2PiTALV83kk",
+          "timestamp": "2026-12-28T16:00:54.399530+00:00",
+          "working_start": 0.029514881985960528,
+          "event": "span_begin",
+          "id": "nm5e28dGKyc2PiTALV83kk",
+          "type": "scorers",
+          "name": "scorers"
+        },
+        {
+          "uuid": "VSFTusg8E98DyPD3SzSNDL",
+          "span_id": "Fc5MFpnCKuAhLjVXyMPamR",
+          "timestamp": "2026-12-28T16:00:54.399589+00:00",
+          "working_start": 0.02957329899072647,
+          "event": "span_begin",
+          "id": "Fc5MFpnCKuAhLjVXyMPamR",
+          "parent_id": "nm5e28dGKyc2PiTALV83kk",
+          "type": "scorer",
+          "name": "match"
+        },
+        {
+          "uuid": "SZmku6k8Eooy3tKpydranr",
+          "span_id": "Fc5MFpnCKuAhLjVXyMPamR",
+          "timestamp": "2026-12-28T16:00:54.399644+00:00",
+          "working_start": 0.029628257994772866,
+          "event": "score",
+          "score": {
+            "value": "I",
+            "answer": "no",
+            "explanation": "no",
+            "history": []
+          },
+          "target": "yes",
+          "intermediate": false,
+          "scorer": "match",
+          "scorer_args": {},
+          "model_usage": {
+            "mockllm/model": {
+              "input_tokens": 1,
+              "output_tokens": 1,
+              "total_tokens": 2
+            }
+          }
+        },
+        {
+          "uuid": "GQm6QwLRexh3mo2wzhdtuZ",
+          "span_id": "Fc5MFpnCKuAhLjVXyMPamR",
+          "timestamp": "2026-12-28T16:00:54.399693+00:00",
+          "working_start": 0.02967746599460952,
+          "event": "span_end",
+          "id": "Fc5MFpnCKuAhLjVXyMPamR"
+        },
+        {
+          "uuid": "kiZCPAgku4xKTBQRRYqJCj",
+          "span_id": "nm5e28dGKyc2PiTALV83kk",
+          "timestamp": "2026-12-28T16:00:54.399748+00:00",
+          "working_start": 0.029732299997704104,
+          "event": "span_end",
+          "id": "nm5e28dGKyc2PiTALV83kk"
+        }
+      ],
+      "model_usage": {
+        "mockllm/model": {
+          "input_tokens": 1,
+          "output_tokens": 1,
+          "total_tokens": 2
+        }
+      },
+      "role_usage": {},
+      "started_at": "2026-12-28T16:00:54.352024+00:00",
+      "completed_at": "2026-12-28T16:00:54.404487+00:00",
+      "total_time": 0.052,
+      "working_time": 0.034,
+      "uuid": "TBFerwksbiYabA7KYuTG87",
+      "error_retries": [],
+      "attachments": {},
+      "events_data": {
+        "messages": [
+          {
+            "id": "VxmibcVmWBkrZn7P65Gxr2",
+            "content": "Task t02. Answer with the word yes. Run 2.",
+            "source": "input",
+            "role": "user"
+          }
+        ],
+        "calls": [
+          {
+            "id": "VxmibcVmWBkrZn7P65Gxr2",
+            "content": "Task t02. Answer with the word yes. Run 2.",
+            "source": "input",
+            "metadata": null,
+            "role": "user",
+            "tool_call_id": null
+          }
+        ]
+      },
+      "turn_count": 1
+    },
+    {
+      "id": "t03",
+      "epoch": 2,
+      "input": "Task t03. Answer with the word yes.",
+      "target": "yes",
+      "messages": [
+        {
+          "id": "3k63Jeza5vnnWPeJvdo3Pg",
+          "content": "Task t03. Answer with the word yes. Run 2.",
+          "source": "input",
+          "role": "user"
+        },
+        {
+          "id": "YH6Ek5zuFkyTBoF5eNpQyy",
+          "content": "no",
+          "source": "generate",
+          "role": "assistant",
+          "model": "mockllm/model"
+        }
+      ],
+      "output": {
+        "model": "mockllm/model",
+        "choices": [
+          {
+            "message": {
+              "id": "YH6Ek5zuFkyTBoF5eNpQyy",
+              "content": "no",
+              "source": "generate",
+              "role": "assistant",
+              "model": "mockllm/model"
+            },
+            "stop_reason": "stop"
+          }
+        ],
+        "completion": "no",
+        "usage": {
+          "input_tokens": 1,
+          "output_tokens": 1,
+          "total_tokens": 2
+        },
+        "input_context_tokens": 1,
+        "time": 0.00007395900320261717
+      },
+      "scores": {
+        "match": {
+          "value": "I",
+          "answer": "no",
+          "explanation": "no",
+          "history": []
+        }
+      },
+      "metadata": {},
+      "store": {},
+      "events": [
+        {
+          "uuid": "gRam54We7Awyo7Q8MPiSeX",
+          "span_id": "mVPUfTNxWkYCDwZdeZoyMg",
+          "timestamp": "2026-12-28T16:00:54.352248+00:00",
+          "working_start": 253430.170516178,
+          "event": "span_begin",
+          "id": "mVPUfTNxWkYCDwZdeZoyMg",
+          "type": "init",
+          "name": "init"
+        },
+        {
+          "uuid": "7oxHRE2i9WvffvmY9snTG8",
+          "span_id": "mVPUfTNxWkYCDwZdeZoyMg",
+          "timestamp": "2026-12-28T16:00:54.352469+00:00",
+          "working_start": 253430.170737679,
+          "event": "sample_init",
+          "sample": {
+            "input": "Task t03. Answer with the word yes.",
+            "target": "yes",
+            "id": "t03"
+          },
+          "state": {
+            "messages": [
+              {
+                "id": "3k63Jeza5vnnWPeJvdo3Pg",
+                "content": "Task t03. Answer with the word yes.",
+                "source": "input",
+                "role": "user"
+              }
+            ],
+            "tools": [],
+            "tool_choice": null,
+            "store": {},
+            "output": {
+              "model": "mockllm/model",
+              "choices": [],
+              "completion": ""
+            },
+            "completed": false,
+            "metadata": {}
+          }
+        },
+        {
+          "uuid": "haYZ9LyqQxYoCWt2VvUY4o",
+          "span_id": "mVPUfTNxWkYCDwZdeZoyMg",
+          "timestamp": "2026-12-28T16:00:54.352556+00:00",
+          "working_start": 253430.170824512,
+          "event": "span_end",
+          "id": "mVPUfTNxWkYCDwZdeZoyMg"
+        },
+        {
+          "uuid": "FhrdTACFJkRFrjMUbnKXwV",
+          "span_id": "96UZeHHpBTYfQCCQgHGvEt",
+          "timestamp": "2026-12-28T16:00:54.362237+00:00",
+          "working_start": 0.009242125001037493,
+          "event": "span_begin",
+          "id": "96UZeHHpBTYfQCCQgHGvEt",
+          "type": "solvers",
+          "name": "solvers"
+        },
+        {
+          "uuid": "J6nQhLRViqRGWMmZCQAphg",
+          "span_id": "ENLrcbFXWvtDWXo8yJWjXt",
+          "timestamp": "2026-12-28T16:00:54.362568+00:00",
+          "working_start": 0.009573793009622023,
+          "event": "span_begin",
+          "id": "ENLrcbFXWvtDWXo8yJWjXt",
+          "parent_id": "96UZeHHpBTYfQCCQgHGvEt",
+          "type": "solver",
+          "name": "tell_run"
+        },
+        {
+          "uuid": "PwtWFZ896QALKA9eaUtBan",
+          "span_id": "ENLrcbFXWvtDWXo8yJWjXt",
+          "timestamp": "2026-12-28T16:00:54.362865+00:00",
+          "working_start": 0.0098698360088747,
+          "event": "state",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/messages/0/content",
+              "value": "Task t03. Answer with the word yes. Run 2.",
+              "replaced": "Task t03. Answer with the word yes."
+            }
+          ]
+        },
+        {
+          "uuid": "mEDtpqVBPBuVb34dQwnno9",
+          "span_id": "ENLrcbFXWvtDWXo8yJWjXt",
+          "timestamp": "2026-12-28T16:00:54.364071+00:00",
+          "working_start": 0.011076800001319498,
+          "event": "span_end",
+          "id": "ENLrcbFXWvtDWXo8yJWjXt"
+        },
+        {
+          "uuid": "mh8a5FkBfSd8qzVdQBuaGR",
+          "span_id": "3y8e77GsWTZJkDGiFeBV77",
+          "timestamp": "2026-12-28T16:00:54.364157+00:00",
+          "working_start": 0.011161925009218976,
+          "event": "span_begin",
+          "id": "3y8e77GsWTZJkDGiFeBV77",
+          "parent_id": "96UZeHHpBTYfQCCQgHGvEt",
+          "type": "solver",
+          "name": "generate"
+        },
+        {
+          "uuid": "NdC62D5Kwk6Boi3VVWd89s",
+          "span_id": "3y8e77GsWTZJkDGiFeBV77",
+          "timestamp": "2026-12-28T16:00:54.364400+00:00",
+          "working_start": 0.01140555102028884,
+          "event": "model",
+          "model": "mockllm/model",
+          "origin": "agent",
+          "input": [],
+          "input_refs": [
+            [
+              0,
+              1
+            ]
+          ],
+          "tools": [],
+          "tool_choice": "none",
+          "config": {},
+          "output": {
+            "model": "mockllm/model",
+            "choices": [
+              {
+                "message": {
+                  "id": "YH6Ek5zuFkyTBoF5eNpQyy",
+                  "content": "no",
+                  "source": "generate",
+                  "role": "assistant",
+                  "model": "mockllm/model"
+                },
+                "stop_reason": "stop"
+              }
+            ],
+            "completion": "no",
+            "usage": {
+              "input_tokens": 1,
+              "output_tokens": 1,
+              "total_tokens": 2
+            },
+            "input_context_tokens": 1,
+            "time": 0.00007395900320261717
+          },
+          "call": {
+            "request": {
+              "model": "model"
+            },
+            "response": {
+              "content": "no"
+            },
+            "call_refs": [
+              [
+                0,
+                1
+              ]
+            ],
+            "call_key": "messages"
+          },
+          "completed": "2026-12-28T16:00:54.386331+00:00",
+          "working_time": 0.00007395900320261717
+        },
+        {
+          "uuid": "eu8xJdk4CSfhrLww4zGMXU",
+          "span_id": "3y8e77GsWTZJkDGiFeBV77",
+          "timestamp": "2026-12-28T16:00:54.386863+00:00",
+          "working_start": 0.013430268998490646,
+          "event": "state",
+          "changes": [
+            {
+              "op": "add",
+              "path": "/messages/1",
+              "value": {
+                "id": "YH6Ek5zuFkyTBoF5eNpQyy",
+                "content": "no",
+                "source": "generate",
+                "role": "assistant",
+                "model": "mockllm/model"
+              }
+            },
+            {
+              "op": "add",
+              "path": "/output/usage",
+              "value": {
+                "input_tokens": 1,
+                "output_tokens": 1,
+                "total_tokens": 2
+              }
+            },
+            {
+              "op": "add",
+              "path": "/output/input_context_tokens",
+              "value": 1
+            },
+            {
+              "op": "add",
+              "path": "/output/time",
+              "value": 0.00007395900320261717
+            },
+            {
+              "op": "add",
+              "path": "/output/choices/0",
+              "value": {
+                "message": {
+                  "id": "YH6Ek5zuFkyTBoF5eNpQyy",
+                  "content": "no",
+                  "source": "generate",
+                  "role": "assistant",
+                  "model": "mockllm/model"
+                },
+                "stop_reason": "stop"
+              }
+            },
+            {
+              "op": "replace",
+              "path": "/output/completion",
+              "value": "no",
+              "replaced": ""
+            }
+          ]
+        },
+        {
+          "uuid": "SxwsXiDP56nZMHmLfBsu3n",
+          "span_id": "3y8e77GsWTZJkDGiFeBV77",
+          "timestamp": "2026-12-28T16:00:54.386984+00:00",
+          "working_start": 0.013551185984397307,
+          "event": "span_end",
+          "id": "3y8e77GsWTZJkDGiFeBV77"
+        },
+        {
+          "uuid": "U5kEZrfvUsxopLfQ5hkRGk",
+          "span_id": "96UZeHHpBTYfQCCQgHGvEt",
+          "timestamp": "2026-12-28T16:00:54.387069+00:00",
+          "working_start": 0.013635602983413264,
+          "event": "span_end",
+          "id": "96UZeHHpBTYfQCCQgHGvEt"
+        },
+        {
+          "uuid": "Ne2kuTQxwF75Ba9j6ftJ8A",
+          "span_id": "XszNPja64oUfHcf9Xha3Y6",
+          "timestamp": "2026-12-28T16:00:54.399846+00:00",
+          "working_start": 0.02641257698996924,
+          "event": "span_begin",
+          "id": "XszNPja64oUfHcf9Xha3Y6",
+          "type": "scorers",
+          "name": "scorers"
+        },
+        {
+          "uuid": "CEMTCMLrpFpJ8JbccCidm8",
+          "span_id": "FKpfojRRwSqCmdP3pwu3DK",
+          "timestamp": "2026-12-28T16:00:54.399908+00:00",
+          "working_start": 0.026474660000531003,
+          "event": "span_begin",
+          "id": "FKpfojRRwSqCmdP3pwu3DK",
+          "parent_id": "XszNPja64oUfHcf9Xha3Y6",
+          "type": "scorer",
+          "name": "match"
+        },
+        {
+          "uuid": "fwxrAqLfWTzJtZfcF9uNey",
+          "span_id": "FKpfojRRwSqCmdP3pwu3DK",
+          "timestamp": "2026-12-28T16:00:54.399961+00:00",
+          "working_start": 0.02652807699632831,
+          "event": "score",
+          "score": {
+            "value": "I",
+            "answer": "no",
+            "explanation": "no",
+            "history": []
+          },
+          "target": "yes",
+          "intermediate": false,
+          "scorer": "match",
+          "scorer_args": {},
+          "model_usage": {
+            "mockllm/model": {
+              "input_tokens": 1,
+              "output_tokens": 1,
+              "total_tokens": 2
+            }
+          }
+        },
+        {
+          "uuid": "hmKUpRNfv427KYEZndmb6g",
+          "span_id": "FKpfojRRwSqCmdP3pwu3DK",
+          "timestamp": "2026-12-28T16:00:54.400009+00:00",
+          "working_start": 0.026575619005598128,
+          "event": "span_end",
+          "id": "FKpfojRRwSqCmdP3pwu3DK"
+        },
+        {
+          "uuid": "Qxb468fMujJXLGfQEXok4N",
+          "span_id": "XszNPja64oUfHcf9Xha3Y6",
+          "timestamp": "2026-12-28T16:00:54.400058+00:00",
+          "working_start": 0.026625119004165754,
+          "event": "span_end",
+          "id": "XszNPja64oUfHcf9Xha3Y6"
+        }
+      ],
+      "model_usage": {
+        "mockllm/model": {
+          "input_tokens": 1,
+          "output_tokens": 1,
+          "total_tokens": 2
+        }
+      },
+      "role_usage": {},
+      "started_at": "2026-12-28T16:00:54.352996+00:00",
+      "completed_at": "2026-12-28T16:00:54.404894+00:00",
+      "total_time": 0.052,
+      "working_time": 0.031,
+      "uuid": "f26QKGATePmomHrprn5rfL",
+      "error_retries": [],
+      "attachments": {},
+      "events_data": {
+        "messages": [
+          {
+            "id": "3k63Jeza5vnnWPeJvdo3Pg",
+            "content": "Task t03. Answer with the word yes. Run 2.",
+            "source": "input",
+            "role": "user"
+          }
+        ],
+        "calls": [
+          {
+            "id": "3k63Jeza5vnnWPeJvdo3Pg",
+            "content": "Task t03. Answer with the word yes. Run 2.",
+            "source": "input",
+            "metadata": null,
+            "role": "user",
+            "tool_call_id": null
+          }
+        ]
+      },
+      "turn_count": 1
+    },
+    {
+      "id": "t04",
+      "epoch": 2,
+      "input": "Task t04. Answer with the word yes.",
+      "target": "yes",
+      "messages": [
+        {
+          "id": "NfMvvH3JGZg6sR4SdKQxx2",
+          "content": "Task t04. Answer with the word yes. Run 2.",
+          "source": "input",
+          "role": "user"
+        },
+        {
+          "id": "aJDt93QC7NUmeXGmjeP4Lg",
+          "content": "yes",
+          "source": "generate",
+          "role": "assistant",
+          "model": "mockllm/model"
+        }
+      ],
+      "output": {
+        "model": "mockllm/model",
+        "choices": [
+          {
+            "message": {
+              "id": "aJDt93QC7NUmeXGmjeP4Lg",
+              "content": "yes",
+              "source": "generate",
+              "role": "assistant",
+              "model": "mockllm/model"
+            },
+            "stop_reason": "stop"
+          }
+        ],
+        "completion": "yes",
+        "usage": {
+          "input_tokens": 1,
+          "output_tokens": 1,
+          "total_tokens": 2
+        },
+        "input_context_tokens": 1,
+        "time": 0.00004924999666400254
+      },
+      "scores": {
+        "match": {
+          "value": "C",
+          "answer": "yes",
+          "explanation": "yes",
+          "history": []
+        }
+      },
+      "metadata": {},
+      "store": {},
+      "events": [
+        {
+          "uuid": "XTxh3doQuzuiYUGn2n9N8p",
+          "span_id": "Hz8S7dLaxzeh2dDHZNG7dZ",
+          "timestamp": "2026-12-28T16:00:54.353225+00:00",
+          "working_start": 253430.171493099,
+          "event": "span_begin",
+          "id": "Hz8S7dLaxzeh2dDHZNG7dZ",
+          "type": "init",
+          "name": "init"
+        },
+        {
+          "uuid": "fwjyAujLfJsUnWPCV8PHyQ",
+          "span_id": "Hz8S7dLaxzeh2dDHZNG7dZ",
+          "timestamp": "2026-12-28T16:00:54.353404+00:00",
+          "working_start": 253430.171672975,
+          "event": "sample_init",
+          "sample": {
+            "input": "Task t04. Answer with the word yes.",
+            "target": "yes",
+            "id": "t04"
+          },
+          "state": {
+            "messages": [
+              {
+                "id": "NfMvvH3JGZg6sR4SdKQxx2",
+                "content": "Task t04. Answer with the word yes.",
+                "source": "input",
+                "role": "user"
+              }
+            ],
+            "tools": [],
+            "tool_choice": null,
+            "store": {},
+            "output": {
+              "model": "mockllm/model",
+              "choices": [],
+              "completion": ""
+            },
+            "completed": false,
+            "metadata": {}
+          }
+        },
+        {
+          "uuid": "imWA2KEp2NiAqYuuoRuCnF",
+          "span_id": "Hz8S7dLaxzeh2dDHZNG7dZ",
+          "timestamp": "2026-12-28T16:00:54.353487+00:00",
+          "working_start": 253430.1717551,
+          "event": "span_end",
+          "id": "Hz8S7dLaxzeh2dDHZNG7dZ"
+        },
+        {
+          "uuid": "Y2TM5XMBx6aQBBoQzBcsSt",
+          "span_id": "DyVbJn362Bv6oNvaZVsMQf",
+          "timestamp": "2026-12-28T16:00:54.364558+00:00",
+          "working_start": 0.011009716021362692,
+          "event": "span_begin",
+          "id": "DyVbJn362Bv6oNvaZVsMQf",
+          "type": "solvers",
+          "name": "solvers"
+        },
+        {
+          "uuid": "9QVvyFKBQdjZqnqoi63T7T",
+          "span_id": "K7enxSro7FoaCFFMkCHL8L",
+          "timestamp": "2026-12-28T16:00:54.364695+00:00",
+          "working_start": 0.01114700801554136,
+          "event": "span_begin",
+          "id": "K7enxSro7FoaCFFMkCHL8L",
+          "parent_id": "DyVbJn362Bv6oNvaZVsMQf",
+          "type": "solver",
+          "name": "tell_run"
+        },
+        {
+          "uuid": "mHThEowdcpij6b3KHsari8",
+          "span_id": "K7enxSro7FoaCFFMkCHL8L",
+          "timestamp": "2026-12-28T16:00:54.364920+00:00",
+          "working_start": 0.011372175998985767,
+          "event": "state",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/messages/0/content",
+              "value": "Task t04. Answer with the word yes. Run 2.",
+              "replaced": "Task t04. Answer with the word yes."
+            }
+          ]
+        },
+        {
+          "uuid": "G9624wjRAHnLGYF597xGaL",
+          "span_id": "K7enxSro7FoaCFFMkCHL8L",
+          "timestamp": "2026-12-28T16:00:54.364993+00:00",
+          "working_start": 0.011444925999967381,
+          "event": "span_end",
+          "id": "K7enxSro7FoaCFFMkCHL8L"
+        },
+        {
+          "uuid": "WSz4z3gEp5ep2uxUciCEUy",
+          "span_id": "2F9VjL6rBVc7K4XqiWCcpL",
+          "timestamp": "2026-12-28T16:00:54.365065+00:00",
+          "working_start": 0.011517175997141749,
+          "event": "span_begin",
+          "id": "2F9VjL6rBVc7K4XqiWCcpL",
+          "parent_id": "DyVbJn362Bv6oNvaZVsMQf",
+          "type": "solver",
+          "name": "generate"
+        },
+        {
+          "uuid": "KbkR7SPSWQVdA8yysw2Y7p",
+          "span_id": "2F9VjL6rBVc7K4XqiWCcpL",
+          "timestamp": "2026-12-28T16:00:54.365203+00:00",
+          "working_start": 0.011654802015982568,
+          "event": "model",
+          "model": "mockllm/model",
+          "origin": "agent",
+          "input": [],
+          "input_refs": [
+            [
+              0,
+              1
+            ]
+          ],
+          "tools": [],
+          "tool_choice": "none",
+          "config": {},
+          "output": {
+            "model": "mockllm/model",
+            "choices": [
+              {
+                "message": {
+                  "id": "aJDt93QC7NUmeXGmjeP4Lg",
+                  "content": "yes",
+                  "source": "generate",
+                  "role": "assistant",
+                  "model": "mockllm/model"
+                },
+                "stop_reason": "stop"
+              }
+            ],
+            "completion": "yes",
+            "usage": {
+              "input_tokens": 1,
+              "output_tokens": 1,
+              "total_tokens": 2
+            },
+            "input_context_tokens": 1,
+            "time": 0.00004924999666400254
+          },
+          "call": {
+            "request": {
+              "model": "model"
+            },
+            "response": {
+              "content": "yes"
+            },
+            "call_refs": [
+              [
+                0,
+                1
+              ]
+            ],
+            "call_key": "messages"
+          },
+          "completed": "2026-12-28T16:00:54.387774+00:00",
+          "working_time": 0.00004924999666400254
+        },
+        {
+          "uuid": "M2RppFxvHt2GL38Y7fQYpb",
+          "span_id": "2F9VjL6rBVc7K4XqiWCcpL",
+          "timestamp": "2026-12-28T16:00:54.387923+00:00",
+          "working_start": 0.012404138018609956,
+          "event": "state",
+          "changes": [
+            {
+              "op": "add",
+              "path": "/messages/1",
+              "value": {
+                "id": "aJDt93QC7NUmeXGmjeP4Lg",
+                "content": "yes",
+                "source": "generate",
+                "role": "assistant",
+                "model": "mockllm/model"
+              }
+            },
+            {
+              "op": "add",
+              "path": "/output/usage",
+              "value": {
+                "input_tokens": 1,
+                "output_tokens": 1,
+                "total_tokens": 2
+              }
+            },
+            {
+              "op": "add",
+              "path": "/output/input_context_tokens",
+              "value": 1
+            },
+            {
+              "op": "add",
+              "path": "/output/time",
+              "value": 0.00004924999666400254
+            },
+            {
+              "op": "add",
+              "path": "/output/choices/0",
+              "value": {
+                "message": {
+                  "id": "aJDt93QC7NUmeXGmjeP4Lg",
+                  "content": "yes",
+                  "source": "generate",
+                  "role": "assistant",
+                  "model": "mockllm/model"
+                },
+                "stop_reason": "stop"
+              }
+            },
+            {
+              "op": "replace",
+              "path": "/output/completion",
+              "value": "yes",
+              "replaced": ""
+            }
+          ]
+        },
+        {
+          "uuid": "LZ8NM5CRxGmshRFwL7TN36",
+          "span_id": "2F9VjL6rBVc7K4XqiWCcpL",
+          "timestamp": "2026-12-28T16:00:54.388014+00:00",
+          "working_start": 0.01249597201240249,
+          "event": "span_end",
+          "id": "2F9VjL6rBVc7K4XqiWCcpL"
+        },
+        {
+          "uuid": "E3UywBGhjYyf5pFUg4VzvM",
+          "span_id": "DyVbJn362Bv6oNvaZVsMQf",
+          "timestamp": "2026-12-28T16:00:54.388102+00:00",
+          "working_start": 0.012583264033310115,
+          "event": "span_end",
+          "id": "DyVbJn362Bv6oNvaZVsMQf"
+        },
+        {
+          "uuid": "9cDfW5pXT2yPmR8vnraXZP",
+          "span_id": "ZRTauN3TC3bwrezA6ncfiF",
+          "timestamp": "2026-12-28T16:00:54.400155+00:00",
+          "working_start": 0.024635860027046874,
+          "event": "span_begin",
+          "id": "ZRTauN3TC3bwrezA6ncfiF",
+          "type": "scorers",
+          "name": "scorers"
+        },
+        {
+          "uuid": "YwL9dV5HDQuMiTa6qwqtEJ",
+          "span_id": "UpdvJhfLYrQVDkooQfjWrF",
+          "timestamp": "2026-12-28T16:00:54.400221+00:00",
+          "working_start": 0.024702277034521103,
+          "event": "span_begin",
+          "id": "UpdvJhfLYrQVDkooQfjWrF",
+          "parent_id": "ZRTauN3TC3bwrezA6ncfiF",
+          "type": "scorer",
+          "name": "match"
+        },
+        {
+          "uuid": "AqaqeCetdUu2GJTSQ39qwq",
+          "span_id": "UpdvJhfLYrQVDkooQfjWrF",
+          "timestamp": "2026-12-28T16:00:54.400277+00:00",
+          "working_start": 0.024758360028499737,
+          "event": "score",
+          "score": {
+            "value": "C",
+            "answer": "yes",
+            "explanation": "yes",
+            "history": []
+          },
+          "target": "yes",
+          "intermediate": false,
+          "scorer": "match",
+          "scorer_args": {},
+          "model_usage": {
+            "mockllm/model": {
+              "input_tokens": 1,
+              "output_tokens": 1,
+              "total_tokens": 2
+            }
+          }
+        },
+        {
+          "uuid": "3jrPgDSADYuFpiSgW8DpJB",
+          "span_id": "UpdvJhfLYrQVDkooQfjWrF",
+          "timestamp": "2026-12-28T16:00:54.400334+00:00",
+          "working_start": 0.024815111013595015,
+          "event": "span_end",
+          "id": "UpdvJhfLYrQVDkooQfjWrF"
+        },
+        {
+          "uuid": "mMb5YQHcXdodqV3Uyz8p2S",
+          "span_id": "ZRTauN3TC3bwrezA6ncfiF",
+          "timestamp": "2026-12-28T16:00:54.400380+00:00",
+          "working_start": 0.024860986013663933,
+          "event": "span_end",
+          "id": "ZRTauN3TC3bwrezA6ncfiF"
+        }
+      ],
+      "model_usage": {
+        "mockllm/model": {
+          "input_tokens": 1,
+          "output_tokens": 1,
+          "total_tokens": 2
+        }
+      },
+      "role_usage": {},
+      "started_at": "2026-12-28T16:00:54.353549+00:00",
+      "completed_at": "2026-12-28T16:00:54.405425+00:00",
+      "total_time": 0.052,
+      "working_time": 0.03,
+      "uuid": "JifusFHxrdXgeRhXPFW56r",
+      "error_retries": [],
+      "attachments": {},
+      "events_data": {
+        "messages": [
+          {
+            "id": "NfMvvH3JGZg6sR4SdKQxx2",
+            "content": "Task t04. Answer with the word yes. Run 2.",
+            "source": "input",
+            "role": "user"
+          }
+        ],
+        "calls": [
+          {
+            "id": "NfMvvH3JGZg6sR4SdKQxx2",
+            "content": "Task t04. Answer with the word yes. Run 2.",
+            "source": "input",
+            "metadata": null,
+            "role": "user",
+            "tool_call_id": null
+          }
+        ]
+      },
+      "turn_count": 1
+    },
+    {
+      "id": "t01",
+      "epoch": 3,
+      "input": "Task t01. Answer with the word yes.",
+      "target": "yes",
+      "messages": [
+        {
+          "id": "UaFD4Hz2DUTLW3oT7EXNuA",
+          "content": "Task t01. Answer with the word yes. Run 3.",
+          "source": "input",
+          "role": "user"
+        },
+        {
+          "id": "4tnTrqEb93o4TwMuQ9TSSr",
+          "content": "yes",
+          "source": "generate",
+          "role": "assistant",
+          "model": "mockllm/model"
+        }
+      ],
+      "output": {
+        "model": "mockllm/model",
+        "choices": [
+          {
+            "message": {
+              "id": "4tnTrqEb93o4TwMuQ9TSSr",
+              "content": "yes",
+              "source": "generate",
+              "role": "assistant",
+              "model": "mockllm/model"
+            },
+            "stop_reason": "stop"
+          }
+        ],
+        "completion": "yes",
+        "usage": {
+          "input_tokens": 1,
+          "output_tokens": 1,
+          "total_tokens": 2
+        },
+        "input_context_tokens": 1,
+        "time": 0.00005299999611452222
+      },
+      "scores": {
+        "match": {
+          "value": "C",
+          "answer": "yes",
+          "explanation": "yes",
+          "history": []
+        }
+      },
+      "metadata": {},
+      "store": {},
+      "events": [
+        {
+          "uuid": "HQqVM9Hy4HugQwrJtMcGie",
+          "span_id": "DKnPHLnMTCwXYisJ4vL3qL",
+          "timestamp": "2026-12-28T16:00:54.353758+00:00",
+          "working_start": 253430.172025809,
+          "event": "span_begin",
+          "id": "DKnPHLnMTCwXYisJ4vL3qL",
+          "type": "init",
+          "name": "init"
+        },
+        {
+          "uuid": "MqKsJJWYKvoh4E7JjbiTHh",
+          "span_id": "DKnPHLnMTCwXYisJ4vL3qL",
+          "timestamp": "2026-12-28T16:00:54.353916+00:00",
+          "working_start": 253430.172184977,
+          "event": "sample_init",
+          "sample": {
+            "input": "Task t01. Answer with the word yes.",
+            "target": "yes",
+            "id": "t01"
+          },
+          "state": {
+            "messages": [
+              {
+                "id": "UaFD4Hz2DUTLW3oT7EXNuA",
+                "content": "Task t01. Answer with the word yes.",
+                "source": "input",
+                "role": "user"
+              }
+            ],
+            "tools": [],
+            "tool_choice": null,
+            "store": {},
+            "output": {
+              "model": "mockllm/model",
+              "choices": [],
+              "completion": ""
+            },
+            "completed": false,
+            "metadata": {}
+          }
+        },
+        {
+          "uuid": "N6wD2zzbabFqfjEjMyKXat",
+          "span_id": "DKnPHLnMTCwXYisJ4vL3qL",
+          "timestamp": "2026-12-28T16:00:54.353989+00:00",
+          "working_start": 253430.172257769,
+          "event": "span_end",
+          "id": "DKnPHLnMTCwXYisJ4vL3qL"
+        },
+        {
+          "uuid": "RFbVM79gTPjgHtfRbKGrxR",
+          "span_id": "T9h29jiXGCLcp9QKJTiMgv",
+          "timestamp": "2026-12-28T16:00:54.365263+00:00",
+          "working_start": 0.011216258979402483,
+          "event": "span_begin",
+          "id": "T9h29jiXGCLcp9QKJTiMgv",
+          "type": "solvers",
+          "name": "solvers"
+        },
+        {
+          "uuid": "bo52ws5YKHvka8FijkDPi2",
+          "span_id": "2jH5TG3sgEWMq4SeGEgrNR",
+          "timestamp": "2026-12-28T16:00:54.365377+00:00",
+          "working_start": 0.011330717999953777,
+          "event": "span_begin",
+          "id": "2jH5TG3sgEWMq4SeGEgrNR",
+          "parent_id": "T9h29jiXGCLcp9QKJTiMgv",
+          "type": "solver",
+          "name": "tell_run"
+        },
+        {
+          "uuid": "dWeTTuNHzoRbiGM3tKto56",
+          "span_id": "2jH5TG3sgEWMq4SeGEgrNR",
+          "timestamp": "2026-12-28T16:00:54.365540+00:00",
+          "working_start": 0.011493176978547126,
+          "event": "state",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/messages/0/content",
+              "value": "Task t01. Answer with the word yes. Run 3.",
+              "replaced": "Task t01. Answer with the word yes."
+            }
+          ]
+        },
+        {
+          "uuid": "EGDt7uKRXi8TTEQAfa4CqX",
+          "span_id": "2jH5TG3sgEWMq4SeGEgrNR",
+          "timestamp": "2026-12-28T16:00:54.365618+00:00",
+          "working_start": 0.011570968985324726,
+          "event": "span_end",
+          "id": "2jH5TG3sgEWMq4SeGEgrNR"
+        },
+        {
+          "uuid": "QKZYxSzoCN2gt7bmQBSRKi",
+          "span_id": "hBdJAK9toqTjYRxjHiDrSC",
+          "timestamp": "2026-12-28T16:00:54.366009+00:00",
+          "working_start": 0.011963261989876628,
+          "event": "span_begin",
+          "id": "hBdJAK9toqTjYRxjHiDrSC",
+          "parent_id": "T9h29jiXGCLcp9QKJTiMgv",
+          "type": "solver",
+          "name": "generate"
+        },
+        {
+          "uuid": "KWXrNhiSBJtGoy4E6rq3DD",
+          "span_id": "hBdJAK9toqTjYRxjHiDrSC",
+          "timestamp": "2026-12-28T16:00:54.366169+00:00",
+          "working_start": 0.012122637999709696,
+          "event": "model",
+          "model": "mockllm/model",
+          "origin": "agent",
+          "input": [],
+          "input_refs": [
+            [
+              0,
+              1
+            ]
+          ],
+          "tools": [],
+          "tool_choice": "none",
+          "config": {},
+          "output": {
+            "model": "mockllm/model",
+            "choices": [
+              {
+                "message": {
+                  "id": "4tnTrqEb93o4TwMuQ9TSSr",
+                  "content": "yes",
+                  "source": "generate",
+                  "role": "assistant",
+                  "model": "mockllm/model"
+                },
+                "stop_reason": "stop"
+              }
+            ],
+            "completion": "yes",
+            "usage": {
+              "input_tokens": 1,
+              "output_tokens": 1,
+              "total_tokens": 2
+            },
+            "input_context_tokens": 1,
+            "time": 0.00005299999611452222
+          },
+          "call": {
+            "request": {
+              "model": "model"
+            },
+            "response": {
+              "content": "yes"
+            },
+            "call_refs": [
+              [
+                0,
+                1
+              ]
+            ],
+            "call_key": "messages"
+          },
+          "completed": "2026-12-28T16:00:54.388801+00:00",
+          "working_time": 0.00005299999611452222
+        },
+        {
+          "uuid": "L9hgMNA55CWedzmWuVA358",
+          "span_id": "hBdJAK9toqTjYRxjHiDrSC",
+          "timestamp": "2026-12-28T16:00:54.388936+00:00",
+          "working_start": 0.012871557992184535,
+          "event": "state",
+          "changes": [
+            {
+              "op": "add",
+              "path": "/messages/1",
+              "value": {
+                "id": "4tnTrqEb93o4TwMuQ9TSSr",
+                "content": "yes",
+                "source": "generate",
+                "role": "assistant",
+                "model": "mockllm/model"
+              }
+            },
+            {
+              "op": "add",
+              "path": "/output/usage",
+              "value": {
+                "input_tokens": 1,
+                "output_tokens": 1,
+                "total_tokens": 2
+              }
+            },
+            {
+              "op": "add",
+              "path": "/output/input_context_tokens",
+              "value": 1
+            },
+            {
+              "op": "add",
+              "path": "/output/time",
+              "value": 0.00005299999611452222
+            },
+            {
+              "op": "add",
+              "path": "/output/choices/0",
+              "value": {
+                "message": {
+                  "id": "4tnTrqEb93o4TwMuQ9TSSr",
+                  "content": "yes",
+                  "source": "generate",
+                  "role": "assistant",
+                  "model": "mockllm/model"
+                },
+                "stop_reason": "stop"
+              }
+            },
+            {
+              "op": "replace",
+              "path": "/output/completion",
+              "value": "yes",
+              "replaced": ""
+            }
+          ]
+        },
+        {
+          "uuid": "X9zhVAfFV5JtjQVw3RUUQU",
+          "span_id": "hBdJAK9toqTjYRxjHiDrSC",
+          "timestamp": "2026-12-28T16:00:54.389017+00:00",
+          "working_start": 0.012952349992701784,
+          "event": "span_end",
+          "id": "hBdJAK9toqTjYRxjHiDrSC"
+        },
+        {
+          "uuid": "fmLA6wiKagTjvLNLvC29vK",
+          "span_id": "T9h29jiXGCLcp9QKJTiMgv",
+          "timestamp": "2026-12-28T16:00:54.389459+00:00",
+          "working_start": 0.013395435002166778,
+          "event": "span_end",
+          "id": "T9h29jiXGCLcp9QKJTiMgv"
+        },
+        {
+          "uuid": "7bhjbGCcM8aQo3VSRsmHF7",
+          "span_id": "WX6xbdAMg4W9wUKo6MmhMF",
+          "timestamp": "2026-12-28T16:00:54.400474+00:00",
+          "working_start": 0.024409525998635218,
+          "event": "span_begin",
+          "id": "WX6xbdAMg4W9wUKo6MmhMF",
+          "type": "scorers",
+          "name": "scorers"
+        },
+        {
+          "uuid": "h9ZM9AoAU3YnxfV9TyGXxk",
+          "span_id": "QrSyzMQ6jUSvTa65bgT2Vo",
+          "timestamp": "2026-12-28T16:00:54.400531+00:00",
+          "working_start": 0.024466567992931232,
+          "event": "span_begin",
+          "id": "QrSyzMQ6jUSvTa65bgT2Vo",
+          "parent_id": "WX6xbdAMg4W9wUKo6MmhMF",
+          "type": "scorer",
+          "name": "match"
+        },
+        {
+          "uuid": "aaDPusxgawaWtzz2u8dPEU",
+          "span_id": "QrSyzMQ6jUSvTa65bgT2Vo",
+          "timestamp": "2026-12-28T16:00:54.400586+00:00",
+          "working_start": 0.024521443992853165,
+          "event": "score",
+          "score": {
+            "value": "C",
+            "answer": "yes",
+            "explanation": "yes",
+            "history": []
+          },
+          "target": "yes",
+          "intermediate": false,
+          "scorer": "match",
+          "scorer_args": {},
+          "model_usage": {
+            "mockllm/model": {
+              "input_tokens": 1,
+              "output_tokens": 1,
+              "total_tokens": 2
+            }
+          }
+        },
+        {
+          "uuid": "RgNPvVCGjBhfXRxGESMpJd",
+          "span_id": "QrSyzMQ6jUSvTa65bgT2Vo",
+          "timestamp": "2026-12-28T16:00:54.400635+00:00",
+          "working_start": 0.024571068992372602,
+          "event": "span_end",
+          "id": "QrSyzMQ6jUSvTa65bgT2Vo"
+        },
+        {
+          "uuid": "UzaPSYbCLYhapjU4ap4K5W",
+          "span_id": "WX6xbdAMg4W9wUKo6MmhMF",
+          "timestamp": "2026-12-28T16:00:54.400682+00:00",
+          "working_start": 0.02461773599497974,
+          "event": "span_end",
+          "id": "WX6xbdAMg4W9wUKo6MmhMF"
+        }
+      ],
+      "model_usage": {
+        "mockllm/model": {
+          "input_tokens": 1,
+          "output_tokens": 1,
+          "total_tokens": 2
+        }
+      },
+      "role_usage": {},
+      "started_at": "2026-12-28T16:00:54.354048+00:00",
+      "completed_at": "2026-12-28T16:00:54.405911+00:00",
+      "total_time": 0.052,
+      "working_time": 0.03,
+      "uuid": "FPD8DbNFtt8KCQYcSUifcb",
+      "error_retries": [],
+      "attachments": {},
+      "events_data": {
+        "messages": [
+          {
+            "id": "UaFD4Hz2DUTLW3oT7EXNuA",
+            "content": "Task t01. Answer with the word yes. Run 3.",
+            "source": "input",
+            "role": "user"
+          }
+        ],
+        "calls": [
+          {
+            "id": "UaFD4Hz2DUTLW3oT7EXNuA",
+            "content": "Task t01. Answer with the word yes. Run 3.",
+            "source": "input",
+            "metadata": null,
+            "role": "user",
+            "tool_call_id": null
+          }
+        ]
+      },
+      "turn_count": 1
+    },
+    {
+      "id": "t02",
+      "epoch": 3,
+      "input": "Task t02. Answer with the word yes.",
+      "target": "yes",
+      "messages": [
+        {
+          "id": "VQdsPNkRmCaWHF4BRCEoij",
+          "content": "Task t02. Answer with the word yes. Run 3.",
+          "source": "input",
+          "role": "user"
+        },
+        {
+          "id": "DoxUs36fCR2JCJfFyhPev7",
+          "content": "yes",
+          "source": "generate",
+          "role": "assistant",
+          "model": "mockllm/model"
+        }
+      ],
+      "output": {
+        "model": "mockllm/model",
+        "choices": [
+          {
+            "message": {
+              "id": "DoxUs36fCR2JCJfFyhPev7",
+              "content": "yes",
+              "source": "generate",
+              "role": "assistant",
+              "model": "mockllm/model"
+            },
+            "stop_reason": "stop"
+          }
+        ],
+        "completion": "yes",
+        "usage": {
+          "input_tokens": 1,
+          "output_tokens": 1,
+          "total_tokens": 2
+        },
+        "input_context_tokens": 1,
+        "time": 0.000047375011490657926
+      },
+      "scores": {
+        "match": {
+          "value": "C",
+          "answer": "yes",
+          "explanation": "yes",
+          "history": []
+        }
+      },
+      "metadata": {},
+      "store": {},
+      "events": [
+        {
+          "uuid": "6HTEMRrREDae7pKGGBBNGT",
+          "span_id": "RATau5D3hg2F9XX7pyHbgd",
+          "timestamp": "2026-12-28T16:00:54.354305+00:00",
+          "working_start": 253430.172573729,
+          "event": "span_begin",
+          "id": "RATau5D3hg2F9XX7pyHbgd",
+          "type": "init",
+          "name": "init"
+        },
+        {
+          "uuid": "NXWn8AoduC2uXjFeZFkg5K",
+          "span_id": "RATau5D3hg2F9XX7pyHbgd",
+          "timestamp": "2026-12-28T16:00:54.354482+00:00",
+          "working_start": 253430.172750938,
+          "event": "sample_init",
+          "sample": {
+            "input": "Task t02. Answer with the word yes.",
+            "target": "yes",
+            "id": "t02"
+          },
+          "state": {
+            "messages": [
+              {
+                "id": "VQdsPNkRmCaWHF4BRCEoij",
+                "content": "Task t02. Answer with the word yes.",
+                "source": "input",
+                "role": "user"
+              }
+            ],
+            "tools": [],
+            "tool_choice": null,
+            "store": {},
+            "output": {
+              "model": "mockllm/model",
+              "choices": [],
+              "completion": ""
+            },
+            "completed": false,
+            "metadata": {}
+          }
+        },
+        {
+          "uuid": "LjK35U6TrpWsaD6J3PwyU3",
+          "span_id": "RATau5D3hg2F9XX7pyHbgd",
+          "timestamp": "2026-12-28T16:00:54.354553+00:00",
+          "working_start": 253430.172821105,
+          "event": "span_end",
+          "id": "RATau5D3hg2F9XX7pyHbgd"
+        },
+        {
+          "uuid": "AyoEchLmJZWqhy9AsnMMtt",
+          "span_id": "NaBm9yk6nPs7LFHrWL573q",
+          "timestamp": "2026-12-28T16:00:54.366236+00:00",
+          "working_start": 0.011285383981885388,
+          "event": "span_begin",
+          "id": "NaBm9yk6nPs7LFHrWL573q",
+          "type": "solvers",
+          "name": "solvers"
+        },
+        {
+          "uuid": "bxS75Ef6yeQki5wbyQDkX9",
+          "span_id": "ekcKexctw6rPK3CPw7JAsK",
+          "timestamp": "2026-12-28T16:00:54.366320+00:00",
+          "working_start": 0.011369758984073997,
+          "event": "span_begin",
+          "id": "ekcKexctw6rPK3CPw7JAsK",
+          "parent_id": "NaBm9yk6nPs7LFHrWL573q",
+          "type": "solver",
+          "name": "tell_run"
+        },
+        {
+          "uuid": "XBr6sSsWZe8tuHKTnxgjAJ",
+          "span_id": "ekcKexctw6rPK3CPw7JAsK",
+          "timestamp": "2026-12-28T16:00:54.366435+00:00",
+          "working_start": 0.011484718008432537,
+          "event": "state",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/messages/0/content",
+              "value": "Task t02. Answer with the word yes. Run 3.",
+              "replaced": "Task t02. Answer with the word yes."
+            }
+          ]
+        },
+        {
+          "uuid": "LiRpqGLu53abATSPy5xQ3o",
+          "span_id": "ekcKexctw6rPK3CPw7JAsK",
+          "timestamp": "2026-12-28T16:00:54.366850+00:00",
+          "working_start": 0.011900052981218323,
+          "event": "span_end",
+          "id": "ekcKexctw6rPK3CPw7JAsK"
+        },
+        {
+          "uuid": "ax25hQyYxGrE2S2xZVGgM9",
+          "span_id": "UBxuS4JzbhrYmGdbULEsCT",
+          "timestamp": "2026-12-28T16:00:54.366953+00:00",
+          "working_start": 0.01200334500754252,
+          "event": "span_begin",
+          "id": "UBxuS4JzbhrYmGdbULEsCT",
+          "parent_id": "NaBm9yk6nPs7LFHrWL573q",
+          "type": "solver",
+          "name": "generate"
+        },
+        {
+          "uuid": "Fk6Hkh26eF3UxfNUPTpjTp",
+          "span_id": "UBxuS4JzbhrYmGdbULEsCT",
+          "timestamp": "2026-12-28T16:00:54.367117+00:00",
+          "working_start": 0.012167220993433148,
+          "event": "model",
+          "model": "mockllm/model",
+          "origin": "agent",
+          "input": [],
+          "input_refs": [
+            [
+              0,
+              1
+            ]
+          ],
+          "tools": [],
+          "tool_choice": "none",
+          "config": {},
+          "output": {
+            "model": "mockllm/model",
+            "choices": [
+              {
+                "message": {
+                  "id": "DoxUs36fCR2JCJfFyhPev7",
+                  "content": "yes",
+                  "source": "generate",
+                  "role": "assistant",
+                  "model": "mockllm/model"
+                },
+                "stop_reason": "stop"
+              }
+            ],
+            "completion": "yes",
+            "usage": {
+              "input_tokens": 1,
+              "output_tokens": 1,
+              "total_tokens": 2
+            },
+            "input_context_tokens": 1,
+            "time": 0.000047375011490657926
+          },
+          "call": {
+            "request": {
+              "model": "model"
+            },
+            "response": {
+              "content": "yes"
+            },
+            "call_refs": [
+              [
+                0,
+                1
+              ]
+            ],
+            "call_key": "messages"
+          },
+          "completed": "2026-12-28T16:00:54.390202+00:00",
+          "working_time": 0.000047375011490657926
+        },
+        {
+          "uuid": "E6dRHc5PsQaTTACCxkZ7qq",
+          "span_id": "UBxuS4JzbhrYmGdbULEsCT",
+          "timestamp": "2026-12-28T16:00:54.391359+00:00",
+          "working_start": 0.013959104020614177,
+          "event": "state",
+          "changes": [
+            {
+              "op": "add",
+              "path": "/messages/1",
+              "value": {
+                "id": "DoxUs36fCR2JCJfFyhPev7",
+                "content": "yes",
+                "source": "generate",
+                "role": "assistant",
+                "model": "mockllm/model"
+              }
+            },
+            {
+              "op": "add",
+              "path": "/output/usage",
+              "value": {
+                "input_tokens": 1,
+                "output_tokens": 1,
+                "total_tokens": 2
+              }
+            },
+            {
+              "op": "add",
+              "path": "/output/input_context_tokens",
+              "value": 1
+            },
+            {
+              "op": "add",
+              "path": "/output/time",
+              "value": 0.000047375011490657926
+            },
+            {
+              "op": "add",
+              "path": "/output/choices/0",
+              "value": {
+                "message": {
+                  "id": "DoxUs36fCR2JCJfFyhPev7",
+                  "content": "yes",
+                  "source": "generate",
+                  "role": "assistant",
+                  "model": "mockllm/model"
+                },
+                "stop_reason": "stop"
+              }
+            },
+            {
+              "op": "replace",
+              "path": "/output/completion",
+              "value": "yes",
+              "replaced": ""
+            }
+          ]
+        },
+        {
+          "uuid": "jgQQtzXntVvbGoLfZBLouV",
+          "span_id": "UBxuS4JzbhrYmGdbULEsCT",
+          "timestamp": "2026-12-28T16:00:54.391543+00:00",
+          "working_start": 0.0141421880107373,
+          "event": "span_end",
+          "id": "UBxuS4JzbhrYmGdbULEsCT"
+        },
+        {
+          "uuid": "EiMKC2Y4u3WMTkTpAqtus6",
+          "span_id": "NaBm9yk6nPs7LFHrWL573q",
+          "timestamp": "2026-12-28T16:00:54.391769+00:00",
+          "working_start": 0.014368439005920663,
+          "event": "span_end",
+          "id": "NaBm9yk6nPs7LFHrWL573q"
+        },
+        {
+          "uuid": "M82tGr9FbNeWUsebDiaq4m",
+          "span_id": "f9C6RFcxSmhwcycNz7xQcd",
+          "timestamp": "2026-12-28T16:00:54.400783+00:00",
+          "working_start": 0.023382813000353053,
+          "event": "span_begin",
+          "id": "f9C6RFcxSmhwcycNz7xQcd",
+          "type": "scorers",
+          "name": "scorers"
+        },
+        {
+          "uuid": "JKPASAhKthGHk2Zz4rhGSz",
+          "span_id": "5fDTyTo8uSXB9kirsLcL2x",
+          "timestamp": "2026-12-28T16:00:54.400850+00:00",
+          "working_start": 0.02344985501258634,
+          "event": "span_begin",
+          "id": "5fDTyTo8uSXB9kirsLcL2x",
+          "parent_id": "f9C6RFcxSmhwcycNz7xQcd",
+          "type": "scorer",
+          "name": "match"
+        },
+        {
+          "uuid": "2GQZzzXdwm3urmfV5LPWVi",
+          "span_id": "5fDTyTo8uSXB9kirsLcL2x",
+          "timestamp": "2026-12-28T16:00:54.400905+00:00",
+          "working_start": 0.023504605022026226,
+          "event": "score",
+          "score": {
+            "value": "C",
+            "answer": "yes",
+            "explanation": "yes",
+            "history": []
+          },
+          "target": "yes",
+          "intermediate": false,
+          "scorer": "match",
+          "scorer_args": {},
+          "model_usage": {
+            "mockllm/model": {
+              "input_tokens": 1,
+              "output_tokens": 1,
+              "total_tokens": 2
+            }
+          }
+        },
+        {
+          "uuid": "7Pb4uMi2hbubYTMXa7L4yA",
+          "span_id": "5fDTyTo8uSXB9kirsLcL2x",
+          "timestamp": "2026-12-28T16:00:54.401411+00:00",
+          "working_start": 0.024010899011045694,
+          "event": "span_end",
+          "id": "5fDTyTo8uSXB9kirsLcL2x"
+        },
+        {
+          "uuid": "A9nb3VFZrK5QyEyM9qLDzM",
+          "span_id": "f9C6RFcxSmhwcycNz7xQcd",
+          "timestamp": "2026-12-28T16:00:54.401466+00:00",
+          "working_start": 0.024065191013505682,
+          "event": "span_end",
+          "id": "f9C6RFcxSmhwcycNz7xQcd"
+        }
+      ],
+      "model_usage": {
+        "mockllm/model": {
+          "input_tokens": 1,
+          "output_tokens": 1,
+          "total_tokens": 2
+        }
+      },
+      "role_usage": {},
+      "started_at": "2026-12-28T16:00:54.354951+00:00",
+      "completed_at": "2026-12-28T16:00:54.406310+00:00",
+      "total_time": 0.051,
+      "working_time": 0.029,
+      "uuid": "DEkbwLP9fuCHtyMULhzWVE",
+      "error_retries": [],
+      "attachments": {},
+      "events_data": {
+        "messages": [
+          {
+            "id": "VQdsPNkRmCaWHF4BRCEoij",
+            "content": "Task t02. Answer with the word yes. Run 3.",
+            "source": "input",
+            "role": "user"
+          }
+        ],
+        "calls": [
+          {
+            "id": "VQdsPNkRmCaWHF4BRCEoij",
+            "content": "Task t02. Answer with the word yes. Run 3.",
+            "source": "input",
+            "metadata": null,
+            "role": "user",
+            "tool_call_id": null
+          }
+        ]
+      },
+      "turn_count": 1
+    },
+    {
+      "id": "t03",
+      "epoch": 3,
+      "input": "Task t03. Answer with the word yes.",
+      "target": "yes",
+      "messages": [
+        {
+          "id": "DBqVfgKigqtfHo9ZGEZqMh",
+          "content": "Task t03. Answer with the word yes. Run 3.",
+          "source": "input",
+          "role": "user"
+        },
+        {
+          "id": "AiZwdh3pNYE4ERwwmqk86Z",
+          "content": "no",
+          "source": "generate",
+          "role": "assistant",
+          "model": "mockllm/model"
+        }
+      ],
+      "output": {
+        "model": "mockllm/model",
+        "choices": [
+          {
+            "message": {
+              "id": "AiZwdh3pNYE4ERwwmqk86Z",
+              "content": "no",
+              "source": "generate",
+              "role": "assistant",
+              "model": "mockllm/model"
+            },
+            "stop_reason": "stop"
+          }
+        ],
+        "completion": "no",
+        "usage": {
+          "input_tokens": 1,
+          "output_tokens": 1,
+          "total_tokens": 2
+        },
+        "input_context_tokens": 1,
+        "time": 0.000059542013332247734
+      },
+      "scores": {
+        "match": {
+          "value": "I",
+          "answer": "no",
+          "explanation": "no",
+          "history": []
+        }
+      },
+      "metadata": {},
+      "store": {},
+      "events": [
+        {
+          "uuid": "nRm7ZoHSid5C6oXrULDhSr",
+          "span_id": "QMXCZKpKv2rc9k5T7fJzJy",
+          "timestamp": "2026-12-28T16:00:54.355168+00:00",
+          "working_start": 253430.173436482,
+          "event": "span_begin",
+          "id": "QMXCZKpKv2rc9k5T7fJzJy",
+          "type": "init",
+          "name": "init"
+        },
+        {
+          "uuid": "XyMTHZ8MfgjDhoJbdQ2Ey4",
+          "span_id": "QMXCZKpKv2rc9k5T7fJzJy",
+          "timestamp": "2026-12-28T16:00:54.355327+00:00",
+          "working_start": 253430.173595775,
+          "event": "sample_init",
+          "sample": {
+            "input": "Task t03. Answer with the word yes.",
+            "target": "yes",
+            "id": "t03"
+          },
+          "state": {
+            "messages": [
+              {
+                "id": "DBqVfgKigqtfHo9ZGEZqMh",
+                "content": "Task t03. Answer with the word yes.",
+                "source": "input",
+                "role": "user"
+              }
+            ],
+            "tools": [],
+            "tool_choice": null,
+            "store": {},
+            "output": {
+              "model": "mockllm/model",
+              "choices": [],
+              "completion": ""
+            },
+            "completed": false,
+            "metadata": {}
+          }
+        },
+        {
+          "uuid": "BYQfiCvaXf3KMKQjoV9TZJ",
+          "span_id": "QMXCZKpKv2rc9k5T7fJzJy",
+          "timestamp": "2026-12-28T16:00:54.355792+00:00",
+          "working_start": 253430.174060152,
+          "event": "span_end",
+          "id": "QMXCZKpKv2rc9k5T7fJzJy"
+        },
+        {
+          "uuid": "4odZrXJCWAEoQBGUojCFAn",
+          "span_id": "KYkWCzXeGZvwXaf6Ywhrxj",
+          "timestamp": "2026-12-28T16:00:54.367182+00:00",
+          "working_start": 0.01132775898440741,
+          "event": "span_begin",
+          "id": "KYkWCzXeGZvwXaf6Ywhrxj",
+          "type": "solvers",
+          "name": "solvers"
+        },
+        {
+          "uuid": "d2d4NgqbNBpNtResFTdUEa",
+          "span_id": "bqjgETE2PsNXraUmvyFJnF",
+          "timestamp": "2026-12-28T16:00:54.367291+00:00",
+          "working_start": 0.011436675995355472,
+          "event": "span_begin",
+          "id": "bqjgETE2PsNXraUmvyFJnF",
+          "parent_id": "KYkWCzXeGZvwXaf6Ywhrxj",
+          "type": "solver",
+          "name": "tell_run"
+        },
+        {
+          "uuid": "RaMhAsx8XNThCHxPDmwaZ4",
+          "span_id": "bqjgETE2PsNXraUmvyFJnF",
+          "timestamp": "2026-12-28T16:00:54.367407+00:00",
+          "working_start": 0.011553260002983734,
+          "event": "state",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/messages/0/content",
+              "value": "Task t03. Answer with the word yes. Run 3.",
+              "replaced": "Task t03. Answer with the word yes."
+            }
+          ]
+        },
+        {
+          "uuid": "a3NzAJzXP5tArfxXti9s2P",
+          "span_id": "bqjgETE2PsNXraUmvyFJnF",
+          "timestamp": "2026-12-28T16:00:54.367502+00:00",
+          "working_start": 0.011647551989881322,
+          "event": "span_end",
+          "id": "bqjgETE2PsNXraUmvyFJnF"
+        },
+        {
+          "uuid": "dyXC2QwZgtph6v5oa7vP7m",
+          "span_id": "WCktuZWEB96nq8PJRomcVr",
+          "timestamp": "2026-12-28T16:00:54.367582+00:00",
+          "working_start": 0.01172746898373589,
+          "event": "span_begin",
+          "id": "WCktuZWEB96nq8PJRomcVr",
+          "parent_id": "KYkWCzXeGZvwXaf6Ywhrxj",
+          "type": "solver",
+          "name": "generate"
+        },
+        {
+          "uuid": "Y5z7Pt9gaHUZKCZeqxYwis",
+          "span_id": "WCktuZWEB96nq8PJRomcVr",
+          "timestamp": "2026-12-28T16:00:54.367752+00:00",
+          "working_start": 0.011897469987161458,
+          "event": "model",
+          "model": "mockllm/model",
+          "origin": "agent",
+          "input": [],
+          "input_refs": [
+            [
+              0,
+              1
+            ]
+          ],
+          "tools": [],
+          "tool_choice": "none",
+          "config": {},
+          "output": {
+            "model": "mockllm/model",
+            "choices": [
+              {
+                "message": {
+                  "id": "AiZwdh3pNYE4ERwwmqk86Z",
+                  "content": "no",
+                  "source": "generate",
+                  "role": "assistant",
+                  "model": "mockllm/model"
+                },
+                "stop_reason": "stop"
+              }
+            ],
+            "completion": "no",
+            "usage": {
+              "input_tokens": 1,
+              "output_tokens": 1,
+              "total_tokens": 2
+            },
+            "input_context_tokens": 1,
+            "time": 0.000059542013332247734
+          },
+          "call": {
+            "request": {
+              "model": "model"
+            },
+            "response": {
+              "content": "no"
+            },
+            "call_refs": [
+              [
+                0,
+                1
+              ]
+            ],
+            "call_key": "messages"
+          },
+          "completed": "2026-12-28T16:00:54.395075+00:00",
+          "working_time": 0.000059542013332247734
+        },
+        {
+          "uuid": "AVnZG6vSbHQw3HogJUxo7R",
+          "span_id": "WCktuZWEB96nq8PJRomcVr",
+          "timestamp": "2026-12-28T16:00:54.395234+00:00",
+          "working_start": 0.01527669298229739,
+          "event": "state",
+          "changes": [
+            {
+              "op": "add",
+              "path": "/messages/1",
+              "value": {
+                "id": "AiZwdh3pNYE4ERwwmqk86Z",
+                "content": "no",
+                "source": "generate",
+                "role": "assistant",
+                "model": "mockllm/model"
+              }
+            },
+            {
+              "op": "add",
+              "path": "/output/usage",
+              "value": {
+                "input_tokens": 1,
+                "output_tokens": 1,
+                "total_tokens": 2
+              }
+            },
+            {
+              "op": "add",
+              "path": "/output/input_context_tokens",
+              "value": 1
+            },
+            {
+              "op": "add",
+              "path": "/output/time",
+              "value": 0.000059542013332247734
+            },
+            {
+              "op": "add",
+              "path": "/output/choices/0",
+              "value": {
+                "message": {
+                  "id": "AiZwdh3pNYE4ERwwmqk86Z",
+                  "content": "no",
+                  "source": "generate",
+                  "role": "assistant",
+                  "model": "mockllm/model"
+                },
+                "stop_reason": "stop"
+              }
+            },
+            {
+              "op": "replace",
+              "path": "/output/completion",
+              "value": "no",
+              "replaced": ""
+            }
+          ]
+        },
+        {
+          "uuid": "CPm25bVAc7dMkHBMMRyN6z",
+          "span_id": "WCktuZWEB96nq8PJRomcVr",
+          "timestamp": "2026-12-28T16:00:54.395331+00:00",
+          "working_start": 0.015374567999970168,
+          "event": "span_end",
+          "id": "WCktuZWEB96nq8PJRomcVr"
+        },
+        {
+          "uuid": "T6Mi7fY5p4TZZWLzGbkZji",
+          "span_id": "KYkWCzXeGZvwXaf6Ywhrxj",
+          "timestamp": "2026-12-28T16:00:54.395408+00:00",
+          "working_start": 0.01545040198834613,
+          "event": "span_end",
+          "id": "KYkWCzXeGZvwXaf6Ywhrxj"
+        },
+        {
+          "uuid": "AY5DMq3qWeDkkUXE7TftZ5",
+          "span_id": "jo8UWMPxsRJKPBVMnkK3LV",
+          "timestamp": "2026-12-28T16:00:54.401565+00:00",
+          "working_start": 0.021607637987472117,
+          "event": "span_begin",
+          "id": "jo8UWMPxsRJKPBVMnkK3LV",
+          "type": "scorers",
+          "name": "scorers"
+        },
+        {
+          "uuid": "A9owooZY588YBmVvHjK3qc",
+          "span_id": "7hWmAUnsZasfBAwBjJgW2Y",
+          "timestamp": "2026-12-28T16:00:54.401633+00:00",
+          "working_start": 0.021676137985195965,
+          "event": "span_begin",
+          "id": "7hWmAUnsZasfBAwBjJgW2Y",
+          "parent_id": "jo8UWMPxsRJKPBVMnkK3LV",
+          "type": "scorer",
+          "name": "match"
+        },
+        {
+          "uuid": "etMnnGSo8MJvusnz4w5sKn",
+          "span_id": "7hWmAUnsZasfBAwBjJgW2Y",
+          "timestamp": "2026-12-28T16:00:54.401706+00:00",
+          "working_start": 0.02174851400195621,
+          "event": "score",
+          "score": {
+            "value": "I",
+            "answer": "no",
+            "explanation": "no",
+            "history": []
+          },
+          "target": "yes",
+          "intermediate": false,
+          "scorer": "match",
+          "scorer_args": {},
+          "model_usage": {
+            "mockllm/model": {
+              "input_tokens": 1,
+              "output_tokens": 1,
+              "total_tokens": 2
+            }
+          }
+        },
+        {
+          "uuid": "Zr2EAs7s3WjAED2wvcvgt6",
+          "span_id": "7hWmAUnsZasfBAwBjJgW2Y",
+          "timestamp": "2026-12-28T16:00:54.401771+00:00",
+          "working_start": 0.021813429979374632,
+          "event": "span_end",
+          "id": "7hWmAUnsZasfBAwBjJgW2Y"
+        },
+        {
+          "uuid": "9Zb6HcJNkHZ6TLQyJvLxwc",
+          "span_id": "jo8UWMPxsRJKPBVMnkK3LV",
+          "timestamp": "2026-12-28T16:00:54.401819+00:00",
+          "working_start": 0.021861846995307133,
+          "event": "span_end",
+          "id": "jo8UWMPxsRJKPBVMnkK3LV"
+        }
+      ],
+      "model_usage": {
+        "mockllm/model": {
+          "input_tokens": 1,
+          "output_tokens": 1,
+          "total_tokens": 2
+        }
+      },
+      "role_usage": {},
+      "started_at": "2026-12-28T16:00:54.355855+00:00",
+      "completed_at": "2026-12-28T16:00:54.406706+00:00",
+      "total_time": 0.051,
+      "working_time": 0.027,
+      "uuid": "8D4nGwu8yv8GGL6FTx5yPY",
+      "error_retries": [],
+      "attachments": {},
+      "events_data": {
+        "messages": [
+          {
+            "id": "DBqVfgKigqtfHo9ZGEZqMh",
+            "content": "Task t03. Answer with the word yes. Run 3.",
+            "source": "input",
+            "role": "user"
+          }
+        ],
+        "calls": [
+          {
+            "id": "DBqVfgKigqtfHo9ZGEZqMh",
+            "content": "Task t03. Answer with the word yes. Run 3.",
+            "source": "input",
+            "metadata": null,
+            "role": "user",
+            "tool_call_id": null
+          }
+        ]
+      },
+      "turn_count": 1
+    },
+    {
+      "id": "t04",
+      "epoch": 3,
+      "input": "Task t04. Answer with the word yes.",
+      "target": "yes",
+      "messages": [
+        {
+          "id": "Rf4bBXY4uhuKKDvybiXrVz",
+          "content": "Task t04. Answer with the word yes. Run 3.",
+          "source": "input",
+          "role": "user"
+        },
+        {
+          "id": "N4ffheAYJ8kDE4TL9kfC9w",
+          "content": "no",
+          "source": "generate",
+          "role": "assistant",
+          "model": "mockllm/model"
+        }
+      ],
+      "output": {
+        "model": "mockllm/model",
+        "choices": [
+          {
+            "message": {
+              "id": "N4ffheAYJ8kDE4TL9kfC9w",
+              "content": "no",
+              "source": "generate",
+              "role": "assistant",
+              "model": "mockllm/model"
+            },
+            "stop_reason": "stop"
+          }
+        ],
+        "completion": "no",
+        "usage": {
+          "input_tokens": 1,
+          "output_tokens": 1,
+          "total_tokens": 2
+        },
+        "input_context_tokens": 1,
+        "time": 0.00005320901982486248
+      },
+      "scores": {
+        "match": {
+          "value": "I",
+          "answer": "no",
+          "explanation": "no",
+          "history": []
+        }
+      },
+      "metadata": {},
+      "store": {},
+      "events": [
+        {
+          "uuid": "8FTEWHDYZVZ3Z652HQin2L",
+          "span_id": "Zu9gVBbCboneuPfbkNwcta",
+          "timestamp": "2026-12-28T16:00:54.356083+00:00",
+          "working_start": 253430.174351695,
+          "event": "span_begin",
+          "id": "Zu9gVBbCboneuPfbkNwcta",
+          "type": "init",
+          "name": "init"
+        },
+        {
+          "uuid": "XCoDhMN9MDwsHa7nP6yydh",
+          "span_id": "Zu9gVBbCboneuPfbkNwcta",
+          "timestamp": "2026-12-28T16:00:54.356256+00:00",
+          "working_start": 253430.174524862,
+          "event": "sample_init",
+          "sample": {
+            "input": "Task t04. Answer with the word yes.",
+            "target": "yes",
+            "id": "t04"
+          },
+          "state": {
+            "messages": [
+              {
+                "id": "Rf4bBXY4uhuKKDvybiXrVz",
+                "content": "Task t04. Answer with the word yes.",
+                "source": "input",
+                "role": "user"
+              }
+            ],
+            "tools": [],
+            "tool_choice": null,
+            "store": {},
+            "output": {
+              "model": "mockllm/model",
+              "choices": [],
+              "completion": ""
+            },
+            "completed": false,
+            "metadata": {}
+          }
+        },
+        {
+          "uuid": "at8NzAvuQbGVPjd68bGNLd",
+          "span_id": "Zu9gVBbCboneuPfbkNwcta",
+          "timestamp": "2026-12-28T16:00:54.356328+00:00",
+          "working_start": 253430.174595988,
+          "event": "span_end",
+          "id": "Zu9gVBbCboneuPfbkNwcta"
+        },
+        {
+          "uuid": "DbNAydJua9dYGfcpyLnEE8",
+          "span_id": "gnUDiW7eKrqJve2DX3d4tu",
+          "timestamp": "2026-12-28T16:00:54.367814+00:00",
+          "working_start": 0.011426718003349379,
+          "event": "span_begin",
+          "id": "gnUDiW7eKrqJve2DX3d4tu",
+          "type": "solvers",
+          "name": "solvers"
+        },
+        {
+          "uuid": "EJtzqfiFsdSHUhow8zVGvg",
+          "span_id": "99ih3t2TGzFuHNwTofs6BR",
+          "timestamp": "2026-12-28T16:00:54.367902+00:00",
+          "working_start": 0.01151526000467129,
+          "event": "span_begin",
+          "id": "99ih3t2TGzFuHNwTofs6BR",
+          "parent_id": "gnUDiW7eKrqJve2DX3d4tu",
+          "type": "solver",
+          "name": "tell_run"
+        },
+        {
+          "uuid": "4yWjaLXHiVBoXGpbvgfTPg",
+          "span_id": "99ih3t2TGzFuHNwTofs6BR",
+          "timestamp": "2026-12-28T16:00:54.368003+00:00",
+          "working_start": 0.011616510018939152,
+          "event": "state",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/messages/0/content",
+              "value": "Task t04. Answer with the word yes. Run 3.",
+              "replaced": "Task t04. Answer with the word yes."
+            }
+          ]
+        },
+        {
+          "uuid": "dxJQ3oaCxPYXYmYsVEKAZ6",
+          "span_id": "99ih3t2TGzFuHNwTofs6BR",
+          "timestamp": "2026-12-28T16:00:54.368067+00:00",
+          "working_start": 0.01168055200832896,
+          "event": "span_end",
+          "id": "99ih3t2TGzFuHNwTofs6BR"
+        },
+        {
+          "uuid": "oDqGB6nuApbUEH5f5WrA6o",
+          "span_id": "eo4hSGsmtRuxrTtTXZw9xH",
+          "timestamp": "2026-12-28T16:00:54.368148+00:00",
+          "working_start": 0.011761594010749832,
+          "event": "span_begin",
+          "id": "eo4hSGsmtRuxrTtTXZw9xH",
+          "parent_id": "gnUDiW7eKrqJve2DX3d4tu",
+          "type": "solver",
+          "name": "generate"
+        },
+        {
+          "uuid": "XDjRHJevMSqLtbuuogA2sy",
+          "span_id": "eo4hSGsmtRuxrTtTXZw9xH",
+          "timestamp": "2026-12-28T16:00:54.368339+00:00",
+          "working_start": 0.011952219996601343,
+          "event": "model",
+          "model": "mockllm/model",
+          "origin": "agent",
+          "input": [],
+          "input_refs": [
+            [
+              0,
+              1
+            ]
+          ],
+          "tools": [],
+          "tool_choice": "none",
+          "config": {},
+          "output": {
+            "model": "mockllm/model",
+            "choices": [
+              {
+                "message": {
+                  "id": "N4ffheAYJ8kDE4TL9kfC9w",
+                  "content": "no",
+                  "source": "generate",
+                  "role": "assistant",
+                  "model": "mockllm/model"
+                },
+                "stop_reason": "stop"
+              }
+            ],
+            "completion": "no",
+            "usage": {
+              "input_tokens": 1,
+              "output_tokens": 1,
+              "total_tokens": 2
+            },
+            "input_context_tokens": 1,
+            "time": 0.00005320901982486248
+          },
+          "call": {
+            "request": {
+              "model": "model"
+            },
+            "response": {
+              "content": "no"
+            },
+            "call_refs": [
+              [
+                0,
+                1
+              ]
+            ],
+            "call_key": "messages"
+          },
+          "completed": "2026-12-28T16:00:54.396163+00:00",
+          "working_time": 0.00005320901982486248
+        },
+        {
+          "uuid": "Xoz6poG9fMR87VQzsQrk5v",
+          "span_id": "eo4hSGsmtRuxrTtTXZw9xH",
+          "timestamp": "2026-12-28T16:00:54.396281+00:00",
+          "working_start": 0.012750057998346165,
+          "event": "state",
+          "changes": [
+            {
+              "op": "add",
+              "path": "/messages/1",
+              "value": {
+                "id": "N4ffheAYJ8kDE4TL9kfC9w",
+                "content": "no",
+                "source": "generate",
+                "role": "assistant",
+                "model": "mockllm/model"
+              }
+            },
+            {
+              "op": "add",
+              "path": "/output/usage",
+              "value": {
+                "input_tokens": 1,
+                "output_tokens": 1,
+                "total_tokens": 2
+              }
+            },
+            {
+              "op": "add",
+              "path": "/output/input_context_tokens",
+              "value": 1
+            },
+            {
+              "op": "add",
+              "path": "/output/time",
+              "value": 0.00005320901982486248
+            },
+            {
+              "op": "add",
+              "path": "/output/choices/0",
+              "value": {
+                "message": {
+                  "id": "N4ffheAYJ8kDE4TL9kfC9w",
+                  "content": "no",
+                  "source": "generate",
+                  "role": "assistant",
+                  "model": "mockllm/model"
+                },
+                "stop_reason": "stop"
+              }
+            },
+            {
+              "op": "replace",
+              "path": "/output/completion",
+              "value": "no",
+              "replaced": ""
+            }
+          ]
+        },
+        {
+          "uuid": "DqUVjsfghsVtyv3AVd2ggY",
+          "span_id": "eo4hSGsmtRuxrTtTXZw9xH",
+          "timestamp": "2026-12-28T16:00:54.396364+00:00",
+          "working_start": 0.012832141015678644,
+          "event": "span_end",
+          "id": "eo4hSGsmtRuxrTtTXZw9xH"
+        },
+        {
+          "uuid": "m852CLdCJFzyG3FUvkjDFf",
+          "span_id": "gnUDiW7eKrqJve2DX3d4tu",
+          "timestamp": "2026-12-28T16:00:54.396430+00:00",
+          "working_start": 0.012898807995952666,
+          "event": "span_end",
+          "id": "gnUDiW7eKrqJve2DX3d4tu"
+        },
+        {
+          "uuid": "3WMjScZQddTdgav2CFvrRn",
+          "span_id": "kq6gNzSeDjaHQpfsoqycAK",
+          "timestamp": "2026-12-28T16:00:54.401916+00:00",
+          "working_start": 0.018384041002718732,
+          "event": "span_begin",
+          "id": "kq6gNzSeDjaHQpfsoqycAK",
+          "type": "scorers",
+          "name": "scorers"
+        },
+        {
+          "uuid": "nM84QjEmt9w8cQjkV6WX3j",
+          "span_id": "ksQwsHZaurrXAHdEtYa3QC",
+          "timestamp": "2026-12-28T16:00:54.401971+00:00",
+          "working_start": 0.018439415987813845,
+          "event": "span_begin",
+          "id": "ksQwsHZaurrXAHdEtYa3QC",
+          "parent_id": "kq6gNzSeDjaHQpfsoqycAK",
+          "type": "scorer",
+          "name": "match"
+        },
+        {
+          "uuid": "GLwivMY2w3TXVe5mzLanXF",
+          "span_id": "ksQwsHZaurrXAHdEtYa3QC",
+          "timestamp": "2026-12-28T16:00:54.402028+00:00",
+          "working_start": 0.018496208009310067,
+          "event": "score",
+          "score": {
+            "value": "I",
+            "answer": "no",
+            "explanation": "no",
+            "history": []
+          },
+          "target": "yes",
+          "intermediate": false,
+          "scorer": "match",
+          "scorer_args": {},
+          "model_usage": {
+            "mockllm/model": {
+              "input_tokens": 1,
+              "output_tokens": 1,
+              "total_tokens": 2
+            }
+          }
+        },
+        {
+          "uuid": "3stpLBLiTuhKEVUqEuPJwf",
+          "span_id": "ksQwsHZaurrXAHdEtYa3QC",
+          "timestamp": "2026-12-28T16:00:54.402076+00:00",
+          "working_start": 0.01854412499233149,
+          "event": "span_end",
+          "id": "ksQwsHZaurrXAHdEtYa3QC"
+        },
+        {
+          "uuid": "S87NurqYPPpBe5guTZf3S6",
+          "span_id": "kq6gNzSeDjaHQpfsoqycAK",
+          "timestamp": "2026-12-28T16:00:54.402120+00:00",
+          "working_start": 0.01858875001198612,
+          "event": "span_end",
+          "id": "kq6gNzSeDjaHQpfsoqycAK"
+        }
+      ],
+      "model_usage": {
+        "mockllm/model": {
+          "input_tokens": 1,
+          "output_tokens": 1,
+          "total_tokens": 2
+        }
+      },
+      "role_usage": {},
+      "started_at": "2026-12-28T16:00:54.356388+00:00",
+      "completed_at": "2026-12-28T16:00:54.407154+00:00",
+      "total_time": 0.051,
+      "working_time": 0.024,
+      "uuid": "26V9k4doaiLbzQgNzkfhMo",
+      "error_retries": [],
+      "attachments": {},
+      "events_data": {
+        "messages": [
+          {
+            "id": "Rf4bBXY4uhuKKDvybiXrVz",
+            "content": "Task t04. Answer with the word yes. Run 3.",
+            "source": "input",
+            "role": "user"
+          }
+        ],
+        "calls": [
+          {
+            "id": "Rf4bBXY4uhuKKDvybiXrVz",
+            "content": "Task t04. Answer with the word yes. Run 3.",
+            "source": "input",
+            "metadata": null,
+            "role": "user",
+            "tool_call_id": null
+          }
+        ]
+      },
+      "turn_count": 1
+    }
+  ],
+  "reductions": [
+    {
+      "scorer": "match",
+      "samples": [
+        {
+          "value": 1.0,
+          "answer": "yes",
+          "explanation": "yes",
+          "history": [],
+          "sample_id": "t01"
+        },
+        {
+          "value": 0.6666666666666666,
+          "history": [],
+          "sample_id": "t02"
+        },
+        {
+          "value": 0.0,
+          "answer": "no",
+          "explanation": "no",
+          "history": [],
+          "sample_id": "t03"
+        },
+        {
+          "value": 0.3333333333333333,
+          "history": [],
+          "sample_id": "t04"
+        }
+      ]
+    }
+  ]
+}

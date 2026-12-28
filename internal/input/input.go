@@ -55,6 +55,10 @@ type File struct {
 	// Notes are facts about the file that the user must see, for example that the
 	// runner stopped with an error.
 	Notes []string
+	// Eval is the name of the eval and Model is the name of the model, if the file
+	// is the file of a runner that gives them. They are used only to find files
+	// that are not of the same eval or not of the same version.
+	Eval, Model string
 
 	digest [sha256.Size]byte
 }
@@ -83,7 +87,7 @@ func ReadFile(name string) (File, error) {
 	all := io.MultiReader(&start, r)
 	switch file.Format {
 	case FormatInspect:
-		file.Runs, file.Notes, err = readInspect(all)
+		err = readInspect(all, &file)
 	default:
 		file.Runs, err = readPlain(all)
 	}
@@ -128,7 +132,7 @@ func skipMark(r *bufio.Reader) error {
 const knownFormats = "agentab reads the plain format (one JSON object for each run, one for each line) " +
 	"and the JSON log of Inspect AI"
 
-// detect finds the format of a file from the names of the fields of its first JSON object.
+// detect finds the format of a file from the fields of its first JSON object.
 // It reads only as much as is necessary.
 func detect(r io.Reader) (string, error) {
 	dec := json.NewDecoder(r)
@@ -139,31 +143,32 @@ func detect(r io.Reader) (string, error) {
 		return "", errors.New("the file does not start with a JSON object. " + knownFormats)
 	}
 	for dec.More() {
-		tok, err := dec.Token()
+		name, err := dec.Token()
 		if err != nil {
 			return FormatPlain, nil //nolint:nilerr // The plain reader gives the error with the line.
 		}
-		switch tok {
-		case "task", "score", "lost", "run":
+		value, err := dec.Token()
+		if err != nil {
+			return FormatPlain, nil //nolint:nilerr // The plain reader gives the error with the line.
+		}
+		switch {
+		case name == "task", name == "score", name == "lost", name == "run":
 			return FormatPlain, nil
-		case "eval", "samples":
+		case name == "eval" && value == json.Delim('{'), name == "samples" && value == json.Delim('['):
 			return FormatInspect, nil
 		}
-		if err := skipValue(dec); err != nil {
+		if err := skipRest(dec, value); err != nil {
 			return FormatPlain, nil //nolint:nilerr // The plain reader gives the error with the line.
 		}
 	}
 	return "", errors.New("the format of the file is not known. " + knownFormats)
 }
 
-// skipValue reads one JSON value from dec and drops it.
-func skipValue(dec *json.Decoder) error {
+// skipRest reads the rest of a JSON value from dec and drops it. first is the
+// first token of the value, which the caller read.
+func skipRest(dec *json.Decoder, first json.Token) error {
 	depth := 0
-	for {
-		tok, err := dec.Token()
-		if err != nil {
-			return err
-		}
+	for tok := first; ; {
 		switch tok {
 		case json.Delim('{'), json.Delim('['):
 			depth++
@@ -172,6 +177,10 @@ func skipValue(dec *json.Decoder) error {
 		}
 		if depth == 0 {
 			return nil
+		}
+		var err error
+		if tok, err = dec.Token(); err != nil {
+			return err
 		}
 	}
 }
