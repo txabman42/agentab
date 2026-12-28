@@ -228,6 +228,7 @@ func runCompare(args []string, stdout, stderr io.Writer) int {
 func compareArgs(args []string) (compareOptions, error) {
 	opts := compareOptions{format: "text"}
 	var files *[]string // the list that gets the next file
+	control := false    // the option --control was given
 	for i := 0; i < len(args); i++ {
 		arg := args[i]
 		name, value, hasValue := strings.Cut(arg, "=")
@@ -245,6 +246,7 @@ func compareArgs(args []string) (compareOptions, error) {
 		switch {
 		case name == "--baseline" || name == "--candidate" || name == "--control":
 			files = map[string]*[]string{"--baseline": &opts.baseline, "--candidate": &opts.candidate, "--control": &opts.control}[name]
+			control = control || name == "--control"
 			if hasValue {
 				*files = append(*files, value)
 			}
@@ -265,9 +267,9 @@ func compareArgs(args []string) (compareOptions, error) {
 			}
 			points, err := strconv.ParseFloat(text, 64)
 			// The condition is written so that it is also false for a value that is not a number.
-			if err != nil || !(points > 0 && points <= 100) {
-				return opts, fmt.Errorf("the margin %q is not a number of points above 0 and not above 100. "+
-					"For a margin of 3 points, use --margin 3", text)
+			if err != nil || !plainNumber(text) || !(points >= 0.1 && points <= 100) {
+				return opts, fmt.Errorf("the margin %q is not a number of points from 0.1 to 100, written with digits "+
+					"and not more than one decimal place. For a margin of 3 points, use --margin 3", text)
 			}
 			opts.margin = points / 100
 			files = nil
@@ -284,6 +286,26 @@ func compareArgs(args []string) (compareOptions, error) {
 		return opts, fmt.Errorf("no file of the baseline was given. Use --baseline FILE")
 	case len(opts.candidate) == 0:
 		return opts, fmt.Errorf("no file of the candidate was given. Use --candidate FILE")
+	case control && len(opts.control) == 0:
+		// Without this error, a script with an empty list of control files gets the
+		// verdict of a different comparison: the candidate against the baseline.
+		return opts, fmt.Errorf("the option --control has no file. Give the files of the control, or remove the option")
 	}
 	return opts, nil
+}
+
+// plainNumber reports if text is a number in the form that the report can show
+// exactly: digits, and optionally a point and one digit. The number parser of Go
+// also accepts forms such as 1e-300 and 0x1p3.
+func plainNumber(text string) bool {
+	whole, part, point := strings.Cut(text, ".")
+	if whole == "" || (point && len(part) != 1) {
+		return false
+	}
+	for _, r := range whole + part {
+		if r < '0' || r > '9' {
+			return false
+		}
+	}
+	return true
 }

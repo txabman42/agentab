@@ -110,6 +110,12 @@ func TestCompareErrors(t *testing.T) {
 		{name: "error-margin-value", args: with("--margin", "large")},
 		{name: "error-margin-zero", args: with("--margin=0")},
 		{name: "error-margin-no-value", args: with("--margin")},
+		// The number forms that only a program writes: a hexadecimal number is 8 here.
+		{name: "error-margin-not-decimal", args: with("--margin", "0x1p3")},
+		// A margin that the report cannot show: it would print as 0.0 points.
+		{name: "error-margin-too-small", args: with("--margin", "0.0001")},
+		// A list of control files that is empty must not give a comparison with the baseline.
+		{name: "error-control-no-file", args: with("--control")},
 		{name: "error-format-value", args: with("--format", "xml")},
 		{name: "error-file-with-no-option", args: []string{"base.jsonl", "--candidate", "cand.jsonl"}},
 		// Input that cannot be read.

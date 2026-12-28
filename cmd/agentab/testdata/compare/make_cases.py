@@ -140,7 +140,8 @@ write("many-runs", "cand.jsonl", passes(t[:30], t[:30]) + [("t31", 0)] * 50)
 t = ids(12)
 good = passes(t, span(1, 6))
 for case in ("error-no-baseline", "error-no-candidate", "error-unknown-option", "error-margin-value", "error-margin-zero",
-             "error-margin-no-value", "error-format-value", "error-file-with-no-option", "error-no-such-file"):
+             "error-margin-no-value", "error-format-value", "error-file-with-no-option", "error-no-such-file",
+             "error-control-no-file", "error-margin-not-decimal", "error-margin-too-small"):
     write(case, "base.jsonl", good)
     write(case, "cand.jsonl", good)
 write("error-no-shared-task", "base.jsonl", passes(ids(12), []))
