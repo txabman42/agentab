@@ -1,0 +1,14 @@
+# Build output
+/bin/
+/dist/
+*.test
+coverage.out
+
+# Data from the internet for the validation. Download it again with validation/tau2/fetch.sh
+validation/**/data/
+
+# Local files
+.DS_Store
+
+# Output of validation/tau2/reproduce.sh
+validation/**/out/

@@ -1,0 +1,166 @@
+# Design
+
+Status: proposal. The scope is decided ([ADR 0001](adr/0001-scope-ends-at-the-verdict.md)). The method and the interface are open until the first working version. Each open point is in [Open questions](#open-questions).
+
+The words in this document are defined in [`CONTEXT.md`](../CONTEXT.md).
+
+## The root problem
+
+An agent gives different results when it does the same task again. Public data show the size of this noise: two runs of the same version give a different result on 10% to 24% of the tasks. Two single runs of the same version differ by 3 points or more in about half of the comparisons ([evidence](../validation/README.md)).
+
+A team that changes an agent wants one answer: is the candidate better or worse than the baseline, and by how much? A common way to decide is to compare two numbers and to take the difference as real. With this noise, that answer is frequently wrong.
+
+A sound answer needs three things at the same time:
+
+1. **A fair comparison.** The same tasks, the same environment, the same way to score.
+2. **A true score for each run.** A check that a machine can do, or a label from a person.
+3. **Sufficient data.** Sufficient tasks and runs for the size of the change.
+
+agentab does not make these three things. It does the step that comes after them:
+
+- It checks the fair comparison as far as the data show it, and it states what it could not check.
+- It takes the scores as given.
+- It tells you if the data are sufficient. If they are not, it tells you how much is missing.
+
+## What agentab does
+
+It reads the results of a baseline and of a candidate on the same tasks. It gives a verdict (`better`, `worse`, `not different`, `not known`), the difference with its interval, the noise, and the comparison quality.
+
+The scope ends at the verdict. [ADR 0001](adr/0001-scope-ends-at-the-verdict.md) lists what is out of scope.
+
+## Input
+
+The first input format is a plain file, one file for each version, one line for each run (JSON Lines):
+
+```json
+{"task": "refund-017", "score": 1}
+{"task": "refund-017", "score": 0}
+{"task": "refund-018", "score": 1}
+{"task": "refund-019", "lost": true}
+```
+
+| Field | Necessary | Meaning |
+|---|---|---|
+| `task` | yes | The identifier of the task. The two files must use the same identifiers. |
+| `score` | yes, unless `lost` | A number. Higher is better. Use 1 and 0 for pass and fail. |
+| `lost` | no | `true` when the run has no score because of a fault outside the agent. |
+
+More than one line with the same `task` means repeated runs.
+
+Readers for the result files of common runners come after the core works. A reader only converts a file to this model.
+
+## Method
+
+The method is simple by intent. Each step can be explained in one sentence.
+
+1. **Pair by task.** Use the tasks that have a minimum of one run with a score in the two files. Count and report the other tasks.
+2. **One number for each task and version.** Take the mean score of the runs of the task. Repeated runs make this number more exact. They do not add tasks.
+3. **One difference for each task.** Candidate minus baseline.
+4. **The difference** is the mean of these values.
+5. **The interval** is the 95% interval of that mean, with the tasks as the units. The exact method for the interval is not selected yet (open question 1).
+6. **The noise** comes from the repeated runs: how much the score of the same version changes on the same task.
+7. **The verdict** comes from the interval and the margin (see below).
+8. **What is missing.** From the measured variation, calculate how small a change these data can show, and how many tasks and runs are necessary to show a change of the size of the margin.
+
+### What the interval is about
+
+agentab treats the tasks as a sample of a kind of work. The interval says where the difference is for that kind of work, not only for the tasks in the files. This is the question of a team that changes an agent: "will the candidate be better on the work that comes next?"
+
+This is the reason for the task as the unit. A candidate is usually better on some tasks and worse on others. Ten runs of one task say much about that task, and nothing about the other tasks. A method that counts each run as if it were a new task gives an interval that is too narrow. In the public results that method reports a difference in up to 19% of the comparisons where the mean difference is 0 by construction ([evidence](../validation/tau2/unit_check_output.txt)).
+
+### The verdict rule
+
+Let `low` and `high` be the ends of the interval of the difference. Let `margin` be the smallest difference that is important to the user. Use the first rule that applies:
+
+| Order | Condition | Verdict |
+|---|---|---|
+| 1 | The data cannot support an interval (see [`testing.md`](testing.md), claim C4) | `not known` |
+| 2 | A margin is set, and the interval is fully between `-margin` and `+margin` | `not different` |
+| 3 | `low` is above 0 | `better` |
+| 4 | `high` is below 0 | `worse` |
+| 5 | All other cases | `not known` |
+
+Rule 2 comes before rules 3 and 4. Thus a small difference that is sure, but smaller than the margin, gives `not different`. The output always shows the difference and the interval, so the user sees it.
+
+With no margin, rule 2 does not apply, and `not different` is not possible.
+
+`not known` is a valid result. It comes with the size of change that the data can show, and with the number of tasks and runs that are necessary.
+
+### The control
+
+The runs of the baseline are frequently older than the runs of the candidate. In that time the environment can change: the model behind an API, a tool, the scoring. Then a comparison of the candidate with the old runs measures the change of the version plus the change of the environment.
+
+A control is a second set of runs of the baseline, made at the same time and in the same way as the runs of the candidate. The user gives it as a third file.
+
+When a control is given:
+
+- **The verdict comes from the candidate against the control.** These two ran in the same environment.
+- **The baseline against the control is reported as drift.** These two are the same version at two different times. The drift, with its interval, tells the user how much the environment changed.
+
+agentab does not use the control as a test that the old runs must pass. "No drift found" is not the same as "no drift", and a rule that goes on with the old runs when no drift is found gives false alarms.
+
+### Comparison quality
+
+Each output states how strong the evidence can be, from the shape of the data:
+
+| Shape of the data | Statement |
+|---|---|
+| Same tasks, repeated runs, control | Strongest. The noise is measured, and the two sides ran in the same environment. |
+| Same tasks, repeated runs | Strong. The noise is measured. agentab cannot see if the environment changed. |
+| Same tasks, one run for each task | Valid, but the interval is wide. The noise is not measured separately. |
+
+Lost runs are counted for each version and shown. A large difference in lost runs between the versions is a warning in the output, because the versions can fail in different ways.
+
+## Output
+
+Text for a person (see the example in the [README](../README.md)), JSON for a program (`--format json`), and an exit code:
+
+| Exit code | Meaning |
+|---|---|
+| 0 | `better` or `not different` |
+| 1 | `worse` |
+| 2 | `not known` |
+| 3 | Error: wrong usage (a wrong option included) or input that cannot be read |
+
+The verdict names are in lower case in all outputs. The JSON output has the same content as the text output. A change of its fields is a breaking change after the first release.
+
+## Limits
+
+State these limits in the documents for users. Do not hide them.
+
+- **agentab cannot see what the data do not show.** If the candidate ran in a different environment and there is no control, the verdict can be wrong.
+- **The verdict is about the kind of work that the tasks are a sample of.** If the tasks are not like the real use of the agent, the verdict does not extend to the real use.
+- **The scores are taken as true.** If a judge model gave the scores, the errors of the judge are not in the interval.
+- **Lost runs are taken as lost by chance.** If a version loses runs more frequently on tasks that it would fail, the verdict is too good for that version.
+- **Small changes need many tasks.** In the public data, a change of 3 points needs about 400 to 1,000 tasks with 4 runs each. With fewer tasks the verdict is `not known`.
+- **One in twenty.** With a 95% interval, a comparison of two versions with no difference gives `better` or `worse` in about 5% of the cases. This is the planned false alarm rate.
+- **Many comparisons add false alarms.** If you compare ten candidates, or you look at the result many times and stop when you like it, the false alarm rate is higher. The first version does not correct for this.
+
+## Open questions
+
+Each question gets an answer in an ADR before the code that depends on it is merged.
+
+### Method
+
+1. **The interval method.** A standard interval for the mean of the differences is known to fail the tests of [`testing.md`](testing.md) for some shapes of data: scores near 0 or near 1 together with a different number of runs for each version (the differences are then far from symmetric), and very few tasks (an interval with zero width is possible). The method must pass the full grid. Where no method passes, agentab says `not known` by a rule on the data.
+2. **The default margin.** With no margin, `not different` is not possible. Options: no default (the user must set it), or a default that the output states.
+3. **Lost runs.** Skip them (the proposal), or let the user count them as failures.
+4. **Dependencies.** The Go standard library has no quantile function for the interval. Options: a small tested implementation, or one well-known library.
+5. **The order of rules 2 to 4 of the verdict.** The proposal puts the margin first. The other option puts the direction first: a small but sure decrease gives `worse`.
+
+### Interface
+
+Decide each of these before the first golden file, because the golden files fix them:
+
+6. The unit of `--margin` and of the word "points" for scores that are not 0 and 1.
+7. The noise number for scores that are not 0 and 1 ("differ on 18% of the tasks" has a meaning only for pass and fail).
+8. What "the number of tasks that is necessary" refers to when no margin is set.
+9. The pass rate of a version: the mean of the task means (the proposal, because it agrees with the difference), or the mean of all runs.
+10. The limit for the warning about lost runs.
+11. The line between an error (exit code 3) and `not known`. Proposal: a file that cannot be read, an empty file, a wrong line, and two files with no shared task are errors. Shared tasks that cannot support an interval give `not known`.
+12. A line that has a `score` and also `"lost": true`.
+
+### Later
+
+13. **Other measures.** Cost and duration for each run are as important as the score for many decisions. The first version compares the score only.
+14. **Tasks that are not shared.** Results from live traffic have different tasks for each version. That needs a method without pairs. It is not in the first version.

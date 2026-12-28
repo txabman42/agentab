@@ -1,0 +1,10 @@
+Share of comparisons where the method reports a difference (the mean difference is 0 by construction)
+  comparison                                            tasks   task as unit run pair as unit
+  claude-opus-4-8 against itself                           97           6.1%           5.7%
+  claude-opus-4-8 and claude-opus-5, exchanged             97           5.9%          18.9%
+  claude-opus-4-7 against itself                           97           5.6%           5.7%
+  claude-opus-4-7 and claude-opus-4-8, exchanged           97           6.5%           5.0%
+  gpt-5-5 against itself                                   74           4.9%           4.5%
+  gpt-5-5 and gpt-5-6-sol, exchanged                       74           5.7%           9.3%
+  gemini-2-5-pro against itself                            91           5.3%           5.0%
+  gemini-2-5-pro and gemini-3-1-pro-preview, exchanged     91           4.6%          14.1%

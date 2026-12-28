@@ -1,0 +1,154 @@
+# How we know that agentab is right
+
+Status: this is the method. The tests come with the code. Today the repository has the tests of the skeleton command and the reference check in [`validation/`](../validation/README.md). No statistics code exists yet.
+
+A tool that gives verdicts must prove its verdicts. A wrong `better` costs the user more than no answer. This document lists the claims that agentab makes and the test for each one.
+
+Rule: a claim that has no test is not in the README as a fact.
+
+## The invariant
+
+One property is more important than all others. Each change to the code must keep it, and each review must check it again:
+
+> **When the candidate is not better and not worse on average, agentab says `better` or `worse` in not more than the planned rate (5% at the default level).**
+
+"On average" means the mean difference over the kind of work that the tasks are a sample of. There are two ways to have a mean difference of 0, and a test must cover the two:
+
+1. **The versions are equal on each task.**
+2. **The versions differ on single tasks, but the differences cancel.** The candidate is better on some tasks and worse on others.
+
+The second case is the one that finds an error that is easy to make: a method that counts each run as if it were a new task. That method passes all tests of the first case, and it gives many false alarms in the second case. The public results show this: in the first case the two methods report a difference in about 5% to 6% of the comparisons. In the second case the method with the task as the unit stays at about 5% to 6%, and the method that counts runs goes up to 19% ([`unit_check_output.txt`](../validation/tau2/unit_check_output.txt)).
+
+If a method cannot keep the invariant for some shape of data, agentab must say `not known` for that shape. It must not give a weaker verdict without notice.
+
+## The claims
+
+| # | Claim | Test layer |
+|---|---|---|
+| C1 | False alarms stay at the planned rate (the invariant, in the two cases). | Simulation, real data |
+| C2 | The 95% interval misses the true difference in not more than about 5% of the cases. | Simulation |
+| C3 | When the true difference is as large as the margin or larger, `not different` occurs in not more than about 2.5% of the cases. | Simulation |
+| C4 | Data that cannot support a verdict give `not known`. Examples: very few tasks, all scores equal. An interval never has zero width. | Unit, simulation |
+| C5 | The number of tasks that agentab says is necessary is correct: with that number, the change is found in about 80% of the cases. | Simulation |
+| C6 | The numbers agree with a second implementation that does not share code. | Real data |
+| C7 | With a control, the invariant holds also when the environment changed between the runs of the baseline and the runs of the candidate. | Simulation |
+| C8 | A reader gives the same runs that the runner wrote. | Files made by the real runner |
+| C9 | The output and the exit codes are stable. | Golden files |
+
+## The test layers
+
+### 1. Unit tests with known answers
+
+Each statistics function has tests with inputs and expected values that come from a source outside the code: a calculation by hand in the test comment, or a value from a known statistics package with the command that made it.
+
+### 2. Simulation tests (the statistical proof)
+
+The test makes data where the truth is known, runs the comparison many times, and counts how often the result is wrong.
+
+#### How one simulated comparison is made
+
+- The tasks are drawn new for each simulated comparison. This is necessary, because the claims are about the kind of work, not about one fixed set of tasks.
+- Each task has a probability to pass for each version. The runs of a task are independent draws.
+- The true difference is the mean, over all possible tasks, of the difference between the two versions. The test knows it from the construction.
+
+#### The grid
+
+The values are fixed here, before a method is selected. A method is selected because it passes the grid. The grid is not changed to fit a method.
+
+| Dimension | Values |
+|---|---|
+| Number of tasks | 10, 20, 50, 100, 400 |
+| Runs for each task (baseline / candidate) | 1/1, 2/2, 4/4, 10/10, 4/1, 1/4, 4/2 |
+| Mean score of the baseline (`m`) | 0.05, 0.30, 0.50, 0.90, 0.98 |
+| Types of task | `equal`: each task passes with probability `m`. `mixed`: a share `c = min(m, 1 - m)` of the tasks passes with probability 0.5, a share `m - c/2` always passes, and the others always fail. |
+| How the versions differ | `same`: equal on each task. `swapped`: make a second version with a gap of 0.10, then exchange the two versions on each task with probability 1/2 (true difference 0, but the versions differ on single tasks). `shifted`: a true difference of 0.025, 0.05, or 0.10. |
+| Type of score | 0 and 1; a continuous score (the probability of the task plus normal noise with a standard deviation of 0.15) |
+| Lost runs | none; each run lost with probability 0.10 in the two versions; each run lost with probability 0.20 in the candidate only |
+
+How a gap or a shift of size `g` is made: the direction is up if `m` is 0.50 or less, and down if not. For `equal` tasks, the probability of each task moves by `g`. For `mixed` tasks, a share `g` of all tasks changes from always fail to always pass (or the reverse). In the two cases the true difference is exactly `g`.
+
+The margin in all simulation tests is 0.05.
+
+The sets of cells:
+
+| Set | Cells | Used for |
+|---|---|---|
+| Main, no difference | tasks x runs x mean x types x (`same`, `swapped`), scores 0 and 1, no lost runs: 700 cells | C1 |
+| Main, with a difference | tasks x runs x mean x types x (`shifted` by 0.025, 0.05, 0.10), scores 0 and 1, no lost runs: 1,050 cells | C2, C3 |
+| Lost runs | tasks x runs (2/2, 4/4, 4/2) x mean (0.30, 0.90) x types x (`same`, `swapped`) x the two cases with lost runs: 240 cells | C1 |
+| Continuous score | tasks x runs (1/1, 4/4, 4/1) x mean (0.30, 0.90) x types x (`same`, `swapped`): 120 cells | C1 |
+| Change of the environment | tasks (50, 100, 400) x runs 4/4 x mean (0.30, 0.90), `equal` tasks, equal versions. The runs of the candidate and of the control have a probability that is higher by 0.03, 0.05, or 0.08 than the runs of the baseline: 18 cells | C7 |
+
+#### The limits
+
+Each cell has 10,000 simulated comparisons. A true rate of 5% is then measured with an error of about 0.2 points.
+
+| Claim | Limit in each cell |
+|---|---|
+| C1 | `better` plus `worse` in not more than 6.0% |
+| C2 | An interval that does not hold the true difference in not more than 6.0%. A comparison with no interval (`not known`) does not count as a miss. |
+| C3 | `not different` in not more than 3.2%, in the cells with a shift of 0.05 or 0.10 |
+| C5 | In the cells with 100 tasks, 4/4 runs, and a mean of 0.30 or 0.50: take the median of the number of tasks that agentab gives as necessary to show a change of the size of the margin. Simulate a shift of 0.05 with that number of tasks. The verdict is `better` in 70% to 90% of the comparisons. |
+| C7 | With a control: `better` plus `worse` in not more than 6.0% |
+
+Rules for these tests:
+
+- **Fixed seeds.** The seed of a cell comes from one constant and the index of the cell. A simulation test gives the same result each time. A change of the constant is written in the report of the change, with the reason.
+- **A cell near the limit.** If a cell is above its limit, run that cell again with 100,000 comparisons. It passes only if the rate is then not more than 5.5% (C1, C2, C7) or 2.9% (C3). Do not change the seed to pass.
+- **A limit is not changed to make a test pass.** If a cell fails, the method changes, or agentab says `not known` for that shape of data. A change of a limit or of the grid needs an ADR.
+- **`not known` by a rule on the data.** agentab can say `not known` from a property that it can see in the data (for example: fewer than some number of tasks have a difference that is not 0). The rule is in an ADR and in the documents for users. The test output gives the share of `not known` for each cell.
+- **Not too careful.** A method can keep C1 and be of no use, because it almost never gives a verdict. In the cells with 100 or more tasks, a mean of 0.30 or 0.50, and equal numbers of runs, the rate of C1 must be 4.0% to 6.0%, and the share of `not known` by a rule on the data must be 0. C5 is the second guard.
+- **The grid in this document is the grid in the code.** The test output lists each cell with its rates.
+
+### 3. Real data
+
+Simulated noise is simpler than real noise. Thus the same claims are tested on public results from real agents ([`validation/`](../validation/README.md)).
+
+- **A version against itself.** Divide the runs of one version into two parts and compare them. This is case 1 of the invariant.
+- **A real pair with exchanged versions.** Take two different versions. On each task, exchange the two with probability 1/2. The mean difference is then 0 by construction, but the versions differ on single tasks. This is case 2 of the invariant, with the real differences between real versions.
+- For these two checks: use a minimum of four versions or pairs and 5,000 comparisons for each. Over all comparisons of one type together, `better` plus `worse` occurs in not more than 6.0%. A limit for one pair alone is not set, because one fixed set of about 100 tasks is not a sample of new tasks.
+- **The second implementation.** A Python script, written before the Go code and with no shared code, calculates the difference and its standard error for pairs of versions (the lines `Exact values` in its output). The Go code must give the same difference and the same standard error to 5 decimal places, on the same set of tasks. If the two use a different multiplier for the interval, the documents state that difference.
+- **Data that the design did not see.** The method was developed with one data set. Before the first release, the same checks run on a second public data set. This shows that the method does not fit only the first data set.
+
+The data are downloaded, not stored in the repository. These tests do not run in each CI run.
+
+### 4. Golden files
+
+The text output, the JSON output, and the exit code for a fixed set of inputs are stored as files. A change of the output shows in the diff of the pull request, and a person must approve it.
+
+### 5. Tests that must be able to fail
+
+A test that cannot fail is not evidence. For each change of the statistics, the reviewer breaks a copy of the code on purpose and checks that a test fails:
+
+| Change | The test that must fail |
+|---|---|
+| Count each pair of runs as an independent unit (ignore the task as the unit) | C1 in the `swapped` cells, and the real pair with exchanged versions. The `same` cells do not find this error. |
+| Make the interval narrower (a smaller multiplier) | C1 and C2 |
+| Compare the versions without pairing by task | C5 (the necessary number of tasks is wrong), and the second implementation |
+
+If one of these changes passes all tests, the tests are not sufficient, and the change is not merged.
+
+### 6. Independent review
+
+A reviewer who did not write the change reads it with one task: find an input for which agentab gives a confident wrong verdict. Each such input becomes a permanent test.
+
+### 7. Reports from users
+
+After the release, a report of a wrong verdict is the most valuable type of issue. Each one becomes a permanent test with the data of the report, if the user permits it.
+
+## What these tests cannot show
+
+- That the tasks of a user are like the real use of their agent.
+- That the scores of a user are true.
+- That a run is lost for a cause that does not depend on its result. The simulation loses runs at random.
+- That the verdict is useful for the decision of the user. Only real use can show this.
+
+## How to run the tests
+
+This table shows the commands after the first version of the statistics code. Today, `make check` runs the linters, the tests of the skeleton command, and the build. `make prove` does not exist yet.
+
+| Command | What it runs | When |
+|---|---|---|
+| `make check` | Lint, unit tests, a small fixed part of the simulation grid (seconds), golden files, build | Before each commit, and in CI |
+| `make prove` | All sets of cells with 10,000 comparisons for each cell (minutes) | When the statistics change, and before each release |
+| `sh validation/tau2/reproduce.sh` | The second implementation on the public data (about 3 minutes) | When the statistics change |

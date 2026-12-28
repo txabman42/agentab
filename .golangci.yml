@@ -1,0 +1,25 @@
+version: "2"
+
+linters:
+  default: standard
+  enable:
+    - errorlint
+    - gocritic
+    - gosec
+    - misspell
+    - revive
+    - unconvert
+    - unparam
+
+  settings:
+    gosec:
+      excludes:
+        # The purpose of the command is to open the files that the user names.
+        - G304
+        # The simulation tests need a random source with a seed. No secret depends on it.
+        - G404
+
+formatters:
+  enable:
+    - gofumpt
+    - goimports

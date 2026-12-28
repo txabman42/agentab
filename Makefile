@@ -1,0 +1,24 @@
+.DEFAULT_GOAL := help
+
+.PHONY: help
+help: ## Show the targets.
+	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-10s %s\n", $$1, $$2}'
+
+.PHONY: build
+build: ## Build the command into bin/agentab.
+	go build -trimpath -o bin/agentab ./cmd/agentab
+
+.PHONY: test
+test: ## Run all tests with the race detector.
+	go test -race -count=1 ./...
+
+.PHONY: lint
+lint: ## Run the linters. This also fails when the format is wrong.
+	golangci-lint run
+
+.PHONY: fmt
+fmt: ## Format the code.
+	golangci-lint fmt
+
+.PHONY: check
+check: lint test build ## Run all gates. This must pass before each commit. CI runs the same gates.

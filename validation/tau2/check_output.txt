@@ -1,0 +1,182 @@
+Submissions: 17
+
+Group (harness commit, user simulator, retrieval, trials): ('fc0055dc', 'gpt-5.2', 'alltools', 4)
+  version                             tasks   lost   pass  in-task  between    mixed   AA-diff     cost
+  claude-fable-5_sierra_2026-08-04       86     53  44.8%    0.072    0.177      26%       14%    16.23
+  claude-opus-4-7_sierra_2026-05-05      97      0  40.2%    0.091    0.151      33%       18%     9.01
+  claude-opus-4-8_sierra_2026-08-04      97      0  39.7%    0.084    0.157      31%       17%     9.39
+  claude-opus-5_sierra_2026-08-04        97      0  48.7%    0.095    0.156      34%       19%    13.32
+  glm-5-2_sierra_2026-08-04              97      0  37.1%    0.119    0.116      43%       24%     0.00
+  gpt-5-5_sierra_2026-05-05              97      2  44.5%    0.070    0.179      26%       14%     1.63
+  gpt-5-6-sol_sierra_2026-08-04          93     41  47.5%    0.108    0.148      35%       22%     1.34
+  grok-4-5_sierra_2026-08-04             97      0  47.9%    0.084    0.167      32%       17%     0.00
+  inkling_sierra_2026-08-04              97      0  25.0%    0.083    0.105      31%       17%     0.00
+  kimi-k3_sierra_2026-08-04              97      0  37.1%    0.119    0.116      42%       24%     0.00
+  qwen3-8-max_sierra_2026-08-04          97      0  55.2%    0.100    0.149      38%       20%     0.00
+  (in-task: run to run variance. between: variance between tasks. mixed: tasks with pass and fail in 4 runs.
+   AA-diff: share of tasks where two runs of the same version give a different result.)
+
+  Version pairs in this group (B minus A, all tasks, all runs, interval with tasks as the unit):
+  A                      B                         diff     95% interval AB-diff  excess | tasks for 80% power: A/B 1run pair k=1 pair k=4 pair k=10
+  claude-fable-5         claude-opus-4-7          -3.2  [  -9.3,   +2.9]     20%     +4% |                          7525     1572      629      441
+  claude-fable-5         claude-opus-4-8          -3.8  [  -9.8,   +2.2]     20%     +4% |                          5376     1075      440      313
+  claude-fable-5         claude-opus-5            +5.5  [  -2.6,  +13.7]     28%    +11% |                          2558      710      383      318
+  claude-fable-5         glm-5-2                  -5.8* [ -11.5,   -0.1]     22%     +3% |                          2252      497      169      104
+  claude-fable-5         gpt-5-5                  +2.2  [  -5.6,  +10.0]     24%    +10% |                         15687     3822     2157     1824
+  claude-fable-5         gpt-5-6-sol              +3.0  [  -4.7,  +10.7]     26%     +8% |                          8605     2211     1065      835
+  claude-fable-5         grok-4-5                 +3.5  [  -4.6,  +11.6]     26%    +11% |                          6410     1690      940      790
+  claude-fable-5         inkling                 -17.2* [ -25.4,   -8.9]     30%    +14% |                           238       73       40       34
+  claude-fable-5         kimi-k3                  -7.0  [ -14.9,   +1.0]     29%    +10% |                          1555      458      229      183
+  claude-fable-5         qwen3-8-max             +11.6* [  +4.0,  +19.2]     27%    +10% |                           572      150       74       59
+  claude-opus-4-7        claude-opus-4-8          -0.5  [  -4.6,   +3.6]     17%     -0% |                        283458    51772    12943     5177
+  claude-opus-4-7        claude-opus-5            +8.5* [  +0.4,  +16.6]     31%    +12% |                          1063      330      179      148
+  claude-opus-4-7        glm-5-2                  -3.1  [  -7.4,   +1.2]     20%     -0% |                          7775     1720      430      172
+  claude-opus-4-7        gpt-5-5                  +4.3  [  -2.3,  +10.8]     23%     +7% |                          4146      974      459      356
+  claude-opus-4-7        gpt-5-6-sol              +7.4  [  -0.0,  +14.9]     28%     +8% |                          1389      394      182      139
+  claude-opus-4-7        grok-4-5                 +7.7* [  +1.3,  +14.2]     24%     +7% |                          1286      309      137      102
+  claude-opus-4-7        inkling                 -15.2* [ -22.5,   -7.9]     29%    +11% |                           290       90       46       37
+  claude-opus-4-7        kimi-k3                  -3.1  [  -9.6,   +3.4]     26%     +5% |                          7775     2158      868      610
+  claude-opus-4-7        qwen3-8-max             +14.9* [  +8.4,  +21.5]     27%     +8% |                           342       88       37       27
+  claude-opus-4-8        claude-opus-5            +9.0* [  +1.1,  +16.9]     30%    +12% |                           943      282      152      126
+  claude-opus-4-8        glm-5-2                  -2.6  [  -7.9,   +2.8]     22%     +2% |                         11172     2650      853      494
+  claude-opus-4-8        gpt-5-5                  +4.8  [  -2.3,  +11.9]     25%     +9% |                          3298      828      435      356
+  claude-opus-4-8        gpt-5-6-sol              +8.0* [  +0.3,  +15.7]     29%     +9% |                          1205      348      170      134
+  claude-opus-4-8        grok-4-5                 +8.2* [  +1.4,  +15.0]     25%     +8% |                          1128      280      134      105
+  claude-opus-4-8        inkling                 -14.7* [ -21.7,   -7.7]     27%    +10% |                           310       90       44       35
+  claude-opus-4-8        kimi-k3                  -2.6  [  -9.4,   +4.3]     27%     +7% |                         11172     3204     1407     1048
+  claude-opus-4-8        qwen3-8-max             +15.5* [  +7.7,  +23.2]     31%    +13% |                           319       94       49       40
+  claude-opus-5          glm-5-2                 -11.6* [ -19.6,   -3.6]     34%    +12% |                           563      188       95       76
+  claude-opus-5          gpt-5-5                  -4.2  [ -11.4,   +3.0]     26%     +9% |                          4400     1130      579      469
+  claude-opus-5          gpt-5-6-sol              -2.2  [  -9.6,   +5.1]     28%     +7% |                         15621     4358     1930     1444
+  claude-opus-5          grok-4-5                 -0.8  [  -7.5,   +6.0]     25%     +7% |                        131135    32801    15121    11585
+  claude-opus-5          inkling                 -23.7* [ -32.2,  -15.3]     37%    +19% |                           122       43       25       21
+  claude-opus-5          kimi-k3                 -11.6* [ -18.9,   -4.3]     31%     +9% |                           563      171       77       58
+  claude-opus-5          qwen3-8-max              +6.4  [  -0.6,  +13.5]     27%     +8% |                          1879      513      237      181
+  glm-5-2                gpt-5-5                  +7.4* [  +0.3,  +14.4]     27%     +8% |                          1381      383      179      139
+  glm-5-2                gpt-5-6-sol             +10.4* [  +2.7,  +18.1]     32%     +9% |                           701      224      100       75
+  glm-5-2                grok-4-5                +10.8* [  +3.9,  +17.7]     28%     +8% |                           647      182       80       59
+  glm-5-2                inkling                 -12.1* [ -19.0,   -5.2]     29%     +8% |                           450      145       64       48
+  glm-5-2                kimi-k3                  +0.0  [  -6.8,   +6.8]     29%     +6% |                        999999   999999   999999   999999
+  glm-5-2                qwen3-8-max             +18.0* [ +10.8,  +25.3]     33%    +11% |                           231       71       32       24
+  gpt-5-5                gpt-5-6-sol              +3.0  [  -2.1,   +8.1]     19%     +1% |                          8911     1707      506      266
+  gpt-5-5                grok-4-5                 +3.4  [  -1.7,   +8.6]     18%     +3% |                          6600     1215      445      290
+  gpt-5-5                inkling                 -19.5* [ -26.9,  -12.1]     29%    +14% |                           179       52       28       23
+  gpt-5-5                kimi-k3                  -7.4* [ -13.5,   -1.3]     24%     +5% |                          1381      336      133       92
+  gpt-5-5                qwen3-8-max             +10.7* [  +4.5,  +16.8]     23%     +6% |                           683      154       66       48
+  gpt-5-6-sol            grok-4-5                 +0.4  [  -5.4,   +6.1]     22%     +2% |                        609639   134925    45414    27511
+  gpt-5-6-sol            inkling                 -21.4* [ -30.0,  -12.9]     36%    +17% |                           151       54       29       24
+  gpt-5-6-sol            kimi-k3                 -10.7* [ -16.9,   -4.4]     27%     +4% |                           665      179       61       38
+  gpt-5-6-sol            qwen3-8-max              +8.2* [  +1.6,  +14.7]     26%     +5% |                          1171      301      116       79
+  grok-4-5               inkling                 -22.9* [ -31.1,  -14.7]     35%    +18% |                           130       44       25       21
+  grok-4-5               kimi-k3                 -10.8* [ -16.5,   -5.1]     24%     +4% |                           647      156       54       34
+  grok-4-5               qwen3-8-max              +7.2* [  +0.8,  +13.7]     25%     +6% |                          1497      366      158      117
+  inkling                kimi-k3                 +12.1* [  +5.3,  +19.0]     28%     +8% |                           450      144       63       47
+  inkling                qwen3-8-max             +30.2* [ +21.8,  +38.6]     40%    +22% |                            75       27       15       13
+  kimi-k3                qwen3-8-max             +18.0* [ +11.8,  +24.3]     30%     +8% |                           231       63       24       16
+  (* the interval excludes zero. AB-diff: tasks where one run of A and one run of B differ.
+   excess: AB-diff minus the mean AA-diff of the two versions.)
+
+Group (harness commit, user simulator, retrieval, trials): ('1ba0913b', 'gpt-5.2', 'AllTools', 4)
+  version                             tasks   lost   pass  in-task  between    mixed   AA-diff     cost
+  claude-opus-4-6_sierra_2026-05-05      97      0  24.5%    0.078    0.108      29%       16%     0.00
+  (in-task: run to run variance. between: variance between tasks. mixed: tasks with pass and fail in 4 runs.
+   AA-diff: share of tasks where two runs of the same version give a different result.)
+
+  Version pairs in this group (B minus A, all tasks, all runs, interval with tasks as the unit):
+  A                      B                         diff     95% interval AB-diff  excess | tasks for 80% power: A/B 1run pair k=1 pair k=4 pair k=10
+  (* the interval excludes zero. AB-diff: tasks where one run of A and one run of B differ.
+   excess: AB-diff minus the mean AA-diff of the two versions.)
+
+Group (harness commit, user simulator, retrieval, trials): ('690c4cbe', 'gpt-5.2', 'AllTools', 4)
+  version                             tasks   lost   pass  in-task  between    mixed   AA-diff     cost
+  gemini-2-5-pro_sierra_2026-05-05       97      4  12.8%    0.068    0.044      24%       14%     0.37
+  gemini-3-1-pro-preview_sierra_2026     97      2  22.4%    0.097    0.078      34%       19%     0.65
+  grok-4-1-fast_sierra_2026-05-05        97      1  12.4%    0.050    0.059      18%       10%     0.05
+  grok-4-2_sierra_2026-05-05             97      1  17.5%    0.057    0.089      22%       11%     0.59
+  grok-4-fast_sierra_2026-05-05          97      0  14.2%    0.063    0.060      23%       13%     0.05
+  (in-task: run to run variance. between: variance between tasks. mixed: tasks with pass and fail in 4 runs.
+   AA-diff: share of tasks where two runs of the same version give a different result.)
+
+  Version pairs in this group (B minus A, all tasks, all runs, interval with tasks as the unit):
+  A                      B                         diff     95% interval AB-diff  excess | tasks for 80% power: A/B 1run pair k=1 pair k=4 pair k=10
+  gemini-2-5-pro         gemini-3-1-pro-preview   +9.6* [  +3.7,  +15.6]     22%     +6% |                           484      180       75       54
+  gemini-2-5-pro         grok-4-1-fast            -0.4  [  -4.9,   +4.0]     14%     +2% |                        187192    58867    21317    13807
+  gemini-2-5-pro         grok-4-2                 +4.7* [  +0.6,   +8.9]     14%     +1% |                          1801      479      151       85
+  gemini-2-5-pro         grok-4-fast              +1.4  [  -2.3,   +5.1]     13%     +0% |                         19381     5485     1416      602
+  gemini-3-1-pro-preview grok-4-1-fast           -10.1* [ -16.1,   -4.0]     21%     +6% |                           438      157       71       54
+  gemini-3-1-pro-preview grok-4-2                 -4.9  [ -10.8,   +1.0]     20%     +5% |                          2084      661      284      208
+  gemini-3-1-pro-preview grok-4-fast              -8.2* [ -14.1,   -2.4]     21%     +5% |                           682      238      100       72
+  grok-4-1-fast          grok-4-2                 +5.2* [  +0.6,   +9.7]     13%     +3% |                          1494      389      153      106
+  grok-4-1-fast          grok-4-fast              +1.8  [  -2.3,   +5.9]     13%     +2% |                         11095     3079     1043      636
+  grok-4-2               grok-4-fast              -3.4  [  -7.9,   +1.2]     14%     +2% |                          3722      986      360      235
+  (* the interval excludes zero. AB-diff: tasks where one run of A and one run of B differ.
+   excess: AB-diff minus the mean AA-diff of the two versions.)
+
+Pair claude-opus-4-8 -> claude-opus-5 | 97 tasks | difference on all data +9.0 points (interval +1.1 to +16.9)
+  Exact values: difference 0.090206, standard error 0.040333, tasks 97
+  Cost for each task: 9.39 -> 13.32 | difference +42% (interval +33% to +51%)
+  Share of repeats where the test finds the difference, by number of real tasks:
+  design                                             50     100     200     400     800    1600
+  A/B test, each task goes to one version, 1 run      12%     15%     26%     44%     72%     96%
+  same tasks for the two versions, 1 run each       23%     39%     65%     92%    100%    100%
+  same tasks for the two versions, 2 runs each      30%     51%     82%     98%    100%    100%
+  same tasks for the two versions, 4 runs each      38%     65%     91%     99%    100%    100%
+
+Pair claude-opus-4-7 -> claude-opus-4-8 | 97 tasks | difference on all data -0.5 points (interval -4.6 to +3.6)
+  Exact values: difference -0.005155, standard error 0.021040, tasks 97
+  Cost for each task: 9.01 -> 9.39 | difference +4% (interval -4% to +12%)
+  Share of repeats where the test finds the difference, by number of real tasks:
+  design                                             50     100     200     400     800    1600
+  A/B test, each task goes to one version, 1 run       7%      5%      5%      6%      5%      5%
+  same tasks for the two versions, 1 run each        6%      6%      6%      6%      6%      8%
+  same tasks for the two versions, 2 runs each       6%      6%      7%      6%      9%     12%
+  same tasks for the two versions, 4 runs each       5%      6%      6%      7%     10%     18%
+
+Pair gpt-5-5 -> gpt-5-6-sol | 93 tasks | difference on all data +3.0 points (interval -2.1 to +8.1)
+  Exact values: difference 0.029570, standard error 0.026038, tasks 93
+  Cost for each task: 1.64 -> 1.34 | difference -18% (interval -24% to -12%)
+  Share of repeats where the test finds the difference, by number of real tasks:
+  design                                             50     100     200     400     800    1600
+  A/B test, each task goes to one version, 1 run       7%      8%      9%      9%     13%     22%
+  same tasks for the two versions, 1 run each        7%     11%     17%     28%     50%     80%
+  same tasks for the two versions, 2 runs each      11%     16%     25%     45%     76%     96%
+  same tasks for the two versions, 4 runs each      13%     23%     36%     59%     91%     99%
+
+Pair grok-4-fast -> grok-4-1-fast | 97 tasks | difference on all data -1.8 points (interval -5.9 to +2.3)
+  Exact values: difference -0.018041, standard error 0.021126, tasks 97
+  Cost for each task: 0.05 -> 0.05 | difference +5% (interval -14% to +23%)
+  Share of repeats where the test finds the difference, by number of real tasks:
+  design                                             50     100     200     400     800    1600
+  A/B test, each task goes to one version, 1 run       5%      6%      7%      9%     11%     19%
+  same tasks for the two versions, 1 run each        6%      6%     12%     16%     33%     54%
+  same tasks for the two versions, 2 runs each       8%     10%     15%     28%     51%     78%
+  same tasks for the two versions, 4 runs each       9%     15%     22%     44%     70%     93%
+
+Pair claude-opus-5 -> qwen3-8-max | 97 tasks | difference on all data +6.4 points (interval -0.6 to +13.5)
+  Exact values: difference 0.064433, standard error 0.035950, tasks 97
+  Share of repeats where the test finds the difference, by number of real tasks:
+  design                                             50     100     200     400     800    1600
+  A/B test, each task goes to one version, 1 run      10%     12%     16%     24%     44%     74%
+  same tasks for the two versions, 1 run each       15%     26%     40%     72%     94%    100%
+  same tasks for the two versions, 2 runs each      22%     35%     58%     88%     99%    100%
+  same tasks for the two versions, 4 runs each      24%     43%     76%     97%    100%    100%
+
+False alarm check: the same version against itself (disjoint runs), two-sided 5% test
+  version                              50     100     200     400     800    1600
+  claude-fable-5                     4.7%    4.7%    5.0%    4.8%    5.8%    4.5%
+  claude-opus-4-6                    5.7%    8.3%    5.3%    5.3%    6.0%    4.8%
+  claude-opus-4-7                    4.2%    6.8%    5.2%    4.2%    4.3%    4.7%
+  claude-opus-4-8                    4.5%    4.2%    5.7%    5.8%    6.7%    4.3%
+  claude-opus-5                      5.5%    4.5%    3.7%    5.7%    4.8%    6.7%
+  gemini-2-5-pro                     5.5%    4.7%    4.8%    5.8%    6.3%    4.5%
+  gemini-3-1-pro-preview             6.0%    6.3%    5.3%    4.2%    3.5%    3.7%
+  glm-5-2                            7.2%    5.8%    6.0%    5.0%    5.2%    5.8%
+  gpt-5-5                            5.2%    6.7%    4.8%    4.5%    5.2%    4.7%
+  gpt-5-6-sol                        5.8%    5.3%    5.5%    5.2%    7.3%    4.7%
+  grok-4-1-fast                      3.7%    5.2%    6.7%    4.2%    5.2%    5.0%
+  grok-4-2                           4.0%    5.3%    4.3%    4.8%    4.5%    5.8%
+  grok-4-5                           4.3%    6.2%    5.0%    5.7%    5.2%    5.3%
+  grok-4-fast                        4.7%    6.2%    4.5%    5.5%    4.3%    5.3%
+  inkling                            6.7%    5.3%    5.3%    4.7%    6.0%    6.3%
+  kimi-k3                            5.2%    5.5%    3.7%    5.8%    4.5%    5.0%
+  qwen3-8-max                        6.0%    5.7%    4.2%    4.8%    4.3%    4.2%
