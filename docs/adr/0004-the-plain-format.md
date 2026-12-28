@@ -1,6 +1,6 @@
 # ADR 0004: The plain format
 
-Status: proposed (2026-12-28)
+Status: accepted (2026-12-28)
 
 ## Context
 

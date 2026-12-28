@@ -1,6 +1,6 @@
 # ADR 0003: The noise report has no dependency outside the standard library
 
-Status: proposed (2026-12-28)
+Status: accepted (2026-12-28)
 
 ## Context
 

@@ -1,6 +1,6 @@
 # ADR 0002: A lost run is not a score
 
-Status: proposed (2026-12-28)
+Status: accepted (2026-12-28)
 
 ## Context
 

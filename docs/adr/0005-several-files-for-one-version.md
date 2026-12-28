@@ -1,6 +1,6 @@
 # ADR 0005: Several files for one version
 
-Status: proposed (2026-12-28)
+Status: accepted (2026-12-28)
 
 ## Context
 

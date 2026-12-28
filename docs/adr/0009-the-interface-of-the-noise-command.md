@@ -1,6 +1,6 @@
 # ADR 0009: The interface of the noise command
 
-Status: proposed (2026-12-28)
+Status: accepted (2026-12-28)
 
 ## Context
 

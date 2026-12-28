@@ -1,8 +1,8 @@
 # ADR 0007: The limit of claim C10
 
-Status: proposed (2026-12-28)
+Status: accepted (2026-12-28)
 
-This record changes a limit of `docs/testing.md`. `AGENTS.md` permits that only with a decision record. The owner must accept it.
+This record changes a limit of `docs/testing.md`. `AGENTS.md` permits that only with a decision record. The owner accepted it at the gate of this milestone (2026-12-28).
 
 ## Context
 

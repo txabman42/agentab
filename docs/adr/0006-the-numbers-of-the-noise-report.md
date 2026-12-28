@@ -1,6 +1,6 @@
 # ADR 0006: The numbers of the noise report
 
-Status: proposed (2026-12-28)
+Status: accepted (2026-12-28)
 
 ## Context
 
@@ -52,7 +52,7 @@ The cost of 3: the report gives no size more frequently. The share of the compar
 | 100 tasks, 2 runs, mean 0.98, type `equal` | 75.3% | 90.6% |
 | 50 tasks, 2 runs, mean 0.05, type `mixed` | 13.5% | 35.9% |
 
-The owner can select 2. That is a change of the constant, of one unit test, and of the golden files with 2 tasks.
+The owner decided for 3 at the gate of this milestone (2026-12-28). A later change to 2 is a change of the constant, of one unit test, and of the golden files with 2 tasks.
 
 ## What the tests do not cover
 
@@ -77,5 +77,5 @@ The direction is: the noise looks larger than it is. A user then asks for more r
 - The number "3 points" is fixed. It is the size of difference that teams frequently take as real.
 - The smallest change uses the normal distribution and a best case. It is a lower limit for planning, not a result. The `compare` command must use the same definition, and its tests must check it (claim C5).
 - With very few tasks, the calculation of the smallest change gives more than 100 points, and no mean score can change by more than 100 points. The text output then says "more than 100 points (no change is that large)". The JSON output keeps the number.
-- A claim with a limit for the share "3 points or more" is not in `docs/testing.md`. It is an open point for the owner.
+- A claim with a limit for the share "3 points or more" is not in `docs/testing.md`. The owner decided at the gate of this milestone (2026-12-28) that the next milestone adds it to the simulation test. Until then, the limit that this section states applies.
 - For scores that are not 0 or 1, the numbers of "one run against one run" are an approximation that the simulation test does not cover.

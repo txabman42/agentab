@@ -1,6 +1,6 @@
 # Design
 
-Status: the `noise` command and the input exist. Their decisions are in [ADR 0002 to 0009](adr/), with the status "proposed" until the owner accepts them. The `compare` command is a proposal: its method and its interface are open. The scope is decided ([ADR 0001](adr/0001-scope-ends-at-the-verdict.md)). Each open point is in [Open questions](#open-questions).
+Status: the `noise` command and the input exist. Their decisions are in [ADR 0002 to 0009](adr/). The owner accepted them on 2026-12-28. The `compare` command is a proposal: its method and its interface are open. The scope is decided ([ADR 0001](adr/0001-scope-ends-at-the-verdict.md)). Each open point is in [Open questions](#open-questions).
 
 The words in this document are defined in [`CONTEXT.md`](../CONTEXT.md).
 
@@ -195,8 +195,8 @@ Each question gets an answer in an ADR before the code that depends on it is mer
 
 1. **The interval method.** A standard interval for the mean of the differences is known to fail the tests of [`testing.md`](testing.md) for some shapes of data: scores near 0 or near 1 together with a different number of runs for each version (the differences are then far from symmetric), and very few tasks (an interval with zero width is possible). The method must pass the full grid. Where no method passes, agentab says `not known` by a rule on the data.
 2. **The default margin.** With no margin, `not different` is not possible. Options: no default (the user must set it), or a default that the output states.
-3. **Lost runs.** Proposed answer in [ADR 0002](adr/0002-a-lost-run-is-not-a-score.md): a lost run is not a score, and there is no option that counts it as a failure.
-4. **Dependencies.** The Go standard library has no quantile function for the interval. Options: a small tested implementation, or one well-known library. Proposed answer for the input and the noise report in [ADR 0003](adr/0003-no-dependency-for-the-noise-report.md): no dependency. The question stays open for the interval of `compare`.
+3. **Lost runs.** Answer in [ADR 0002](adr/0002-a-lost-run-is-not-a-score.md): a lost run is not a score, and there is no option that counts it as a failure.
+4. **Dependencies.** The Go standard library has no quantile function for the interval. Options: a small tested implementation, or one well-known library. Answer for the input and the noise report in [ADR 0003](adr/0003-no-dependency-for-the-noise-report.md): no dependency. The question stays open for the interval of `compare`.
 5. **The order of rules 2 to 4 of the verdict.** The proposal puts the margin first. The other option puts the direction first: a small but sure decrease gives `worse`.
 
 ### Interface
@@ -204,13 +204,13 @@ Each question gets an answer in an ADR before the code that depends on it is mer
 Decide each of these before the first golden file that it affects, because the golden files fix them:
 
 6. The unit of `--margin` and of the word "points" for scores that are not 0 and 1.
-7. The noise number for scores that are not 0 and 1 ("differ on 18% of the tasks" has a meaning only for pass and fail). Proposed answer in [ADR 0006](adr/0006-the-numbers-of-the-noise-report.md): the mean difference between two runs of a task, in points. A score is from 0 to 1 ([ADR 0004](adr/0004-the-plain-format.md)).
+7. The noise number for scores that are not 0 and 1 ("differ on 18% of the tasks" has a meaning only for pass and fail). Answer in [ADR 0006](adr/0006-the-numbers-of-the-noise-report.md): the mean difference between two runs of a task, in points. A score is from 0 to 1 ([ADR 0004](adr/0004-the-plain-format.md)).
 8. What "the number of tasks that is necessary" refers to when no margin is set.
-9. The pass rate of a version: the mean of the task means (the proposal, because it agrees with the difference), or the mean of all runs. Proposed answer in [ADR 0006](adr/0006-the-numbers-of-the-noise-report.md): the mean of the task means.
+9. The pass rate of a version: the mean of the task means (the proposal, because it agrees with the difference), or the mean of all runs. Answer in [ADR 0006](adr/0006-the-numbers-of-the-noise-report.md): the mean of the task means.
 10. The limit for the warning about lost runs.
-11. The line between an error (exit code 3) and `not known`. Proposal: a file that cannot be read, an empty file, a wrong line, and two files with no shared task are errors. Shared tasks that cannot support an interval give `not known`. Proposed answer for the input and for `noise` in [ADR 0004](adr/0004-the-plain-format.md), [ADR 0005](adr/0005-several-files-for-one-version.md), and [ADR 0009](adr/0009-the-interface-of-the-noise-command.md). The part about `not known` stays open for `compare`.
-12. A line that has a `score` and also `"lost": true`. Proposed answer in [ADR 0002](adr/0002-a-lost-run-is-not-a-score.md): an error.
-13. The checks of `agent` and `version`: which are errors and which are warnings (the proposal is in the table of the section about identity). Proposed answer for one version in [ADR 0005](adr/0005-several-files-for-one-version.md): more than one value is an error. The checks between the baseline, the candidate, and the control stay open for `compare`.
+11. The line between an error (exit code 3) and `not known`. Proposal: a file that cannot be read, an empty file, a wrong line, and two files with no shared task are errors. Shared tasks that cannot support an interval give `not known`. Answer for the input and for `noise` in [ADR 0004](adr/0004-the-plain-format.md), [ADR 0005](adr/0005-several-files-for-one-version.md), and [ADR 0009](adr/0009-the-interface-of-the-noise-command.md). The part about `not known` stays open for `compare`.
+12. A line that has a `score` and also `"lost": true`. Answer in [ADR 0002](adr/0002-a-lost-run-is-not-a-score.md): an error.
+13. The checks of `agent` and `version`: which are errors and which are warnings (the proposal is in the table of the section about identity). Answer for one version in [ADR 0005](adr/0005-several-files-for-one-version.md): more than one value is an error. The checks between the baseline, the candidate, and the control stay open for `compare`.
 14. **Many candidates.** A loop that tries 20 variants of a prompt and keeps the best one selects noise. Proposal: an option where the user gives the number of candidates that were tried, and agentab makes the interval wider for it. Decide before the first release, because programs and agents are callers of this tool.
 
 ### Later
