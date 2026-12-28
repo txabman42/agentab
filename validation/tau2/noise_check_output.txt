@@ -15,14 +15,16 @@ Noise report of agentab against the reference numbers (ref). All numbers in perc
   grok-4-5                    97     0 |  47.94   47.9 |  32.0    32 |  16.8    17 |  53.7  53.681      53 |   8.2   8.247     8.2 | ok
   grok-4-fast                 97     0 |  14.18   14.2 |  22.7    23 |  12.5    13 |  47.5  47.469      47 |   7.2   7.216     7.2 | ok
   inkling                     97     0 |  25.00   25.0 |  30.9    31 |  16.7    17 |  53.5  53.484      54 |   8.2   8.247     8.2 | ok
-  kimi-k3                     97     0 |  37.11   37.1 |  42.3    42 |  23.7    24 |  60.3  60.281      59 |   9.3   9.278     9.3 | ok
+  kimi-k3                     97     0 |  37.11   37.1 |  42.3    42 |  23.7    24 |  60.3  60.281      59 |   9.3   9.278     9.3 | DIFFERENT: share3
   qwen3-8-max                 97     0 |  55.15   55.2 |  38.1    38 |  19.9    20 |  57.0  57.013      58 |   9.3   9.278     9.3 | ok
-Versions: 17. Versions with a number outside the limits: 2.
+Versions: 17. Versions with a number outside the limits: 3.
   Tasks, lost runs, pass rate, mixed, differ, against check.py: 17 of 17 inside the limits.
   One run against one run, against the exact calculation with fractions: 17 of 17 the same to 0.001 points.
-  One run against one run, against one_run_trap.py (4,000 random draws): 15 of 17 inside the limit of 1 point.
+  One run against one run, against one_run_trap.py (4,000 random draws): 14 of 17 inside the limit of 1 point.
 Versions outside the limit against one_run_trap.py:
   gemini-2-5-pro           agentab: >= 3 points in 49.2%, 95% size 7.2 (the exact share at or below this size is 96.25%)
                            one_run_trap.py, 4,000 draws: 51% and 7.2. The same method, 100,000 draws: 49.3% and 7.2
   gemini-3-1-pro-preview   agentab: >= 3 points in 56.5%, 95% size 8.2 (the exact share at or below this size is 95.07%)
                            one_run_trap.py, 4,000 draws: 56% and 9.3. The same method, 100,000 draws: 56.6% and 8.2
+  kimi-k3                  agentab: >= 3 points in 60.3%, 95% size 9.3 (the exact share at or below this size is 95.31%)
+                           one_run_trap.py, 4,000 draws: 59% and 9.3. The same method, 100,000 draws: 60.1% and 9.3

@@ -40,9 +40,11 @@ It needs Go, and it takes about 20 seconds. For each of the 17 versions it compa
 |---|---|
 | Tasks, lost runs, pass rate (limit 0.1 points), tasks with pass and fail, tasks where two runs differ (limit 1 point), against `check.py` | 17 of 17 versions inside the limits |
 | One run against one run, against the exact calculation with fractions | 17 of 17 versions the same to 0.001 points |
-| One run against one run (limit 1 point), against `one_run_trap.py` | 15 of 17 versions inside the limit |
+| One run against one run (limit 1 point), against `one_run_trap.py` | 14 of 17 versions inside the limit |
 
-The two versions outside the limit show the error of `one_run_trap.py`, not an error of agentab. That script uses 4,000 random draws, so its shares have an error of about 0.8 points. For these two versions, `noise_check.py` runs the same method with 100,000 draws, and the result then agrees with agentab. The recorded output shows the numbers.
+The limits are applied to the recorded numbers as they are. Most of the recorded numbers are rounded to a whole percentage, and no part of a limit is added for that.
+
+The three versions outside the limit (by 1.1 to 1.8 points) show the error of `one_run_trap.py`, not an error of agentab. That script uses 4,000 random draws, so its shares have an error of about 0.8 points, and its output is rounded. For these three versions, `noise_check.py` runs the same method with 100,000 draws, and the result then agrees with agentab to 0.2 points. The recorded output shows the numbers.
 
 ## What the recorded outputs show
 

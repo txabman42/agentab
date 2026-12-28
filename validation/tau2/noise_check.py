@@ -12,8 +12,9 @@ For each result index in FOLDER, this script:
   5. for a version where agentab and one_run_trap.py differ by more than the limit, runs the
      method of one_run_trap.py again with 100,000 draws, to show which number is correct.
 
-Limits: the pass rate agrees to 0.1 points, the other numbers to 1 point. The recorded
-numbers are rounded, so half of the last digit is added to each limit.
+Limits: the pass rate agrees to 0.1 points, the other numbers to 1 point. The limit is
+applied to the recorded number as it is. The recorded numbers are rounded (most of them to a
+whole percentage), and no part of the limit is added for that.
 
 The exit code is 1 if a number is outside its limit. noise_check.sh compares the output of
 this script with the recorded output, and does not use the exit code.
@@ -139,7 +140,7 @@ def main(folder, binary, out):
             "size95": 100 * one["size_95"],
         }
         exact3, exact95, at_size = exact_pair(paths)
-        limits = {"pass": 0.1 + 0.05, "mixed": 1 + 0.5, "aa": 1 + 0.5, "share3": 1 + 0.5, "size95": 1 + 0.05}
+        limits = {"pass": 0.1, "mixed": 1, "aa": 1, "share3": 1, "size95": 1}
         wrong = [k for k in limits if abs(values[k] - r[k]) > limits[k] + 1e-9]
         if tasks != r["tasks"]:
             wrong.append("tasks")
