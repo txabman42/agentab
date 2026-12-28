@@ -1,0 +1,12 @@
+
+  verdict      not known
+  cause        5 tasks are too few. agentab gives a verdict from 10 tasks.
+  difference   +100.0 points   (95% interval: +19.6 to +100.0)
+  pass rate    0.0% -> 100.0%
+  tasks        5 shared by the baseline and the candidate, 1 run for each task
+  quality      same tasks, one run for each task. Valid, but the interval is wide. The
+               noise is not measured separately.
+  missing      Use 10 tasks or more.
+  note         The verdict and the interval are for the kind of work that the tasks are
+               a sample of, not only for the tasks in the files.
+

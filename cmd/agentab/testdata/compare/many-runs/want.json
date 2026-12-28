@@ -1,0 +1,86 @@
+{
+  "report": "compare",
+  "verdict": "not known",
+  "cause": "interval_holds_0",
+  "candidate_compared_with": "baseline",
+  "difference": -0.032258,
+  "interval": {
+    "level": 0.95,
+    "low": -0.161941,
+    "high": 0.072048
+  },
+  "standard_error": 0.032258,
+  "margin": null,
+  "scores_are_pass_fail": true,
+  "baseline": {
+    "agent": "",
+    "version": "",
+    "files": [
+      {
+        "name": "base.jsonl",
+        "format": "plain",
+        "runs": 80,
+        "lost_runs": 0,
+        "lost_runs_not_in_file": 0
+      }
+    ],
+    "mean_score": 1,
+    "runs": {
+      "min_for_each_task": 1,
+      "max_for_each_task": 50,
+      "all": 80,
+      "lost": 0,
+      "lost_not_in_file": 0
+    },
+    "two_runs_of_a_task": {
+      "tasks": 1,
+      "mean_difference": 0
+    }
+  },
+  "candidate": {
+    "agent": "",
+    "version": "",
+    "files": [
+      {
+        "name": "cand.jsonl",
+        "format": "plain",
+        "runs": 80,
+        "lost_runs": 0,
+        "lost_runs_not_in_file": 0
+      }
+    ],
+    "mean_score": 0.967742,
+    "runs": {
+      "min_for_each_task": 1,
+      "max_for_each_task": 50,
+      "all": 80,
+      "lost": 0,
+      "lost_not_in_file": 0
+    },
+    "two_runs_of_a_task": {
+      "tasks": 1,
+      "mean_difference": 0
+    }
+  },
+  "control": null,
+  "drift": null,
+  "tasks": {
+    "used": 31,
+    "with_a_difference": 1,
+    "not_used_not_in_candidate": 0,
+    "not_used_only_in_candidate": 0,
+    "not_used_no_run_with_a_score": 0
+  },
+  "quality": "repeated_runs",
+  "lost_runs_counted": null,
+  "next": {
+    "action": "set_margin",
+    "smallest_change": 0.090374,
+    "change": null,
+    "tasks": null,
+    "runs_factor": null
+  },
+  "warnings": [
+    "the tasks do not have the same number of runs in the baseline (1 to 50) and in the candidate (1 to 50). agentab cannot see a run that is not in a file. Make sure that no run is missing"
+  ]
+}

@@ -1,0 +1,19 @@
+
+  verdict      better
+  difference   +90.0 points   (95% interval: +41.3 to +100.0)
+  pass rate    10.0% -> 100.0%
+  tasks        10 shared by the baseline and the candidate, 1 run for each task
+  not used     1 task is only in the baseline, 2 tasks are only in the candidate, 1
+               task has no run with a score in one of the two
+  lost runs    baseline: 0 of 12 runs, candidate: 1 of 13 runs (7.7%)
+               the difference with each lost run counted
+               against the candidate: +81.8 points (+36.3 to +100.0), better
+               for the candidate:     +90.9 points (+45.6 to +100.0), better
+  quality      same tasks, one run for each task. Valid, but the interval is wide. The
+               noise is not measured separately.
+  note         The verdict and the interval are for the kind of work that the tasks are
+               a sample of, not only for the tasks in the files.
+  warning      the baseline has 0.0% lost runs and the candidate has 7.7%. When one
+               version loses more runs, the versions can fail in different ways, and
+               the difference can be wrong
+

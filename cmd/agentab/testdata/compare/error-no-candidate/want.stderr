@@ -1,0 +1,2 @@
+agentab compare: no file of the candidate was given. Use --candidate FILE
+Usage: agentab compare --baseline FILE... --candidate FILE... [--control FILE...] [--margin POINTS] [--format text|json]

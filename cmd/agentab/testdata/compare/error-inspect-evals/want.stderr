@@ -1,0 +1,1 @@
+agentab compare: the baseline and the candidate are results of different evals ("probe" and "probe-b"). A comparison needs the results of the two versions on the same tasks

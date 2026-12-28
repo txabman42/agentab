@@ -1,0 +1,12 @@
+
+  verdict      better
+  difference   +13.8 points   (95% interval: +5.6 to +30.2)
+  mean score   0.512 -> 0.650
+  tasks        30 shared by the baseline and the candidate, 2 runs for each task
+  noise        two runs of one version differ by 22.5 points (baseline) and 25.0 points
+               (candidate) on average
+  quality      same tasks, repeated runs, no control. Strong: the noise is measured.
+               agentab cannot see if the environment changed.
+  note         The verdict and the interval are for the kind of work that the tasks are
+               a sample of, not only for the tasks in the files.
+

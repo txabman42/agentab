@@ -1,0 +1,19 @@
+
+  verdict      not known
+  cause        The interval holds 0. With these data, the candidate can be better or
+               worse.
+  difference   0.0 points   (95% interval: -28.0 to +28.0)
+  pass rate    50.0% -> 50.0%
+  baseline     version 2026-12-01 of the agent refund-agent
+  candidate    version 2026-12-01 of the agent refund-agent
+  tasks        12 shared by the baseline and the candidate, 1 run for each task
+  quality      same tasks, one run for each task. Valid, but the interval is wide. The
+               noise is not measured separately.
+  missing      The smallest change that these data can show: 34.5 points.
+               Set a margin (--margin) to get the number of tasks that is necessary to
+               show a change of that size.
+  note         The verdict and the interval are for the kind of work that the tasks are
+               a sample of, not only for the tasks in the files.
+  warning      the baseline and the candidate have the same version ("2026-12-01").
+               This is a comparison of a version with itself
+

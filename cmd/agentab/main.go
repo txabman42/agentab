@@ -5,8 +5,10 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"strconv"
 	"strings"
 
+	"github.com/txabman42/agentab/internal/compare"
 	"github.com/txabman42/agentab/internal/input"
 	"github.com/txabman42/agentab/internal/noise"
 	"github.com/txabman42/agentab/internal/report"
@@ -17,13 +19,29 @@ var version = "dev"
 
 // Exit codes of the command. docs/design.md gives the full list.
 const (
-	exitOK    = 0
-	exitError = 3
+	exitOK       = 0 // better, not different, or a report of the noise command
+	exitWorse    = 1
+	exitNotKnown = 2
+	exitError    = 3
 )
 
 const usage = `agentab compares two versions of an AI agent on the same tasks.
 
 Usage:
+  agentab compare --baseline FILE... --candidate FILE... [--control FILE...]
+                  [--margin POINTS] [--format text|json]
+                     Compare the candidate with the baseline on the tasks that
+                     the two share, and give a verdict: better, worse,
+                     not different, or not known. Each file is one execution of
+                     the eval, so more files are more runs for each task.
+                     --control   new runs of the baseline, made at the same time
+                                 as the runs of the candidate. The verdict then
+                                 comes from the candidate against the control.
+                     --margin    the smallest difference that is important to
+                                 you, in points (3 is 3 points). Without it, the
+                                 verdict "not different" is not possible.
+                     Exit code: 0 for better or not different, 1 for worse,
+                     2 for not known, 3 for an error.
   agentab noise FILE... [--format text|json]
                      Report the noise of one version: how much its results
                      change with no change of the version. Give the result
@@ -31,11 +49,11 @@ Usage:
                      file with two runs or more for each task.
   agentab version    Print the version.
   agentab help       Print this text.
-
-The compare command is not available in this version. See README.md for the status.
 `
 
 const noiseUsage = "Usage: agentab noise FILE... [--format text|json]\n"
+
+const compareUsage = "Usage: agentab compare --baseline FILE... --candidate FILE... [--control FILE...] [--margin POINTS] [--format text|json]\n"
 
 func main() {
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
@@ -46,6 +64,9 @@ func main() {
 func run(args []string, stdout, stderr io.Writer) int {
 	if len(args) > 0 && args[0] == "noise" {
 		return runNoise(args[1:], stdout, stderr)
+	}
+	if len(args) > 0 && args[0] == "compare" {
+		return runCompare(args[1:], stdout, stderr)
 	}
 	if len(args) == 1 {
 		switch args[0] {
@@ -130,4 +151,139 @@ func noiseArgs(args []string) (files []string, format string, err error) {
 		return nil, "", fmt.Errorf("no file was given")
 	}
 	return files, format, nil
+}
+
+// compareOptions are the arguments of the compare command.
+type compareOptions struct {
+	baseline, candidate, control []string
+	margin                       float64 // in the unit of the score. 0: no margin
+	format                       string
+}
+
+// runCompare executes the compare command and returns the exit code.
+func runCompare(args []string, stdout, stderr io.Writer) int {
+	if len(args) == 1 && (args[0] == "-h" || args[0] == "--help") {
+		_, _ = fmt.Fprint(stdout, usage)
+		return exitOK
+	}
+	fail := func(err error) int {
+		_, _ = fmt.Fprintf(stderr, "agentab compare: %s\n", report.Printable(err.Error()))
+		return exitError
+	}
+	opts, err := compareArgs(args)
+	if err != nil {
+		code := fail(err)
+		_, _ = fmt.Fprint(stderr, compareUsage)
+		return code
+	}
+	baseline, err := input.ReadFiles(opts.baseline)
+	if err != nil {
+		return fail(fmt.Errorf("the baseline: %w", err))
+	}
+	candidate, err := input.ReadFiles(opts.candidate)
+	if err != nil {
+		return fail(fmt.Errorf("the candidate: %w", err))
+	}
+	var control *input.Results
+	if len(opts.control) > 0 {
+		results, err := input.ReadFiles(opts.control)
+		if err != nil {
+			return fail(fmt.Errorf("the control: %w", err))
+		}
+		control = &results
+	}
+	rep, err := compare.New(baseline, candidate, control, compare.Options{Margin: opts.margin})
+	if err != nil {
+		// A warning can give the cause of the error, for example a runner that stopped.
+		sides := []*input.Results{&baseline, &candidate, control}
+		for _, side := range sides {
+			if side == nil {
+				continue
+			}
+			for _, warning := range side.Warnings {
+				_, _ = fmt.Fprintf(stderr, "agentab compare: warning: %s\n", report.Printable(warning))
+			}
+		}
+		return fail(err)
+	}
+	write := report.CompareText
+	if opts.format == "json" {
+		write = report.CompareJSON
+	}
+	if err := write(stdout, rep); err != nil {
+		_, _ = fmt.Fprintf(stderr, "agentab compare: cannot write the report: %v\n", err)
+		return exitError
+	}
+	switch rep.Verdict {
+	case compare.Worse:
+		return exitWorse
+	case compare.NotKnown:
+		return exitNotKnown
+	}
+	return exitOK
+}
+
+// compareArgs reads the arguments of the compare command. The files of a side
+// are the arguments after its option, up to the next option.
+func compareArgs(args []string) (compareOptions, error) {
+	opts := compareOptions{format: "text"}
+	var files *[]string // the list that gets the next file
+	for i := 0; i < len(args); i++ {
+		arg := args[i]
+		name, value, hasValue := strings.Cut(arg, "=")
+		// one returns the value of an option that has one value.
+		one := func(what string) (string, error) {
+			if hasValue {
+				return value, nil
+			}
+			i++
+			if i == len(args) {
+				return "", fmt.Errorf("the option %s needs a value: %s", name, what)
+			}
+			return args[i], nil
+		}
+		switch {
+		case name == "--baseline" || name == "--candidate" || name == "--control":
+			files = map[string]*[]string{"--baseline": &opts.baseline, "--candidate": &opts.candidate, "--control": &opts.control}[name]
+			if hasValue {
+				*files = append(*files, value)
+			}
+		case name == "--format":
+			text, err := one("text or json")
+			if err != nil {
+				return opts, err
+			}
+			if text != "text" && text != "json" {
+				return opts, fmt.Errorf("the format %q is not known. Use --format text or --format json", text)
+			}
+			opts.format = text
+			files = nil
+		case name == "--margin":
+			text, err := one("a number of points, for example 3")
+			if err != nil {
+				return opts, err
+			}
+			points, err := strconv.ParseFloat(text, 64)
+			// The condition is written so that it is also false for a value that is not a number.
+			if err != nil || !(points > 0 && points <= 100) {
+				return opts, fmt.Errorf("the margin %q is not a number of points above 0 and not above 100. "+
+					"For a margin of 3 points, use --margin 3", text)
+			}
+			opts.margin = points / 100
+			files = nil
+		case strings.HasPrefix(arg, "-") && arg != "-":
+			return opts, fmt.Errorf("the option %s is not known", arg)
+		case files == nil:
+			return opts, fmt.Errorf("the file %s has no option before it. Give each file after --baseline, --candidate, or --control", arg)
+		default:
+			*files = append(*files, arg)
+		}
+	}
+	switch {
+	case len(opts.baseline) == 0:
+		return opts, fmt.Errorf("no file of the baseline was given. Use --baseline FILE")
+	case len(opts.candidate) == 0:
+		return opts, fmt.Errorf("no file of the candidate was given. Use --candidate FILE")
+	}
+	return opts, nil
 }

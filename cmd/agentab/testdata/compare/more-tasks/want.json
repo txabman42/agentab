@@ -1,0 +1,98 @@
+{
+  "report": "compare",
+  "verdict": "not known",
+  "cause": "interval_holds_0",
+  "candidate_compared_with": "baseline",
+  "difference": 0.0375,
+  "interval": {
+    "level": 0.95,
+    "low": -0.154478,
+    "high": 0.225907
+  },
+  "standard_error": 0.097052,
+  "margin": 0.05,
+  "scores_are_pass_fail": true,
+  "baseline": {
+    "agent": "",
+    "version": "",
+    "files": [
+      {
+        "name": "base1.jsonl",
+        "format": "plain",
+        "runs": 40,
+        "lost_runs": 0,
+        "lost_runs_not_in_file": 0
+      },
+      {
+        "name": "base2.jsonl",
+        "format": "plain",
+        "runs": 40,
+        "lost_runs": 0,
+        "lost_runs_not_in_file": 0
+      }
+    ],
+    "mean_score": 0.5,
+    "runs": {
+      "min_for_each_task": 2,
+      "max_for_each_task": 2,
+      "all": 80,
+      "lost": 0,
+      "lost_not_in_file": 0
+    },
+    "two_runs_of_a_task": {
+      "tasks": 40,
+      "mean_difference": 0.05
+    }
+  },
+  "candidate": {
+    "agent": "",
+    "version": "",
+    "files": [
+      {
+        "name": "cand1.jsonl",
+        "format": "plain",
+        "runs": 40,
+        "lost_runs": 0,
+        "lost_runs_not_in_file": 0
+      },
+      {
+        "name": "cand2.jsonl",
+        "format": "plain",
+        "runs": 40,
+        "lost_runs": 0,
+        "lost_runs_not_in_file": 0
+      }
+    ],
+    "mean_score": 0.5375,
+    "runs": {
+      "min_for_each_task": 2,
+      "max_for_each_task": 2,
+      "all": 80,
+      "lost": 0,
+      "lost_not_in_file": 0
+    },
+    "two_runs_of_a_task": {
+      "tasks": 40,
+      "mean_difference": 0.025
+    }
+  },
+  "control": null,
+  "drift": null,
+  "tasks": {
+    "used": 40,
+    "with_a_difference": 17,
+    "not_used_not_in_candidate": 0,
+    "not_used_only_in_candidate": 0,
+    "not_used_no_run_with_a_score": 0
+  },
+  "quality": "repeated_runs",
+  "lost_runs_counted": null,
+  "next": {
+    "action": "add_tasks",
+    "smallest_change": 0.271899,
+    "change": 0.05,
+    "tasks": 1183,
+    "runs_factor": null
+  },
+  "warnings": []
+}

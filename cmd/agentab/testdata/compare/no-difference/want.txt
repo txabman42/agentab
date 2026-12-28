@@ -1,0 +1,18 @@
+
+  verdict      not known
+  cause        No task has a different score in the two versions. These data cannot
+               show how large a difference can be.
+  difference   0.0 points   (95% interval: -24.2 to +24.2)
+  pass rate    100.0% -> 100.0%
+  margin       5.0 points
+  tasks        12 shared by the baseline and the candidate, 1 run for each task
+  quality      same tasks, one run for each task. Valid, but the interval is wide. The
+               noise is not measured separately.
+  missing      agentab cannot give a number of tasks: no task shows a difference. Use
+               more tasks, or more runs for each task.
+  note         The verdict and the interval are for the kind of work that the tasks are
+               a sample of, not only for the tasks in the files.
+  warning      base.jsonl (baseline) and cand.jsonl (candidate) have the same runs with
+               the same results, in the same order. If one file is a copy of the other,
+               this is not a comparison of two versions
+

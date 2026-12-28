@@ -1,0 +1,15 @@
+
+  verdict      better
+  difference   +75.0 points   (95% interval: +32.3 to +96.3)
+  pass rate    16.7% -> 91.7%
+  baseline     version v1 of the agent refund-agent
+  candidate    version v7 of the agent billing-agent
+  tasks        12 shared by the baseline and the candidate, 1 run for each task
+  quality      same tasks, one run for each task. Valid, but the interval is wide. The
+               noise is not measured separately.
+  note         The verdict and the interval are for the kind of work that the tasks are
+               a sample of, not only for the tasks in the files.
+  warning      the baseline and the candidate have a different agent ("refund-agent"
+               and "billing-agent"). This is a comparison of two agents, not of two
+               versions of one agent
+

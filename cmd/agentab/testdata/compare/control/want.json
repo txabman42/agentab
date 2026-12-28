@@ -1,0 +1,137 @@
+{
+  "report": "compare",
+  "verdict": "not known",
+  "cause": "interval_holds_0",
+  "candidate_compared_with": "control",
+  "difference": 0.025,
+  "interval": {
+    "level": 0.95,
+    "low": -0.114607,
+    "high": 0.200453
+  },
+  "standard_error": 0.044054,
+  "margin": null,
+  "scores_are_pass_fail": true,
+  "baseline": {
+    "agent": "",
+    "version": "",
+    "files": [
+      {
+        "name": "old1.jsonl",
+        "format": "plain",
+        "runs": 20,
+        "lost_runs": 0,
+        "lost_runs_not_in_file": 0
+      },
+      {
+        "name": "old2.jsonl",
+        "format": "plain",
+        "runs": 20,
+        "lost_runs": 0,
+        "lost_runs_not_in_file": 0
+      }
+    ],
+    "mean_score": 0.3,
+    "runs": {
+      "min_for_each_task": 2,
+      "max_for_each_task": 2,
+      "all": 40,
+      "lost": 0,
+      "lost_not_in_file": 0
+    },
+    "two_runs_of_a_task": {
+      "tasks": 20,
+      "mean_difference": 0.1
+    }
+  },
+  "candidate": {
+    "agent": "",
+    "version": "",
+    "files": [
+      {
+        "name": "cand1.jsonl",
+        "format": "plain",
+        "runs": 20,
+        "lost_runs": 0,
+        "lost_runs_not_in_file": 0
+      },
+      {
+        "name": "cand2.jsonl",
+        "format": "plain",
+        "runs": 20,
+        "lost_runs": 0,
+        "lost_runs_not_in_file": 0
+      }
+    ],
+    "mean_score": 0.625,
+    "runs": {
+      "min_for_each_task": 2,
+      "max_for_each_task": 2,
+      "all": 40,
+      "lost": 0,
+      "lost_not_in_file": 0
+    },
+    "two_runs_of_a_task": {
+      "tasks": 20,
+      "mean_difference": 0.15
+    }
+  },
+  "control": {
+    "agent": "",
+    "version": "",
+    "files": [
+      {
+        "name": "new1.jsonl",
+        "format": "plain",
+        "runs": 20,
+        "lost_runs": 0,
+        "lost_runs_not_in_file": 0
+      },
+      {
+        "name": "new2.jsonl",
+        "format": "plain",
+        "runs": 20,
+        "lost_runs": 0,
+        "lost_runs_not_in_file": 0
+      }
+    ],
+    "mean_score": 0.6,
+    "runs": {
+      "min_for_each_task": 2,
+      "max_for_each_task": 2,
+      "all": 40,
+      "lost": 0,
+      "lost_not_in_file": 0
+    },
+    "two_runs_of_a_task": {
+      "tasks": 20,
+      "mean_difference": 0.1
+    }
+  },
+  "drift": {
+    "difference": 0.3,
+    "interval": {
+      "level": 0.95,
+      "low": 0.071267,
+      "high": 0.518973
+    },
+    "tasks": 20
+  },
+  "tasks": {
+    "used": 20,
+    "with_a_difference": 3,
+    "not_used_not_in_candidate": 0,
+    "not_used_only_in_candidate": 0,
+    "not_used_no_run_with_a_score": 0
+  },
+  "quality": "repeated_runs_and_control",
+  "lost_runs_counted": null,
+  "next": {
+    "action": "set_margin",
+    "smallest_change": 0.123422,
+    "change": null,
+    "tasks": null,
+    "runs_factor": null
+  },
+  "warnings": []
+}

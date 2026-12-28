@@ -40,7 +40,13 @@ func golden(t *testing.T, file, got string) {
 // real runner) are copied into it, so that the repository has each log one time.
 func enter(t *testing.T, name string, logs []string) string {
 	t.Helper()
-	dir, err := filepath.Abs(filepath.Join("testdata", "noise", name))
+	return enterCase(t, "noise", name, logs)
+}
+
+// enterCase does the work of enter for the cases of one command.
+func enterCase(t *testing.T, command, name string, logs []string) string {
+	t.Helper()
+	dir, err := filepath.Abs(filepath.Join("testdata", command, name))
 	if err != nil {
 		t.Fatal(err)
 	}

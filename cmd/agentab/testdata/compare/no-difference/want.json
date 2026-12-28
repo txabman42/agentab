@@ -1,0 +1,80 @@
+{
+  "report": "compare",
+  "verdict": "not known",
+  "cause": "no_task_differs",
+  "candidate_compared_with": "baseline",
+  "difference": 0,
+  "interval": {
+    "level": 0.95,
+    "low": -0.242494,
+    "high": 0.242494
+  },
+  "standard_error": 0,
+  "margin": 0.05,
+  "scores_are_pass_fail": true,
+  "baseline": {
+    "agent": "",
+    "version": "",
+    "files": [
+      {
+        "name": "base.jsonl",
+        "format": "plain",
+        "runs": 12,
+        "lost_runs": 0,
+        "lost_runs_not_in_file": 0
+      }
+    ],
+    "mean_score": 1,
+    "runs": {
+      "min_for_each_task": 1,
+      "max_for_each_task": 1,
+      "all": 12,
+      "lost": 0,
+      "lost_not_in_file": 0
+    },
+    "two_runs_of_a_task": null
+  },
+  "candidate": {
+    "agent": "",
+    "version": "",
+    "files": [
+      {
+        "name": "cand.jsonl",
+        "format": "plain",
+        "runs": 12,
+        "lost_runs": 0,
+        "lost_runs_not_in_file": 0
+      }
+    ],
+    "mean_score": 1,
+    "runs": {
+      "min_for_each_task": 1,
+      "max_for_each_task": 1,
+      "all": 12,
+      "lost": 0,
+      "lost_not_in_file": 0
+    },
+    "two_runs_of_a_task": null
+  },
+  "control": null,
+  "drift": null,
+  "tasks": {
+    "used": 12,
+    "with_a_difference": 0,
+    "not_used_not_in_candidate": 0,
+    "not_used_only_in_candidate": 0,
+    "not_used_no_run_with_a_score": 0
+  },
+  "quality": "one_run",
+  "lost_runs_counted": null,
+  "next": {
+    "action": "add_tasks",
+    "smallest_change": null,
+    "change": null,
+    "tasks": null,
+    "runs_factor": null
+  },
+  "warnings": [
+    "base.jsonl (baseline) and cand.jsonl (candidate) have the same runs with the same results, in the same order. If one file is a copy of the other, this is not a comparison of two versions"
+  ]
+}

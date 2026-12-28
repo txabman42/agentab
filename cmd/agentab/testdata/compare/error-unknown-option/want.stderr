@@ -1,0 +1,2 @@
+agentab compare: the option --verbose is not known
+Usage: agentab compare --baseline FILE... --candidate FILE... [--control FILE...] [--margin POINTS] [--format text|json]

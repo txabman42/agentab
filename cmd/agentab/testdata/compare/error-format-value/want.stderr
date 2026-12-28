@@ -1,0 +1,2 @@
+agentab compare: the format "xml" is not known. Use --format text or --format json
+Usage: agentab compare --baseline FILE... --candidate FILE... [--control FILE...] [--margin POINTS] [--format text|json]
