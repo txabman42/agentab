@@ -26,7 +26,7 @@ agentab does not make these three things. It does the step that comes after them
 
 agentab has two commands:
 
-- **`noise`** reads the repeated runs of one version. It reports how much the results of that version change when nothing changed, and how small a change a comparison on these tasks could show. It needs no candidate, so it is the first thing that a user can run.
+- **`noise`** reads the repeated runs of one version. It reports how much the results of that version change when nothing changed, and how small a change a comparison on these tasks could show. It needs no candidate, so it is the first thing that a user can run. It is a small command. Other tools also report the noise between runs. The noise report is the first step to a comparison, not the part of agentab that is new.
 - **`compare`** reads the results of a baseline and of a candidate on the same tasks. It gives a verdict (`better`, `worse`, `not different`, `not known`), the difference with its interval, the noise, and the comparison quality.
 
 The scope ends at the verdict. [ADR 0001](adr/0001-scope-ends-at-the-verdict.md) lists what is out of scope.
@@ -47,7 +47,7 @@ The first input format is a plain file, one file for each version, one line for 
 | `task` | yes | The identifier of the task. The two files must use the same identifiers. |
 | `score` | yes, unless `lost` | A number. Higher is better. Use 1 and 0 for pass and fail. |
 | `lost` | no | `true` when the run has no score because of a fault outside the agent. |
-
+| `run` | no | The number of the run of this task in this file (0 or a larger whole number). With it, agentab finds a run that is in the file two times and a run that is not in the file. |
 | `agent` | no | A stable name of the agent. See [Identity](#identity-of-the-agent-and-of-the-version). |
 | `version` | no | The version of the agent that made the run. |
 
@@ -61,7 +61,7 @@ agentab noise run1.jsonl run2.jsonl run3.jsonl
 agentab compare --baseline base1.jsonl base2.jsonl --candidate cand1.jsonl cand2.jsonl
 ```
 
-A reader converts the result file of one runner to this model. The first reader comes with the first command, so that a person can use agentab on files that they already have.
+A reader converts the result file of one runner to this model. The first reader comes with the first command, so that a person can use agentab on files that they already have. The first reader reads the JSON log of [Inspect AI](https://inspect.aisi.org.uk/). The default log of Inspect AI is a `.eval` file, which the first reader cannot read. Write the log as JSON (`inspect eval --log-format json`), or convert a log that you have (`inspect log convert --to json`).
 
 ### Identity of the agent and of the version
 
