@@ -180,6 +180,44 @@ func TestExchangeTestMustConfirmTheInterval(t *testing.T) {
 	}
 }
 
+// The same with scores that are not 0 or 1 and more than 20 tasks: 24 tasks, and
+// each task has the scores 0.01 and 0.99, so each difference is 0.98 or -0.98.
+// The exact test is the sign test.
+//
+//	17 up, 7 down: sum 9.8, squares 23.0496. centre = 9.8 / 27.841459 = 0.351993.
+//	  variance = 26.891059 / 27.841459 - 0.351993^2 = 0.841965. half = 1.959964 x root(0.841965 / 27.841459) = 0.340839.
+//	  Low = 0.011154. The test: 2 x (C(24,0) + ... + C(24,7)) / 2^24 = 1,072,310 / 16,777,216 = 0.0639. Not confirmed.
+//	18 up, 6 down: sum 11.76. Low = 0.092772. The test: 380,102 / 16,777,216 = 0.0227. Confirmed.
+func TestExchangeTestMustConfirmTheIntervalForScoresThatAreNot0Or1(t *testing.T) {
+	updown := func(up, down int) []Pair {
+		var out []Pair
+		for range up {
+			out = append(out, Pair{Baseline: []float64{0.01}, Candidate: []float64{0.99}})
+		}
+		for range down {
+			out = append(out, Pair{Baseline: []float64{0.99}, Candidate: []float64{0.01}})
+		}
+		return out
+	}
+	tests := []struct {
+		name         string
+		up, down     int
+		low          float64
+		notConfirmed bool
+	}{
+		{name: "17 up and 7 down, not confirmed", up: 17, down: 7, low: 0.011154, notConfirmed: true},
+		{name: "18 up and 6 down, confirmed", up: 18, down: 6, low: 0.092772},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			d := NewDifference(updown(tt.up, tt.down))
+			if !within(d.Low, tt.low, 2e-6) || d.NotConfirmed != tt.notConfirmed {
+				t.Errorf("Low = %.6f, NotConfirmed = %v, want %.6f and %v", d.Low, d.NotConfirmed, tt.low, tt.notConfirmed)
+			}
+		})
+	}
+}
+
 func TestNewDifference(t *testing.T) {
 	// Four tasks. Candidate minus baseline, from the means of the runs:
 	//   t1: 0.75 - 0.25 = 0.5    t2: 1 - 1 = 0    t3: 0 - 0.5 = -0.5    t4: 0.5 - 0 = 0.5

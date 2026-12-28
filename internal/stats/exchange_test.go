@@ -158,15 +158,54 @@ func TestExchangeTestWhenTheValueIsNotCalculated(t *testing.T) {
 			t.Errorf("ExchangeTest = %v, %v, want 1, true", got, ok)
 		}
 	})
-	t.Run("many tasks with scores that are not 0 or 1", func(t *testing.T) {
-		differences := make([]float64, 40)
+	t.Run("too many tasks with scores that are not 0 or 1", func(t *testing.T) {
+		differences := make([]float64, 3000)
 		for i := range differences {
-			differences[i] = 0.01 * float64(i+1)
+			differences[i] = 0.5 + 0.0001*float64(i)
 		}
 		if _, ok := ExchangeTest(pairsOf(differences...)); ok {
-			t.Error("ExchangeTest gives a value for 40 tasks with scores that are not 0 or 1, want ok = false")
+			t.Error("ExchangeTest gives a value for 3000 tasks with scores that are not 0 or 1, want ok = false")
 		}
 	})
+}
+
+// With more than 20 tasks and scores that are not 0 or 1, the test rounds each
+// difference to a grid. The value must not be below the exact value, and the grid
+// can add only a little.
+//
+// The 25 differences are whole numbers of 0.01. The exact value comes from a sum
+// over all 2^25 cases in whole numbers (Python, fractions): the number of cases
+// where the sum is as far from 0 as the sum of the data, divided by 2^25. "upper"
+// is the same count for a sum that is 25 grid steps nearer to 0 (one step is
+// 0.95 / 1000), which is the most that the rounding can add.
+//
+//	4 tasks down (0.95, 0.90, 0.88, 0.91): sum 6.55, 1,160,782 cases, exact 0.034593999, upper 0.035182476
+//	5 tasks down (and 0.82):               sum 4.91, 3,941,664 cases, exact 0.117470741, upper 0.119015574
+func TestExchangeTestWithAGridIsNotBelowTheExactValue(t *testing.T) {
+	sizes := []float64{
+		0.95, 0.90, 0.88, 0.12, 0.75, 0.60, 0.30, 0.45, 0.82, 0.91, 0.05, 0.66, 0.70,
+		0.41, 0.58, 0.93, 0.22, 0.17, 0.64, 0.77, 0.08, 0.35, 0.49, 0.26, 0.84,
+	}
+	tests := []struct {
+		name         string
+		down         []int
+		exact, upper float64
+	}{
+		{name: "4 tasks down", down: []int{0, 1, 2, 9}, exact: 0.034593999, upper: 0.035182476},
+		{name: "5 tasks down", down: []int{0, 1, 2, 8, 9}, exact: 0.117470741, upper: 0.119015574},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			differences := append([]float64(nil), sizes...)
+			for _, i := range tt.down {
+				differences[i] = -differences[i]
+			}
+			got, ok := ExchangeTest(pairsOf(differences...))
+			if !ok || got < tt.exact-1e-9 || got > tt.upper+1e-9 {
+				t.Errorf("ExchangeTest = %.9f, %v, want a value from %.9f to %.9f", got, ok, tt.exact, tt.upper)
+			}
+		})
+	}
 }
 
 // The value is symmetric: the same when the two versions are exchanged.

@@ -142,7 +142,7 @@ func gridCells() []cell {
 			}
 		}
 	}
-	// The shapes that the review of M2 found (docs/adr/0010): 58 cells. The two
+	// The shapes that the review of M2 found (docs/adr/0018): 68 cells. The two
 	// versions have no difference on average in each of them.
 	// Few tasks break (1 to 0) and all others get a little better, with a score
 	// between 0 and 1 and little noise: 24 cells.
@@ -174,6 +174,10 @@ func gridCells() []cell {
 			add(cell{set: "review", tasks: shape.tasks, runsA: r[0], runsB: r[1], mean: shape.mean, kind: "equal", differ: "same"})
 		}
 	}
+	// Each task changes almost fully, with scores that are not 0 or 1: 10 cells.
+	for _, n := range []int{22, 24, 31, 36, 43, 50, 66, 93, 137, 204} {
+		add(cell{set: "review", tasks: n, runsA: 1, runsB: 1, kind: "full", differ: "swapped", continuous: true})
+	}
 	return out
 }
 
@@ -200,6 +204,13 @@ func (c cell) probabilities(rng *rand.Rand) (base, candidate float64) {
 			return 1, 1
 		}
 		return 0, 0
+	case c.kind == "full" && c.continuous:
+		// The two scores are in the last 0.001 before 0 and before 1.
+		low, high := 0.001*rng.Float64(), 1-0.001*rng.Float64()
+		if rng.Float64() < 0.5 {
+			return low, high
+		}
+		return high, low
 	case c.kind == "full":
 		if rng.Float64() < 0.5 {
 			return 0, 1
@@ -447,7 +458,7 @@ func TestGrid(t *testing.T) {
 	for _, c := range all {
 		counts[c.set]++
 	}
-	want := map[string]int{"null": 700, "shifted": 1050, "uneven": 70, "lost": 240, "continuous": 120, "control": 18, "review": 58}
+	want := map[string]int{"null": 700, "shifted": 1050, "uneven": 70, "lost": 240, "continuous": 120, "control": 18, "review": 68}
 	for set, n := range want {
 		if counts[set] != n {
 			t.Fatalf("the set %s has %d cells, want %d", set, counts[set], n)

@@ -71,7 +71,8 @@ def exchange(pairs):
     """The exact test that exchanges the two versions on each task: the share of all
     cases of signs in which the sum of the task differences is as far from 0 as it
     is, or farther. With fractions, and with all sums in a table: not the way of the code.
-    None when the test is not calculated: a score is not 0 or 1 and more than 20 tasks have a difference."""
+    The value is exact. For scores that are not 0 or 1 and more than 20 tasks with a
+    difference, the code rounds to a grid, and its value can be a little above this one."""
     from fractions import Fraction
 
     def exact(xs):
@@ -79,9 +80,6 @@ def exchange(pairs):
 
     d = [exact(b) - exact(a) for a, b in pairs]
     d = [x for x in d if x != 0]
-    binary = all(x in (0, 1) for a, b in pairs for x in a + b)
-    if not binary and len(d) > 20:
-        return None
     sums = {Fraction(0): Fraction(1)}
     for x in d:
         after = {}

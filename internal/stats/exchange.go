@@ -9,6 +9,12 @@ const (
 	exchangeListTasks = 20
 	// exchangeSteps is the largest number of steps of the sum over all counts.
 	exchangeSteps = 2e7
+	// exchangeGridSteps is the largest number of steps that the largest difference
+	// gets when the differences are rounded to a grid.
+	exchangeGridSteps = 1000
+	// exchangeGridMove is the largest part of the sum of the data by which the
+	// rounding to a grid can move a sum.
+	exchangeGridMove = 0.02
 )
 
 // ExchangeTest returns the probability value of the exact test that exchanges the
@@ -23,12 +29,16 @@ const (
 // have this property when few values of the sum are possible, for example when
 // each task changes fully.
 //
-// ok is false when the value is not calculated: the scores are not all 0 or 1 and
-// more than 20 tasks have a difference, or the sum over all counts needs too many
-// steps. With no task that has a difference, the value is 1.
+// When the scores are not all 0 or 1 and more than 20 tasks have a difference, the
+// differences are rounded to a grid. The value is then not below the exact value,
+// and it can be a little above it.
+//
+// ok is false when the value is not calculated: the sum over all counts needs too
+// many steps, or the grid would be too coarse. With no task that has a difference,
+// the value is 1.
 func ExchangeTest(pairs []Pair) (p float64, ok bool) {
 	if steps, sum, binary := wholeDifferences(pairs); binary {
-		return exchangeCounts(steps, sum)
+		return exchangeCounts(steps, float64(max(sum, -sum)))
 	}
 	var ds []float64
 	for _, pair := range pairs {
@@ -37,9 +47,43 @@ func ExchangeTest(pairs []Pair) (p float64, ok bool) {
 		}
 	}
 	if len(ds) > exchangeListTasks {
-		return 0, false
+		return exchangeGrid(ds)
 	}
 	return exchangeList(ds), true
+}
+
+// exchangeGrid is the test for many differences of any size. Each difference is
+// rounded to a whole number of steps of a grid. The largest difference has 1,000
+// steps, or fewer when 1,000 need too many steps of the sum.
+//
+// The rounding moves a sum by not more than half a step for each task. So each
+// case that is as far from 0 as the data in exact numbers is not nearer than "far"
+// below, and the value is not below the exact value. When this move is more than
+// 2% of the sum of the data, the grid is too coarse and the value is not calculated.
+func exchangeGrid(ds []float64) (p float64, ok bool) {
+	largest, sum, sizes := 0.0, 0.0, 0.0
+	for _, d := range ds {
+		largest = max(largest, math.Abs(d))
+		sum += d
+		sizes += math.Abs(d)
+	}
+	n := float64(len(ds))
+	// The sum of the rounded differences is not above grid x sizes / largest + n / 2
+	// steps, and exchangeCounts needs n times that number of steps.
+	grid := min(exchangeGridSteps, math.Floor((exchangeSteps/n-n/2)*largest/sizes))
+	if grid < 1 {
+		return 0, false
+	}
+	step := largest / grid
+	move := n / 2
+	if move > exchangeGridMove*math.Abs(sum)/step {
+		return 0, false
+	}
+	steps := make([]int64, len(ds))
+	for i, d := range ds {
+		steps[i] = int64(math.Round(math.Abs(d) / step))
+	}
+	return exchangeCounts(steps, math.Abs(sum)/step-move)
 }
 
 // wholeDifferences gives the differences of the tasks as whole numbers of one
@@ -86,11 +130,12 @@ func gcd(a, b int64) int64 {
 	return a
 }
 
-// exchangeCounts is the test for differences that are whole numbers of one step.
-// The sum with exchanged signs is 2 x W minus the total, where W is the sum of the
-// tasks that keep their sign. The loop makes the distribution of W, one task at a
-// time: each task is in W with probability 1/2.
-func exchangeCounts(steps []int64, sum int64) (p float64, ok bool) {
+// exchangeCounts is the test for differences that are whole numbers of one step:
+// the probability that the sum with exchanged signs is as far from 0 as far, or
+// farther. The sum with exchanged signs is 2 x W minus the total, where W is the
+// sum of the tasks that keep their sign. The loop makes the distribution of W, one
+// task at a time: each task is in W with probability 1/2.
+func exchangeCounts(steps []int64, far float64) (p float64, ok bool) {
 	var total int64
 	for _, s := range steps {
 		total += s
@@ -111,9 +156,11 @@ func exchangeCounts(steps []int64, sum int64) (p float64, ok bool) {
 		}
 		reach += s
 	}
-	far := max(sum, -sum)
+	// A sum that is equal to far in exact numbers can be smaller in the computer
+	// by a rounding error. The tolerance counts such a sum as equal.
+	far *= 1 - 1e-9
 	for w, q := range prob {
-		if t := 2*int64(w) - total; t >= far || -t >= far {
+		if t := float64(2*int64(w) - total); t >= far || -t >= far {
 			p += q
 		}
 	}

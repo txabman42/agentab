@@ -44,9 +44,12 @@ The reason: the interval comes from a normal approximation. When few values of t
 How agentab calculates it (`internal/stats/exchange.go`):
 
 - When all scores are 0 or 1, the task differences are whole numbers of one common step. The test counts the cases for each possible sum, so it is exact for each number of tasks.
-- When a score is between 0 and 1, the test makes the list of all cases. This is possible for 20 tasks with a difference or fewer.
+- When a score is between 0 and 1 and 20 tasks or fewer have a difference, the test makes the list of all cases.
+- When a score is between 0 and 1 and more than 20 tasks have a difference, the test rounds each difference to a grid and counts the cases for each possible sum. The largest difference has 1,000 steps, or fewer when 1,000 steps need more than 20 million steps of the sum. The rounding moves a sum by not more than half a step for each task, and the test moves the sum of the data nearer to 0 by that amount. So the value is not below the exact value.
 - A known limit for a sum of values with a random sign (Hoeffding) is `2 x exp(-sum^2 / (2 x sum of squares))`. When this limit is 0.05 or less, the test is confirmed with no more calculation.
-- When the test cannot be calculated (a score between 0 and 1, more than 20 tasks with a difference, and the limit above 0.05), the interval decides alone.
+- When the test cannot be calculated, the interval decides alone. This occurs when the count needs more than 20 million steps (scores of 0 and 1 with very different numbers of runs for the tasks), or when the grid would move the sum of the data by more than 2% (for tasks that each change fully with scores that are not 0 or 1: more than about 300 tasks). By the exact calculation for tasks that each change fully, the interval alone does not hold 0 in not more than 5.84% of the cases for 142 tasks or more, and in not more than 5.54% for more than 447 tasks.
+
+The first form of the test made no calculation for scores between 0 and 1 with more than 20 tasks that differ. A check by the builder after the review found a shape above the limit for that form: tasks that each change almost fully, with scores that are not 0 or 1. With 31 tasks the rate was 7.1%. That shape is now in the grid ([ADR 0018](0018-the-changes-after-the-review-of-m2.md)).
 
 The test is a second condition. It is not the interval, and the output shows only the interval. The test alone is not sufficient: it is valid when the differences are symmetric around 0, and the grid has cells where they are not (few tasks break and many get a little better). In those cells the interval keeps the limit.
 
@@ -112,7 +115,7 @@ The Wilson range of the first form is not in the method now. The review found th
 
 ### The method of this decision in the tests of the repository
 
-`make prove` runs all 2,256 cells through the function that the command uses, with a seed constant that is different from the constant of the scratch program. Result (10,000 comparisons for each cell):
+`make prove` runs all 2,266 cells through the function that the command uses, with a seed constant that is different from the constant of the scratch program. Result (10,000 comparisons for each cell):
 
 | Claim | Cells | Above the limit | Highest rate |
 |---|---|---|---|
@@ -120,7 +123,7 @@ The Wilson range of the first form is not in the method now. The review found th
 | C1, the differences cancel without symmetry | 70 | 0 | 4.20% |
 | C1, lost runs | 240 | 0 | 4.79% |
 | C1, continuous score | 120 | 0 | 4.38% |
-| C1, the shapes of the review of M2 | 58 | 0 | 4.38% |
+| C1, the shapes of the review of M2 | 68 | 0 | 4.38% |
 | C7, change of the environment, with a control | 18 | 0 | 4.18% |
 | C2, the interval does not hold the true difference | 1,050 | 0 | 5.19% |
 | C3, `not different` with a shift of 0.05 or 0.10 | 700 | 0 | 1.77% |
@@ -155,7 +158,7 @@ The cause is not a detail of one formula. A sample of 100 tasks does not have on
 - The interval is wider than the interval of the reference script, and its centre is nearer to 0 than the difference. For the first pair of versions of the public results, the reference gives +9.0 points with +1.1 to +16.9. [`validation/README.md`](../../validation/README.md) has the numbers of agentab.
 - agentab is more careful than the planned rate of 5%. In the cells of the grid with no difference, `better` or `worse` comes in 1.9% of the comparisons with 100 tasks and in 3.4% with 400 tasks (the mean of the 140 cells of the main set for each number of tasks). On the public results: 1.3% and 1.8% ([`validation/README.md`](../../validation/README.md)).
 - With fewer than about 100 tasks, the verdict `better` or `worse` needs a large difference. With 100 tasks and a true difference of 10 points, agentab gives `better` or `worse` in 73% of the comparisons of the grid (the mean of 70 cells). With 50 tasks: 33%. With 20 tasks: 2.5%. With 10 tasks: 0.2%.
-- One comparison of 400 tasks with 10 runs for each version takes 0.09 milliseconds (`go test -bench New400 -run '^$' ./internal/compare/`, on the machine of the development).
+- One comparison of 400 tasks with 10 runs for each version takes 0.09 milliseconds (`go test -bench New400 -run '^$' ./internal/compare/`, on the machine of the development). When the exact test is calculated with a grid, it adds not more than about 6 milliseconds (measured for 24 to 300 tasks that each change almost fully).
 - The interval is for scores from 0 to 1 (ADR 0004). The added tasks have a difference of +1 and -1, the largest that is possible, so the interval is careful for scores between 0 and 1 with little noise.
 - For scores between 0 and 1, the exact test runs only for 20 tasks with a difference or fewer, or when the known limit confirms the interval. For more tasks the interval decides alone. The cells of the grid with a continuous score keep the limit (4.38%).
 - The method was selected with the grid and with the shapes of the review. The check on real results is in `validation/`, and the check on a second data set is the work of the next milestone.

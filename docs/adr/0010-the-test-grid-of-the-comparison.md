@@ -33,7 +33,7 @@ The populations are those of the check that found the case. The mirror case (few
 
 The count for C1 is: **the interval, from the runs with a score, does not hold 0.** This is the verdict `better` or `worse` when no margin is set and before the rule for lost runs applies.
 
-[ADR 0018](0018-the-changes-after-the-review-of-m2.md) changed this count after the verdict got a second condition: the count is the verdict with no margin, before the rule for lost runs. It also added 58 cells to the grid.
+[ADR 0018](0018-the-changes-after-the-review-of-m2.md) changed this count after the verdict got a second condition: the count is the verdict with no margin, before the rule for lost runs. It also added 68 cells to the grid.
 
 Reasons:
 
@@ -78,7 +78,7 @@ Why the limit has this form:
 
 ## Consequences
 
-- The grid of the comparison has 2,198 cells: 700 and 1,050 in the main sets, 70 in the new set, 240 with lost runs, 120 with a continuous score, and 18 with a change of the environment. With the 58 cells of ADR 0018 it has 2,256.
+- The grid of the comparison has 2,198 cells: 700 and 1,050 in the main sets, 70 in the new set, 240 with lost runs, 120 with a continuous score, and 18 with a change of the environment. With the 68 cells of ADR 0018 it has 2,266.
 - A method is selected only if it passes the new set too.
 - The share "3 points or more" has no limit for "too high" where few tasks show noise. The README and ADR 0006 state that it is too high there.
 - If the test of C11 fails with this limit, the limit does not change. The owner decides what the report shows.
