@@ -230,3 +230,35 @@ func TestReadFilesInspect(t *testing.T) {
 		}
 	})
 }
+
+// A log can come from a different person, or it can be damaged. A number in it
+// must not stop the program or use all memory. These logs are the real log
+// all-pass.json with one changed number, which the test changes here.
+func TestInspectReaderRefusesAWrongNumberOfEpochs(t *testing.T) {
+	log, err := os.ReadFile(filepath.Join("testdata", "inspect", "all-pass.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	const field = `"epochs": 1,`
+	if strings.Count(string(log), field) != 1 {
+		t.Fatalf("all-pass.json does not have the text %s one time", field)
+	}
+	tests := []struct {
+		name   string
+		epochs string
+		want   string
+	}{
+		{name: "a negative number", epochs: "-5", want: `"epochs"`},
+		{name: "a number that is too large for the memory", epochs: "4000000000", want: "epochs"},
+		{name: "more planned runs than agentab accepts", epochs: "900000", want: "not in the file"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			changed := strings.Replace(string(log), field, `"epochs": `+tt.epochs+`,`, 1)
+			_, err := ReadFile(writeFile(t, "log.json", changed))
+			if err == nil || !strings.Contains(err.Error(), tt.want) || !strings.Contains(err.Error(), "log.json") {
+				t.Errorf("error = %v, want an error that names the file and contains %q", err, tt.want)
+			}
+		})
+	}
+}

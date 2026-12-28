@@ -131,15 +131,22 @@ func readInspect(r io.Reader, file *File) error {
 	}
 
 	// The runs that the eval planned: each sample of the dataset, one time for each epoch.
+	// The numbers come from the file, so they are checked before they are used.
+	if eval.Config.Epochs < 0 || eval.Config.Epochs > maxAbsent {
+		return fmt.Errorf(`: the log has "epochs": %d. The number of epochs must be from 0 to %d`, eval.Config.Epochs, maxAbsent)
+	}
 	tasks := make([]string, 0, len(eval.Dataset.SampleIDs))
 	for _, id := range eval.Dataset.SampleIDs {
 		tasks = append(tasks, inspectID(id))
 	}
-	numbers := make([]int, 0, eval.Config.Epochs)
+	var numbers []int
 	for epoch := 1; epoch <= eval.Config.Epochs; epoch++ {
 		numbers = append(numbers, epoch)
 	}
-	file.Runs = addAbsent(runs, tasks, numbers)
+	var err error
+	if file.Runs, err = addAbsent(runs, tasks, numbers); err != nil {
+		return fmt.Errorf(": the samples and the epochs that the log gives for the eval: %w", err)
+	}
 	file.Eval, file.Model = eval.Task, eval.Model
 
 	absent := len(file.Runs) - len(runs)

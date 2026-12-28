@@ -35,6 +35,8 @@ The facts below come from the log schema of Inspect AI 0.3.298 (`inspect log sch
 
 **The reader reads one sample at a time**, because a log can be large.
 
+**The numbers in a log are checked before they are used.** A log is a file that can come from a different person. A number of epochs below 0 is an error. More than 1,000,000 planned runs that are not in the log are an error ([ADR 0004](0004-the-plain-format.md) has the same limit).
+
 ## What was checked with the real runner
 
 - With `limit=3` on a dataset of 5 samples, `eval.dataset.sample_ids` has the 3 samples that the eval used, and `eval.dataset.samples` is 5. Thus `sample_ids` is the correct list of the planned samples.

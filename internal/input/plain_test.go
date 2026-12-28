@@ -1,6 +1,7 @@
 package input
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -178,5 +179,34 @@ func TestReadFileThatDoesNotExist(t *testing.T) {
 	_, err := ReadFile(filepath.Join(t.TempDir(), "nothing.jsonl"))
 	if err == nil || !strings.Contains(err.Error(), "nothing.jsonl") {
 		t.Errorf("error = %v, want an error that names the file", err)
+	}
+}
+
+// A user can use "run" for the number of the line by mistake. Then each task
+// lacks almost all run numbers, and the number of runs that are not in the file
+// grows with the square of the number of lines. agentab must stop with an error
+// and must not use all memory.
+func TestReadFileRunNumbersThatAreNotRunNumbers(t *testing.T) {
+	var content strings.Builder
+	for i := range 2000 {
+		fmt.Fprintf(&content, `{"task": "t%d", "run": %d, "score": 1}`+"\n", i, i)
+	}
+	_, err := ReadFile(writeFile(t, "runs.jsonl", content.String()))
+	if err == nil {
+		t.Fatal("ReadFile gave no error")
+	}
+	for _, want := range []string{"runs.jsonl", "2000 tasks", "2000 different run numbers", `"run"`} {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("error = %q, want it to contain %q", err, want)
+		}
+	}
+}
+
+// A plain line is short. A line with no end must not use all memory.
+func TestReadFileLineThatIsTooLong(t *testing.T) {
+	content := `{"task": "a", "score": 1}` + "\n" + `{"task": "b", "notes": "` + strings.Repeat("x", 2<<20) + `", "score": 1}` + "\n"
+	_, err := ReadFile(writeFile(t, "runs.jsonl", content))
+	if err == nil || !strings.Contains(err.Error(), "runs.jsonl, line 2") || !strings.Contains(err.Error(), "longer than") {
+		t.Errorf("error = %v, want an error that names runs.jsonl, line 2 and says that the line is too long", err)
 	}
 }

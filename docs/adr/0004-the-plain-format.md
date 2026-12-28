@@ -27,6 +27,7 @@ More rules:
 - **Without `run`**, each line of a task is one more run, in the order of the file. agentab then cannot see a run that is not in the file.
 - A field that agentab does not know is ignored. An empty line is ignored. The mark for UTF-8 at the start of a file is accepted.
 - These are errors, with the name of the file and the number of the line: a line that is not one JSON object, a field that is missing or has the wrong type, a file with no runs, and a file that is not UTF-8 text.
+- **Two limits keep a wrong file from using all memory.** A line is not longer than 1 MiB. Not more than 1,000,000 runs of one file can be "not in the file". A file above a limit is an error. The second limit also finds a common mistake: `run` used as the number of the line. Then each task lacks almost all run numbers.
 
 ## Consequences
 

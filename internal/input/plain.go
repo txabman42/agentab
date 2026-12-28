@@ -10,6 +10,10 @@ import (
 	"math"
 )
 
+// maxLine is the largest number of bytes in one line of a plain file. A line
+// with one run is short. The limit keeps a file with no line ends from using all memory.
+const maxLine = 1 << 20
+
 // readPlain reads the plain format: one JSON object for each run, one for each line.
 // An error starts with ", line N: " or ": ", so that the caller can put the name of
 // the file before it.
@@ -19,13 +23,11 @@ func readPlain(r io.Reader) ([]Run, error) {
 		firstLine  = make(map[runKey]int) // the line of each run that has a number
 		numbered   bool                   // the lines of the file have the field "run"
 		lineNumber int
-		br         = bufio.NewReader(r)
+		lines      = bufio.NewScanner(r)
 	)
-	for {
-		line, readErr := br.ReadBytes('\n')
-		if readErr != nil && !errors.Is(readErr, io.EOF) {
-			return nil, fmt.Errorf(": cannot read the file: %w", readErr)
-		}
+	lines.Buffer(make([]byte, 0, 64<<10), maxLine)
+	for lines.Scan() {
+		line := lines.Bytes()
 		lineNumber++
 		if len(bytes.TrimSpace(line)) > 0 {
 			run, err := parseLine(line)
@@ -49,12 +51,19 @@ func readPlain(r io.Reader) ([]Run, error) {
 			}
 			runs = append(runs, run)
 		}
-		if readErr != nil {
-			break
-		}
+	}
+	if err := lines.Err(); errors.Is(err, bufio.ErrTooLong) {
+		return nil, fmt.Errorf(", line %d: the line is longer than %d bytes. A plain file has one short JSON object for each line",
+			lineNumber+1, maxLine)
+	} else if err != nil {
+		return nil, fmt.Errorf(": cannot read the file: %w", err)
 	}
 	if numbered {
-		runs = addAbsent(runs, nil, nil)
+		var err error
+		if runs, err = addAbsent(runs, nil, nil); err != nil {
+			return nil, fmt.Errorf(`: %w. The field "run" must be the number of the run of a task in this file `+
+				`(0, 1, 2, and so on), not the number of the line. If the file has no such number, remove "run"`, err)
+		}
 	}
 	return runs, nil
 }

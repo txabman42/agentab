@@ -16,6 +16,11 @@ import (
 // NoNumber is the value of Run.Number when the file gives no number for the run.
 const NoNumber = -1
 
+// maxAbsent is the largest number of runs that are not in a file, for one file.
+// A file is not trusted: without a limit, a wrong number in a file could make
+// agentab use all memory.
+const maxAbsent = 1_000_000
+
 // Run is one execution of one task by one version.
 type Run struct {
 	// Task is the identifier of the task.
@@ -194,7 +199,8 @@ type runKey struct {
 // addAbsent adds a lost run for each planned run that is not in runs.
 // A run is planned when its task is in tasks or in runs, and its number is in
 // numbers or is the number of a run in runs. The order of the result is fixed.
-func addAbsent(runs []Run, tasks []string, numbers []int) []Run {
+// It gives an error when more than maxAbsent runs are not in runs.
+func addAbsent(runs []Run, tasks []string, numbers []int) ([]Run, error) {
 	have := make(map[runKey]bool, len(runs))
 	seenTask := make(map[string]bool)
 	seenNumber := make(map[int]bool)
@@ -223,6 +229,11 @@ func addAbsent(runs []Run, tasks []string, numbers []int) []Run {
 	for _, number := range numbers {
 		addNumber(number)
 	}
+	// The division makes the comparison safe for large numbers.
+	if len(allNumbers) > 0 && len(allTasks) > (maxAbsent+len(have))/len(allNumbers) {
+		return nil, fmt.Errorf("%d tasks and %d different run numbers give more than %d runs that are not in the file",
+			len(allTasks), len(allNumbers), maxAbsent)
+	}
 	for _, task := range allTasks {
 		for _, number := range allNumbers {
 			if !have[runKey{task, number}] {
@@ -230,5 +241,5 @@ func addAbsent(runs []Run, tasks []string, numbers []int) []Run {
 			}
 		}
 	}
-	return runs
+	return runs, nil
 }
