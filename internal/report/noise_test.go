@@ -72,6 +72,21 @@ func TestNoiseTextWords(t *testing.T) {
 			want:   []string{"  warning      see\n               " + strings.Repeat("x", 100) + "\n               now\n"},
 		},
 	}
+	tests = append(tests, struct {
+		name    string
+		report  noise.Report
+		want    []string
+		wantNot []string
+	}{
+		// A result file can come from a different person. Its text must not control the terminal.
+		name: "control characters from a file are written in their escaped form",
+		report: noise.Report{
+			Tasks: 3, MinRuns: 2, MaxRuns: 2, Numbers: enough,
+			Agent: "refund\x1b[31m", Version: "v1\r\nfake line\x07", Warnings: []string{"file\x1b]0;title\x07.jsonl has a note\u202e"},
+		},
+		want:    []string{`agent        refund\x1b[31m`, `version      v1\r\nfake line\a`, `file\x1b]0;title\a.jsonl has a note\u202e`},
+		wantNot: []string{"\x1b", "\r", "\x07", "\u202e", "\nfake"},
+	})
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			var out bytes.Buffer

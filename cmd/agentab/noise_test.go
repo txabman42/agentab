@@ -171,3 +171,17 @@ func TestNoiseOptions(t *testing.T) {
 		})
 	}
 }
+
+// A name of a file can come from a folder of a different person. The error
+// message must not send its control characters to the terminal.
+func TestNoiseErrorHasNoControlCharacters(t *testing.T) {
+	var stdout, stderr bytes.Buffer
+	code := run([]string{"noise", "no\x1b[31msuch\afile.jsonl"}, &stdout, &stderr)
+	if code != exitError {
+		t.Errorf("exit code = %d, want %d", code, exitError)
+	}
+	want := `agentab noise: no\x1b[31msuch\afile.jsonl: cannot open the file: no such file or directory` + "\n"
+	if stderr.String() != want {
+		t.Errorf("stderr = %q, want %q", stderr.String(), want)
+	}
+}

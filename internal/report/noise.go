@@ -7,7 +7,9 @@ import (
 	"fmt"
 	"io"
 	"math"
+	"strconv"
 	"strings"
+	"unicode"
 
 	"github.com/txabman42/agentab/internal/noise"
 )
@@ -22,7 +24,7 @@ const textWidth = 72
 func NoiseText(w io.Writer, r noise.Report) error {
 	var b strings.Builder
 	line := func(name, text string) {
-		fmt.Fprintf(&b, "  %-*s%s\n", label, name, text)
+		fmt.Fprintf(&b, "  %-*s%s\n", label, name, Printable(text))
 	}
 	b.WriteString("\n")
 	if r.Agent != "" {
@@ -104,6 +106,29 @@ func lostText(r noise.Report) string {
 		text += fmt.Sprintf(" (%d of them are not in their file)", r.AbsentRuns)
 	}
 	return text
+}
+
+// Printable returns text with each character that is not printable in its
+// escaped form. Text from a result file (the agent, the version, a name) can
+// come from a different person, and it must not control the terminal.
+func Printable(text string) string {
+	if strings.IndexFunc(text, notPrintable) < 0 {
+		return text
+	}
+	var b strings.Builder
+	for _, r := range text {
+		if notPrintable(r) {
+			quoted := strconv.QuoteRune(r)
+			b.WriteString(quoted[1 : len(quoted)-1])
+			continue
+		}
+		b.WriteRune(r)
+	}
+	return b.String()
+}
+
+func notPrintable(r rune) bool {
+	return !unicode.IsPrint(r)
 }
 
 // wrap divides text into lines of not more than width characters. It divides

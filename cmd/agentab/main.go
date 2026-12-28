@@ -65,17 +65,17 @@ func run(args []string, stdout, stderr io.Writer) int {
 func runNoise(args []string, stdout, stderr io.Writer) int {
 	files, format, err := noiseArgs(args)
 	if err != nil {
-		_, _ = fmt.Fprintf(stderr, "agentab noise: %v\n%s", err, noiseUsage)
+		_, _ = fmt.Fprintf(stderr, "agentab noise: %s\n%s", report.Printable(err.Error()), noiseUsage)
 		return exitError
 	}
 	results, err := input.ReadFiles(files)
 	if err != nil {
-		_, _ = fmt.Fprintf(stderr, "agentab noise: %v\n", err)
+		_, _ = fmt.Fprintf(stderr, "agentab noise: %s\n", report.Printable(err.Error()))
 		return exitError
 	}
 	rep, err := noise.New(results)
 	if err != nil {
-		_, _ = fmt.Fprintf(stderr, "agentab noise: %v\n", err)
+		_, _ = fmt.Fprintf(stderr, "agentab noise: %s\n", report.Printable(err.Error()))
 		return exitError
 	}
 	write := report.NoiseText
