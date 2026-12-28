@@ -1,0 +1,141 @@
+package input
+
+import (
+	"bufio"
+	"bytes"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"math"
+)
+
+// readPlain reads the plain format: one JSON object for each run, one for each line.
+// An error starts with ", line N: " or ": ", so that the caller can put the name of
+// the file before it.
+func readPlain(r io.Reader) ([]Run, error) {
+	var (
+		runs       []Run
+		firstLine  = make(map[runKey]int) // the line of each run that has a number
+		numbered   bool                   // the lines of the file have the field "run"
+		lineNumber int
+		br         = bufio.NewReader(r)
+	)
+	for {
+		line, readErr := br.ReadBytes('\n')
+		if readErr != nil && !errors.Is(readErr, io.EOF) {
+			return nil, fmt.Errorf(": cannot read the file: %w", readErr)
+		}
+		lineNumber++
+		if len(bytes.TrimSpace(line)) > 0 {
+			run, err := parseLine(line)
+			if err != nil {
+				return nil, fmt.Errorf(", line %d: %w", lineNumber, err)
+			}
+			if len(runs) == 0 {
+				numbered = run.Number != NoNumber
+			}
+			if numbered != (run.Number != NoNumber) {
+				return nil, fmt.Errorf(`, line %d: some lines have the field "run" and some do not. `+
+					`Give "run" on all lines of a file or on none`, lineNumber)
+			}
+			if numbered {
+				key := runKey{run.Task, run.Number}
+				if first, ok := firstLine[key]; ok {
+					return nil, fmt.Errorf(", line %d: run %d of task %q is in the file two times (the first time on line %d)",
+						lineNumber, run.Number, run.Task, first)
+				}
+				firstLine[key] = lineNumber
+			}
+			runs = append(runs, run)
+		}
+		if readErr != nil {
+			break
+		}
+	}
+	if numbered {
+		runs = addAbsent(runs, nil, nil)
+	}
+	return runs, nil
+}
+
+// parseLine reads one line of the plain format.
+func parseLine(line []byte) (Run, error) {
+	dec := json.NewDecoder(bytes.NewReader(line))
+	var fields map[string]json.RawMessage
+	if err := dec.Decode(&fields); err != nil || fields == nil {
+		return Run{}, errors.New("the line is not a JSON object")
+	}
+	if dec.More() {
+		return Run{}, errors.New("the line has more than one JSON value. Write one JSON object for each line")
+	}
+
+	run := Run{Number: NoNumber}
+	var err error
+	if run.Task, err = textField(fields, "task"); err != nil {
+		return Run{}, err
+	}
+	if _, ok := fields["task"]; !ok {
+		return Run{}, errors.New(`the field "task" is missing`)
+	}
+	if run.Task == "" {
+		return Run{}, errors.New(`the field "task" is empty`)
+	}
+	if run.Agent, err = textField(fields, "agent"); err != nil {
+		return Run{}, err
+	}
+	if run.Version, err = textField(fields, "version"); err != nil {
+		return Run{}, err
+	}
+	if raw, ok := fields["lost"]; ok {
+		if err := json.Unmarshal(raw, &run.Lost); err != nil || isNull(raw) {
+			return Run{}, errors.New(`the field "lost" must be true or false`)
+		}
+	}
+	if raw, ok := fields["run"]; ok {
+		var number float64
+		if err := json.Unmarshal(raw, &number); err != nil || isNull(raw) ||
+			number < 0 || number != math.Trunc(number) || number > math.MaxInt32 {
+			return Run{}, errors.New(`the field "run" must be a whole number, 0 or larger`)
+		}
+		run.Number = int(number)
+	}
+
+	raw, hasScore := fields["score"]
+	hasScore = hasScore && !isNull(raw)
+	switch {
+	case run.Lost && hasScore:
+		return Run{}, errors.New(`the line has a "score" and also "lost": true. A lost run has no score. ` +
+			`If the run has a score, remove "lost"`)
+	case run.Lost:
+		return run, nil
+	case !hasScore:
+		return Run{}, errors.New(`the field "score" is missing. A line needs a "score", or "lost": true`)
+	}
+	if err := json.Unmarshal(raw, &run.Score); err != nil {
+		return Run{}, errors.New(`the field "score" must be a number`)
+	}
+	if run.Score < 0 || run.Score > 1 {
+		return Run{}, fmt.Errorf(`the field "score" is %v. A score must be from 0 to 1. `+
+			`Use 1 and 0 for pass and fail, and divide a score with a different range by its maximum`, run.Score)
+	}
+	return run, nil
+}
+
+// textField returns the value of a field that must be a text, or "" if the line does not have the field.
+func textField(fields map[string]json.RawMessage, name string) (string, error) {
+	raw, ok := fields[name]
+	if !ok {
+		return "", nil
+	}
+	var text string
+	if err := json.Unmarshal(raw, &text); err != nil || isNull(raw) {
+		return "", fmt.Errorf("the field %q must be a text in quotation marks", name)
+	}
+	return text, nil
+}
+
+// isNull reports if a JSON value is null.
+func isNull(raw json.RawMessage) bool {
+	return bytes.Equal(bytes.TrimSpace(raw), []byte("null"))
+}
