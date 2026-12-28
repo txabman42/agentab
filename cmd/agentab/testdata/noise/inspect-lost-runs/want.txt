@@ -1,0 +1,13 @@
+
+  tasks        1, 3 runs with a score for each task
+  not used     2 tasks have one run with a score
+  lost runs    7 runs have no score and are not used (3 of them are not in their file)
+  pass rate    66.7%
+  noise        two runs differ on 67% of the tasks
+               100% of the tasks pass in some runs and fail in others
+  note         Only 1 task has different scores between runs. That is too few to give
+               the size of the noise. Use more runs for each task, or more tasks.
+  warning      stopped.json: the log has the status "error", so the eval did not come
+               to its end. 3 runs that the eval planned are not in the log. They are
+               counted as lost runs
+

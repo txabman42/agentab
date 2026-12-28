@@ -1,0 +1,2 @@
+agentab noise: warning: stopped.json: the log has the status "error", so the eval did not come to its end. 3 runs that the eval planned are not in the log. They are counted as lost runs
+agentab noise: no task has two runs with a score (1 task has one run with a score, 2 tasks have no run with a score). The noise needs two runs or more for each task. Give the files of two executions or more of the same tasks, or one file with two runs or more for each task

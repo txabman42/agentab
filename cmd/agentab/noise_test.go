@@ -6,6 +6,7 @@ import (
 	"flag"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -31,6 +32,48 @@ func golden(t *testing.T, file, got string) {
 	}
 }
 
+// enter makes the folder of one case in testdata/noise the working folder, and
+// returns its full path for the golden files.
+//
+// A case that reads logs of Inspect AI runs in a temporary folder. The files of
+// the case and the named logs of internal/input/testdata/inspect (files from the
+// real runner) are copied into it, so that the repository has each log one time.
+func enter(t *testing.T, name string, logs []string) string {
+	t.Helper()
+	dir, err := filepath.Abs(filepath.Join("testdata", "noise", name))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(logs) == 0 {
+		t.Chdir(dir)
+		return dir
+	}
+	work := t.TempDir()
+	copyFile := func(from string) {
+		data, err := os.ReadFile(from) //nolint:gosec // The test reads its own files.
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(work, filepath.Base(from)), data, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, log := range logs {
+		copyFile(filepath.Join("..", "..", "internal", "input", "testdata", "inspect", log))
+	}
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, entry := range entries {
+		if !strings.HasPrefix(entry.Name(), "want.") {
+			copyFile(filepath.Join(dir, entry.Name()))
+		}
+	}
+	t.Chdir(work)
+	return dir
+}
+
 // TestNoiseReport runs the noise command on the files of each folder in
 // testdata/noise and compares the text and the JSON with the golden files.
 //
@@ -53,13 +96,31 @@ func golden(t *testing.T, file, got string) {
 // 2 x variance / 4 is 0.583333, the square root is 0.763763.
 // 2.801585 x 0.763763 / 10 = 21.4 points. Divided by the square root of 2: 15.1 points.
 //
+// The golden text of the case "inspect-and-plain" was also written by hand first.
+// The tables of make_logs.py and the plain file give three runs for each task:
+//
+//	t01: 1 1 0   t02: 1 0 1   t03: 0 0 1   t04: 1 0 1
+//
+// Pass rate: (2/3 + 2/3 + 1/3 + 2/3) / 4 = 58.3%. Two runs differ: 2 of 3 pairs for each task = 67%.
+// One run against one run: the difference of each task is -1, 0, or +1 with a probability of 1/3 each.
+// Of the 81 cases for four tasks, the sum is 0 in 19, so 62 / 81 = 77% have 3 points or more.
+// |S| is 3 or less in 79 of 81 cases (97.5%) and 2 or less in 71 (87.7%): the 95% size is 3 tasks = 75.0 points.
+// Smallest change: each variance is 1/3. The sum of 2 x variance / 3 is 8/9, the square root is 0.942809.
+// 2.801585 x 0.942809 / 4 = 66.0 points. Divided by the square root of 2: 46.7 points.
+//
+// The three other cases with logs of Inspect AI have too little variation for a size:
+// "inspect" (t01: 1 1, t02: 1 0, t03: 0 0, t04: 1 0) has a pass rate of 50.0% and 2 of 4 tasks differ;
+// "inspect-epochs" (t01: 1 1 1, t02: 1 0 1, t03: 0 0 0, t04: 0 1 0) has 50.0% and (2/3 + 2/3) / 4 = 33%;
+// "inspect-lost-runs" uses only t01 (1 0 from the first log, 1 from the second): 66.7% and 67%.
+//
 // The numbers of the other golden files come from the code. The script
 // testdata/noise/check.py calculates them again in a different way (a list of
 // all cases, with exact fractions) and compares them with the files want.json.
 // Run it after each update of a golden file: python3 -I -B check.py
 func TestNoiseReport(t *testing.T) {
 	tests := []struct {
-		name  string // the folder in testdata/noise
+		name  string   // the folder in testdata/noise
+		logs  []string // logs of Inspect AI from internal/input/testdata/inspect
 		files []string
 	}{
 		{name: "normal", files: []string{"run1.jsonl", "run2.jsonl", "run3.jsonl", "run4.jsonl"}},
@@ -71,17 +132,22 @@ func TestNoiseReport(t *testing.T) {
 		{name: "different-tasks", files: []string{"run1.jsonl", "run2.jsonl"}},
 		{name: "same-content", files: []string{"run1.jsonl", "copy.jsonl", "run2.jsonl"}},
 		{name: "agent-and-version", files: []string{"run1.jsonl", "run2.jsonl"}},
+		// Logs of Inspect AI. The tables in make_logs.py give the scores.
+		{name: "inspect", logs: []string{"execution-1.json", "execution-2.json"}, files: []string{"execution-1.json", "execution-2.json"}},
+		{name: "inspect-epochs", logs: []string{"epochs.json"}, files: []string{"epochs.json"}},
+		{name: "inspect-and-plain", logs: []string{"execution-1.json", "execution-2.json"}, files: []string{"execution-1.json", "execution-2.json", "run3.jsonl"}},
+		{name: "inspect-lost-runs", logs: []string{"sample-errors.json", "stopped.json"}, files: []string{"sample-errors.json", "stopped.json"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			t.Chdir(filepath.Join("testdata", "noise", tt.name))
+			dir := enter(t, tt.name, tt.logs)
 
 			var stdout, stderr bytes.Buffer
 			code := run(append([]string{"noise"}, tt.files...), &stdout, &stderr)
 			if code != exitOK || stderr.Len() != 0 {
 				t.Fatalf("text: exit code = %d, stderr = %q, want %d and no error", code, stderr.String(), exitOK)
 			}
-			golden(t, "want.txt", stdout.String())
+			golden(t, filepath.Join(dir, "want.txt"), stdout.String())
 
 			stdout.Reset()
 			code = run(append([]string{"noise", "--format", "json"}, tt.files...), &stdout, &stderr)
@@ -91,7 +157,7 @@ func TestNoiseReport(t *testing.T) {
 			if !json.Valid(stdout.Bytes()) {
 				t.Errorf("the JSON output is not valid JSON:\n%s", stdout.String())
 			}
-			golden(t, "want.json", stdout.String())
+			golden(t, filepath.Join(dir, "want.json"), stdout.String())
 		})
 	}
 }
@@ -101,7 +167,8 @@ func TestNoiseReport(t *testing.T) {
 // golden file.
 func TestNoiseErrors(t *testing.T) {
 	tests := []struct {
-		name string // the folder in testdata/noise
+		name string   // the folder in testdata/noise
+		logs []string // logs of Inspect AI from internal/input/testdata/inspect
 		args []string
 	}{
 		{name: "error-one-run", args: []string{"runs.jsonl"}},
@@ -117,16 +184,21 @@ func TestNoiseErrors(t *testing.T) {
 		{name: "error-no-shared-task", args: []string{"run1.jsonl", "run2.jsonl"}},
 		{name: "error-unknown-format", args: []string{"results.json"}},
 		{name: "error-not-text", args: []string{"results.csv"}},
-		{name: "error-eval-file", args: []string{"log.eval"}},
 		{name: "error-no-such-file", args: []string{"nothing.jsonl"}},
 		{name: "error-no-file", args: nil},
 		{name: "error-format-value", args: []string{"--format", "xml", "runs.jsonl"}},
 		{name: "error-format-no-value", args: []string{"runs.jsonl", "--format"}},
 		{name: "error-unknown-option", args: []string{"--verbose", "runs.jsonl"}},
+		{name: "error-inspect-two-scorers", logs: []string{"two-scorers.json"}, args: []string{"two-scorers.json"}},
+		{name: "error-inspect-value", logs: []string{"value-text.json"}, args: []string{"value-text.json"}},
+		{name: "error-inspect-evals", logs: []string{"execution-1.json", "other-eval.json"}, args: []string{"execution-1.json", "other-eval.json"}},
+		{name: "error-inspect-models", logs: []string{"execution-1.json", "other-model.json"}, args: []string{"execution-1.json", "other-model.json"}},
+		{name: "error-inspect-stopped", logs: []string{"stopped.json"}, args: []string{"stopped.json"}},
+		{name: "error-inspect-eval-format", logs: []string{"default-format.eval"}, args: []string{"default-format.eval"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			t.Chdir(filepath.Join("testdata", "noise", tt.name))
+			dir := enter(t, tt.name, tt.logs)
 
 			var stdout, stderr bytes.Buffer
 			code := run(append([]string{"noise"}, tt.args...), &stdout, &stderr)
@@ -136,7 +208,7 @@ func TestNoiseErrors(t *testing.T) {
 			if stdout.Len() != 0 {
 				t.Errorf("stdout = %q, want it empty", stdout.String())
 			}
-			golden(t, "want.stderr", stderr.String())
+			golden(t, filepath.Join(dir, "want.stderr"), stderr.String())
 		})
 	}
 }

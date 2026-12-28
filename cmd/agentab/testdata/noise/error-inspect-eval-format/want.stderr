@@ -1,0 +1,1 @@
+agentab noise: default-format.eval: the file is a zip archive, not a JSON file. If it is a .eval log of Inspect AI, convert it first: inspect log convert --to json --output-dir DIR FILE

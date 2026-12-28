@@ -75,6 +75,10 @@ func runNoise(args []string, stdout, stderr io.Writer) int {
 	}
 	rep, err := noise.New(results)
 	if err != nil {
+		// A warning can give the cause of the error, for example a runner that stopped.
+		for _, warning := range results.Warnings {
+			_, _ = fmt.Fprintf(stderr, "agentab noise: warning: %s\n", report.Printable(warning))
+		}
 		_, _ = fmt.Fprintf(stderr, "agentab noise: %s\n", report.Printable(err.Error()))
 		return exitError
 	}

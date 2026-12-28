@@ -1,0 +1,1 @@
+agentab noise: value-text.json: task "t01", run 1 (epoch): the score is the text "maybe". agentab reads the values "C" (1), "I" (0), "P" (0.5), and "N" (0) of Inspect AI, a number from 0 to 1, true, and false
