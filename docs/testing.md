@@ -15,7 +15,7 @@ One property is more important than all others. Each change to the code must kee
 "On average" means the mean difference over the kind of work that the tasks are a sample of. There are two ways to have a mean difference of 0, and a test must cover the two:
 
 1. **The versions are equal on each task.**
-2. **The versions differ on single tasks, but the differences cancel.** The candidate is better on some tasks and worse on others.
+2. **The versions differ on single tasks, but the differences cancel.** The candidate is better on some tasks and worse on others. The differences can cancel with symmetry (as many tasks get better as get worse, by the same amount) or without symmetry (few tasks break, and many get a little better). A test must cover the two.
 
 The second case is the one that finds an error that is easy to make: a method that counts each run as if it were a new task. That method passes all tests of the first case, and it gives many false alarms in the second case. The public results show this: in the first case the two methods report a difference in about 5% to 6% of the comparisons. In the second case the method with the task as the unit stays at about 5% to 6%, and the method that counts runs goes up to 19% ([`unit_check_output.txt`](../validation/tau2/unit_check_output.txt)).
 
@@ -35,6 +35,7 @@ If a method cannot keep the invariant for some shape of data, agentab must say `
 | C8 | A reader gives the same runs that the runner wrote. | Files made by the real runner |
 | C9 | The output and the exit codes are stable. | Golden files |
 | C10 | The noise report is right: the size that it gives for "95% of the differences between two single runs are below this" holds for new runs. | Simulation, real data |
+| C11 | The share "3 points or more" that the noise report gives is not too low, and it is correct where the data show the noise well. | Simulation |
 
 ## The test layers
 
@@ -54,7 +55,7 @@ The test makes data where the truth is known, runs the comparison many times, an
 
 #### The grid
 
-The values are fixed here, before a method is selected. A method is selected because it passes the grid. The grid is not changed to fit a method.
+The values are fixed here, before a method is selected. A method is selected because it passes the grid. The grid is not changed to fit a method. [ADR 0010](adr/0010-the-test-grid-of-the-comparison.md) has the changes that were made before the method was selected, with the reasons.
 
 | Dimension | Values |
 |---|---|
@@ -62,8 +63,8 @@ The values are fixed here, before a method is selected. A method is selected bec
 | Runs for each task (baseline / candidate) | 1/1, 2/2, 4/4, 10/10, 4/1, 1/4, 4/2 |
 | Mean score of the baseline (`m`) | 0.05, 0.30, 0.50, 0.90, 0.98 |
 | Types of task | `equal`: each task passes with probability `m`. `mixed`: a share `c = min(m, 1 - m)` of the tasks passes with probability 0.5, a share `m - c/2` always passes, and the others always fail. |
-| How the versions differ | `same`: equal on each task. `swapped`: make a second version with a gap of 0.10, then exchange the two versions on each task with probability 1/2 (true difference 0, but the versions differ on single tasks). `shifted`: a true difference of 0.025, 0.05, or 0.10. |
-| Type of score | 0 and 1; a continuous score (the probability of the task plus normal noise with a standard deviation of 0.15) |
+| How the versions differ | `same`: equal on each task. `swapped`: make a second version with a gap of 0.10, then exchange the two versions on each task with probability 1/2 (true difference 0, but the versions differ on single tasks). `shifted`: a true difference of 0.025, 0.05, or 0.10. `uneven`: the differences cancel without symmetry (true difference 0). Each task is drawn from one of two populations. `break5`: 5% of the tasks go from always pass to always fail, 20% go from always fail to a pass probability of 0.25, 40% always pass, and 35% always fail. `break2`: the same with 2%, 8%, 45%, and 45%. |
+| Type of score | 0 and 1; a continuous score (the probability of the task plus normal noise with a standard deviation of 0.15, limited to the range from 0 to 1) |
 | Lost runs | none; each run lost with probability 0.10 in the two versions; each run lost with probability 0.20 in the candidate only |
 
 How a gap or a shift of size `g` is made: the direction is up if `m` is 0.50 or less, and down if not. For `equal` tasks, the probability of each task moves by `g`. For `mixed` tasks, a share `g` of all tasks changes from always fail to always pass (or the reverse). In the two cases the true difference is exactly `g`.
@@ -76,9 +77,10 @@ The sets of cells:
 |---|---|---|
 | Main, no difference | tasks x runs x mean x types x (`same`, `swapped`), scores 0 and 1, no lost runs: 700 cells | C1 |
 | Main, with a difference | tasks x runs x mean x types x (`shifted` by 0.025, 0.05, 0.10), scores 0 and 1, no lost runs: 1,050 cells | C2, C3 |
+| The differences cancel without symmetry | tasks x runs x (`break5`, `break2`), scores 0 and 1, no lost runs: 70 cells | C1 |
 | Lost runs | tasks x runs (2/2, 4/4, 4/2) x mean (0.30, 0.90) x types x (`same`, `swapped`) x the two cases with lost runs: 240 cells | C1 |
 | Continuous score | tasks x runs (1/1, 4/4, 4/1) x mean (0.30, 0.90) x types x (`same`, `swapped`): 120 cells | C1 |
-| Change of the environment | tasks (50, 100, 400) x runs 4/4 x mean (0.30, 0.90), `equal` tasks, equal versions. The runs of the candidate and of the control have a probability that is higher by 0.03, 0.05, or 0.08 than the runs of the baseline: 18 cells | C7 |
+| Change of the environment | tasks (50, 100, 400) x runs 4/4 x mean (0.30, 0.90), `equal` tasks, equal versions. The runs of the candidate and of the control have a probability that is higher by 0.03, 0.05, or 0.08 than the runs of the baseline. The control has the same number of runs as the candidate: 18 cells | C7 |
 
 #### The limits
 
@@ -86,20 +88,21 @@ Each cell has 10,000 simulated comparisons. A true rate of 5% is then measured w
 
 | Claim | Limit in each cell |
 |---|---|
-| C1 | `better` plus `worse` in not more than 6.0% |
+| C1 | `better` plus `worse` in not more than 6.0%. The count is: the interval, from the runs with a score, does not hold 0. This is the verdict with no margin, before the rule for lost runs. It is the larger number of the two ([ADR 0010](adr/0010-the-test-grid-of-the-comparison.md)) |
 | C2 | An interval that does not hold the true difference in not more than 6.0%. A comparison with no interval (`not known`) does not count as a miss. |
 | C3 | `not different` in not more than 3.2%, in the cells with a shift of 0.05 or 0.10 |
-| C5 | In the cells with 100 tasks, 4/4 runs, and a mean of 0.30 or 0.50: take the median of the number of tasks that agentab gives as necessary to show a change of the size of the margin. Simulate a shift of 0.05 with that number of tasks. The verdict is `better` in 70% to 90% of the comparisons. |
+| C5 | In the cells with 100 tasks, 4/4 runs, a mean of 0.30 or 0.50, and a shift of 0.05 (4 cells): take the median of the number of tasks that agentab gives as necessary to show a change of the size of the margin. Simulate a shift of 0.05 with that number of tasks. The verdict is `better` in 70% to 90% of the comparisons. |
 | C7 | With a control: `better` plus `worse` in not more than 6.0% |
-| C10 | One version, 50 tasks or more, 2, 4, or 10 runs for each task, all values of the mean, the two types of task (90 cells). Count only the comparisons where the report gives the size. A cell with fewer than 1,000 such comparisons has no limit. In each other cell, a new pair of single runs has a difference larger than the reported size in not more than 7.0% of the comparisons, and a difference smaller than the reported size in not more than 97.0%. In the cells with 100 tasks or more and a mean of 0.30 or 0.50, the report gives the size in each comparison. ([ADR 0007](adr/0007-the-limit-of-claim-c10.md), proposed, gives the reason for this text.) |
+| C10 | One version, 50 tasks or more, 2, 4, or 10 runs for each task, all values of the mean, the two types of task (90 cells). Count only the comparisons where the report gives the size. A cell with fewer than 1,000 such comparisons has no limit. In each other cell, a new pair of single runs has a difference larger than the reported size in not more than 7.0% of the comparisons, and a difference smaller than the reported size in not more than 97.0%. In the cells with 100 tasks or more and a mean of 0.30 or 0.50, the report gives the size in each comparison. ([ADR 0007](adr/0007-the-limit-of-claim-c10.md) gives the reason for this text.) |
+| C11 | The cells and the data of C10. Count only the comparisons where the report gives the share "3 points or more". A cell with fewer than 1,000 such comparisons has no limit. The true share of a cell is the share of new pairs of single runs that differ by 3 points or more. The reported share is the mean of the shares in the reports. In each other cell, the reported share is not more than 3.0 points below the true share. In the cells with 100 tasks or more and a mean of 0.30 or 0.50, it is also not more than 3.0 points above the true share. ([ADR 0010](adr/0010-the-test-grid-of-the-comparison.md)) |
 
 Rules for these tests:
 
 - **Fixed seeds.** The seed of a cell comes from one constant and the index of the cell. A simulation test gives the same result each time. A change of the constant is written in the report of the change, with the reason.
-- **A cell near the limit.** If a cell is above its limit, run that cell again with 100,000 comparisons. It passes only if the rate is then not more than 5.5% (C1, C2, C7) or 2.9% (C3). Do not change the seed to pass.
+- **A cell near the limit.** If a cell is above its limit, run that cell again with 100,000 comparisons. It passes only if the rate is then not more than 5.5% (C1, C2, C7) or 2.9% (C3). Do not change the seed to pass: the second run uses the seed of the first run, so its first 10,000 comparisons are the same.
 - **A limit is not changed to make a test pass.** If a cell fails, the method changes, or agentab says `not known` for that shape of data. A change of a limit or of the grid needs an ADR.
 - **`not known` by a rule on the data.** agentab can say `not known` from a property that it can see in the data (for example: fewer than some number of tasks have a difference that is not 0). The rule is in an ADR and in the documents for users. The test output gives the share of `not known` for each cell.
-- **Not too careful.** A method can keep C1 and be of no use, because it almost never gives a verdict. In the cells with 100 or more tasks, a mean of 0.30 or 0.50, and equal numbers of runs, the rate of C1 must be 4.0% to 6.0%, and the share of `not known` by a rule on the data must be 0. C5 is the second guard.
+- **Not too careful.** A method can keep C1 and be of no use, because it almost never gives a verdict. In the cells with 100 or more tasks, a mean of 0.30 or 0.50, equal numbers of runs, and no lost runs, the rate of C1 must be 4.0% to 6.0%, and the share of `not known` by a rule on the data must be 0. C5 is the second guard.
 - **The grid in this document is the grid in the code.** The test output lists each cell with its rates.
 
 ### 3. Real data
