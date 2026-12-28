@@ -1,6 +1,6 @@
 # Design
 
-Status: the `noise` command and the input exist. Their decisions are in [ADR 0002 to 0009](adr/). The owner accepted them on 2026-12-28. The `compare` command is a proposal: its method and its interface are open. The scope is decided ([ADR 0001](adr/0001-scope-ends-at-the-verdict.md)). Each open point is in [Open questions](#open-questions).
+Status: the `noise` command, the `compare` command, and the input exist. The decisions for `noise` and the input are in [ADR 0002 to 0009](adr/). The owner accepted them on 2026-12-28. The decisions for `compare` are in [ADR 0010 to 0017](adr/). They are proposed, and the owner did not accept them yet. The scope is decided ([ADR 0001](adr/0001-scope-ends-at-the-verdict.md)). Each open point is in [Open questions](#open-questions).
 
 The words in this document are defined in [`CONTEXT.md`](../CONTEXT.md).
 
@@ -77,11 +77,14 @@ The fields `agent` and `version` are optional. agentab uses them only to find mi
 | Two logs of a runner for one side have the same run (the same identifier of the runner) | Error |
 | The baseline and the candidate have the same `version` | Warning: this is a comparison of a version with itself |
 | The baseline and the candidate have a different `agent` | Warning: this is a comparison of two agents, not of two versions of one agent |
-| The control and the baseline have a different `version` | Error |
+| The control and the baseline have a different `version`, a different `agent`, or a different model | Error |
+| Two sides are logs of different evals, or have logs with a different scorer | Error |
+| The candidate has the same file, or the same run of a runner, as the version that it is compared with | The verdict is `not known` |
 
 - `agent` is the answer to "which agent is this". It stays the same when the version changes. Any stable name is accepted. A team that has workload identities can use them here, for example a SPIFFE ID such as `spiffe://example.org/ns/support/sa/refund-agent`.
 - `version` is the answer to "which configuration of the agent made this run": the model, the prompts, the tools, and the code. A workload identity does not give this, because it usually stays the same across deployments.
 - In OpenTelemetry terms these are `gen_ai.agent.id` and `gen_ai.agent.version`.
+- [ADR 0014](adr/0014-the-checks-between-the-sides.md) has all checks between the baseline, the candidate, and the control, and the line between an error and `not known`.
 - agentab does not verify an identity. It does not talk to an identity system. A check that a result file really comes from the stated agent (for example a signature made with a workload identity) is a possible later step. It is not planned.
 
 ## Method
@@ -92,10 +95,10 @@ The method is simple by intent. Each step can be explained in one sentence.
 2. **One number for each task and version.** Take the mean score of the runs of the task. Repeated runs make this number more exact. They do not add tasks.
 3. **One difference for each task.** Candidate minus baseline.
 4. **The difference** is the mean of these values.
-5. **The interval** is the 95% interval of that mean, with the tasks as the units. The exact method for the interval is not selected yet (open question 1).
+5. **The interval** is the 95% interval of that mean, with the tasks as the units. It is the Bonett-Price interval for repeated runs, made wider to the Wilson limit for tasks that change fully ([ADR 0011](adr/0011-the-interval-method.md)). It never has zero width, and it is not symmetric around the difference.
 6. **The noise** comes from the repeated runs: how much the score of the same version changes on the same task.
 7. **The verdict** comes from the interval and the margin (see below).
-8. **What is missing.** From the measured variation, calculate how small a change these data can show, and how many tasks and runs are necessary to show a change of the size of the margin. More runs make only the noise smaller. When the variation between the tasks is the larger part, more runs cannot make the data sufficient, and the output then says "more tasks".
+8. **What is missing.** From the measured variation, calculate how small a change these data can show, and how many tasks and runs are necessary to show a change of the size of the margin. More runs make only the noise smaller. When the variation between the tasks is the larger part, more runs cannot make the data sufficient, and the output then says "more tasks". With no margin, agentab gives no number of tasks ([ADR 0015](adr/0015-what-is-missing.md)).
 
 ### The noise report
 
@@ -119,21 +122,25 @@ This is the reason for the task as the unit. A candidate is usually better on so
 
 ### The verdict rule
 
-Let `low` and `high` be the ends of the interval of the difference. Let `margin` be the smallest difference that is important to the user. Use the first rule that applies:
+Let `low` and `high` be the ends of the interval of the difference. Let `margin` be the smallest difference that is important to the user, and `n` the number of tasks that the two versions share. Use the first rule that applies:
 
 | Order | Condition | Verdict |
 |---|---|---|
-| 1 | The data cannot support a verdict (see [`testing.md`](testing.md), claim C4). The rule has numbers that agentab can see in the data: a minimum number of tasks, and what applies when no task has a difference. The decision record of the method gives them | `not known` |
-| 2 | A margin is set, and the interval is fully between `-margin` and `+margin` | `not different` |
+| 1 | The data cannot support a verdict: the two versions have the same file or the same runs, or `n` is less than 10, or no task has a difference between the two versions | `not known` |
+| 2 | A margin is set, and the interval is fully between `-margin` and `+margin`, also when each of its ends moves out by `1.92 / n` | `not different` |
 | 3 | `low` is above 0 | `better` |
 | 4 | `high` is below 0 | `worse` |
 | 5 | All other cases | `not known` |
 
+After these rules, lost runs can change a verdict to `not known` (see [Comparison quality](#comparison-quality)).
+
 Rule 2 comes before rules 3 and 4. Thus a small difference that is sure, but smaller than the margin, gives `not different`. The output always shows the difference and the interval, so the user sees it.
 
-With no margin, rule 2 does not apply, and `not different` is not possible.
+With no margin, rule 2 does not apply, and `not different` is not possible. There is no default margin. The unit of the margin is the point: `--margin 3` is a difference of 0.03 between two mean scores.
 
-`not known` is a valid result. It comes with the size of change that the data can show, and with the number of tasks and runs that are necessary.
+`not known` is a valid result. It comes with its cause, with the size of change that the data can show, and, when a margin is set, with the number of tasks and runs that are necessary.
+
+[ADR 0012](adr/0012-the-verdict-rule.md) has the reasons for the numbers.
 
 ### The control
 
@@ -158,7 +165,7 @@ Each output states how strong the evidence can be, from the shape of the data:
 | Same tasks, repeated runs | Strong. The noise is measured. agentab cannot see if the environment changed. |
 | Same tasks, one run for each task | Valid, but the interval is wide. The noise is not measured separately. |
 
-Lost runs are counted for each version and shown. The output also shows what the lost runs could change, not only their number: the difference with each lost run counted against the candidate, and the difference with each lost run counted for the candidate. When the verdict is not the same in these two cases, the verdict is `not known`. A large difference in lost runs between the versions is a warning in the output, because the versions can fail in different ways.
+Lost runs are counted for each version and shown. The output also shows what the lost runs could change, not only their number: the difference with each lost run counted against the candidate, and the difference with each lost run counted for the candidate. When the verdict is not the same in these two cases as from the runs with a score, the verdict is `not known`. A difference of 5 points or more between the shares of lost runs of the two versions is a warning in the output, because the versions can fail in different ways. [ADR 0013](adr/0013-lost-runs-in-a-comparison.md) has the exact rules.
 
 agentab cannot see a run that is not in a file, unless the file says that the run was planned (the field `run`, or the number of runs in the log of a runner). When the tasks of a version do not have the same number of runs, the output says so and asks the user to check that no run is missing.
 
@@ -177,6 +184,8 @@ The verdict names are in lower case in all outputs. The JSON output has the same
 
 The JSON output is made for a program that acts on it: a CI job, a release step, or an agent that changes prompts in a loop. When the verdict is `not known`, it has a field that says what to do next, as numbers: how many more runs for each task, or how many more tasks.
 
+[ADR 0017](adr/0017-the-interface-of-the-compare-command.md) has the arguments of the `compare` command, the lines of its text output, and the fields of its JSON output.
+
 The `noise` command gives exit code 0 when it can report, and 3 for an error. It gives no verdict. [ADR 0009](adr/0009-the-interface-of-the-noise-command.md) has its arguments, the fields of its JSON output, and the line between an error and a warning.
 
 ## Limits
@@ -188,8 +197,10 @@ State these limits in the documents for users. Do not hide them.
 - **The scores are taken as true.** If a judge model gave the scores, the errors of the judge are not in the interval.
 - **Lost runs are taken as lost by chance.** If a version loses runs more frequently on tasks that it would fail, the verdict is too good for that version.
 - **Small changes need many tasks.** In the public data, a change of 3 points needs about 400 to 1,000 tasks with 4 runs each. With fewer tasks the verdict is `not known`.
+- **With about 100 tasks or fewer, agentab is more careful than the planned rate.** The interval has a part for tasks that the sample cannot show (few tasks that break). With 100 tasks this part is large. In the simulation tests with 100 tasks, a comparison of two versions with no difference gives `better` or `worse` in 1.3% to 5.3% of the cases, and the plan was 4.0% to 6.0% ([ADR 0011](adr/0011-the-interval-method.md)). With 10 tasks it is 0.5% on average. A true difference is found less frequently than with a simple interval.
+- **Lost runs can take the verdict away.** A score of 0 or 1 for each lost run is the worst case. With many lost runs, the verdict is `not known` almost always ([ADR 0013](adr/0013-lost-runs-in-a-comparison.md)).
 - **One in twenty.** With a 95% interval, a comparison of two versions with no difference gives `better` or `worse` in about 5% of the cases. This is the planned false alarm rate.
-- **Many comparisons add false alarms.** If you compare ten candidates, or you look at the result many times and stop when you like it, the false alarm rate is higher. Open question 14 is about this.
+- **Many comparisons add false alarms.** If you compare ten candidates, or you look at the result many times and stop when you like it, the false alarm rate is higher. agentab has no protection against this today. [ADR 0016](adr/0016-many-candidates.md) proposes one.
 
 ## Open questions
 
@@ -197,29 +208,26 @@ Each question gets an answer in an ADR before the code that depends on it is mer
 
 ### Method
 
-1. **The interval method.** A standard interval for the mean of the differences is known to fail the tests of [`testing.md`](testing.md) for some shapes of data: scores near 0 or near 1 together with a different number of runs for each version (the differences are then far from symmetric), and very few tasks (an interval with zero width is possible). The method must pass the full grid. Where no method passes, agentab says `not known` by a rule on the data. What the check of the existing tools found:
-   - A candidate: the interval of the Python package evalstats for repeated runs (a Bonett-Price interval: it adds two tasks that are not real, one with a difference up and one with a difference down, before it calculates the variation). In that check it was inside the limit in each case.
-   - The normal multiplier and the t multiplier on the task differences are not safe. They say `better` or `worse` in 7.0% of the comparisons on one real pair with exchanged versions, and in 9.0% to 10.0% in two simulated cases where the mean difference is 0 and the differences cancel without symmetry (few tasks break, many get a little better).
-   - A test that exchanges the versions at the task level is exact for exchanged versions only. It gives 7.0% and 6.8% in the same two simulated cases. It is not a candidate alone.
-2. **The default margin.** With no margin, `not different` is not possible. Options: no default (the user must set it), or a default that the output states.
-3. **Lost runs.** Answer in [ADR 0002](adr/0002-a-lost-run-is-not-a-score.md): a lost run is not a score, and there is no option that counts it as a failure.
-4. **Dependencies.** The Go standard library has no quantile function for the interval. Options: a small tested implementation, or one well-known library. Answer for the input and the noise report in [ADR 0003](adr/0003-no-dependency-for-the-noise-report.md): no dependency. The question stays open for the interval of `compare`.
-5. **The order of rules 2 to 4 of the verdict.** The proposal puts the margin first. The other option puts the direction first: a small but sure decrease gives `worse`.
-17. **Few tasks carry the difference.** A candidate can break a small share of the tasks and be a little better on many others, with the same mean score. The tasks that break are then rare in a sample, and a method can say `better` too frequently. The test grid has this case ([ADR 0010](adr/0010-the-test-grid-of-the-comparison.md)). What agentab says to the user in this case is open.
+1. **The interval method.** Answer in [ADR 0011](adr/0011-the-interval-method.md) (proposed): the Bonett-Price interval for repeated runs in the form of the Python package evalstats, made wider to the Wilson limit for tasks that change fully. It passes C1, C2, C3, and C7 in all cells of the grid. One rule of [`testing.md`](testing.md) does not hold: "not too careful", in 12 of its 80 cells, all with 100 tasks. That part is open, and the owner of the project decides it.
+2. **The default margin.** Answer in [ADR 0012](adr/0012-the-verdict-rule.md) (proposed): no default.
+3. **Lost runs.** Answer in [ADR 0002](adr/0002-a-lost-run-is-not-a-score.md): a lost run is not a score, and there is no option that counts it as a failure. For a comparison: [ADR 0013](adr/0013-lost-runs-in-a-comparison.md) (proposed).
+4. **Dependencies.** Answer in [ADR 0003](adr/0003-no-dependency-for-the-noise-report.md) and [ADR 0011](adr/0011-the-interval-method.md): no dependency. The interval needs one point of the normal distribution, which is a constant.
+5. **The order of rules 2 to 4 of the verdict.** Answer in [ADR 0012](adr/0012-the-verdict-rule.md) (proposed): the margin first.
+17. **Few tasks carry the difference.** A candidate can break a small share of the tasks and be a little better on many others, with the same mean score. The tasks that break are then rare in a sample, and a method can say `better` too frequently. The test grid has this case ([ADR 0010](adr/0010-the-test-grid-of-the-comparison.md)), and the interval is wider because of it ([ADR 0011](adr/0011-the-interval-method.md)). agentab cannot see from the data that a comparison is such a case, so it has no message for it. What it can say to the user is open.
 
 ### Interface
 
 Decide each of these before the first golden file that it affects, because the golden files fix them:
 
-6. The unit of `--margin` and of the word "points" for scores that are not 0 and 1. A part of the answer is decided: agentab never changes a score to pass or fail. It uses a score of 0 or 1, and a score between 0 and 1, as it is ([ADR 0004](adr/0004-the-plain-format.md)).
+6. The unit of `--margin` and of the word "points" for scores that are not 0 and 1. Answer in [ADR 0012](adr/0012-the-verdict-rule.md) (proposed): a point is one hundredth of the range of the score, for all scores. agentab never changes a score to pass or fail. It uses a score of 0 or 1, and a score between 0 and 1, as it is ([ADR 0004](adr/0004-the-plain-format.md)).
 7. The noise number for scores that are not 0 and 1 ("differ on 18% of the tasks" has a meaning only for pass and fail). Answer in [ADR 0006](adr/0006-the-numbers-of-the-noise-report.md): the mean difference between two runs of a task, in points. A score is from 0 to 1 ([ADR 0004](adr/0004-the-plain-format.md)).
-8. What "the number of tasks that is necessary" refers to when no margin is set.
+8. What "the number of tasks that is necessary" refers to when no margin is set. Answer in [ADR 0015](adr/0015-what-is-missing.md) (proposed): agentab gives no number of tasks then. It gives the smallest change that the data can show.
 9. The pass rate of a version: the mean of the task means (the proposal, because it agrees with the difference), or the mean of all runs. Answer in [ADR 0006](adr/0006-the-numbers-of-the-noise-report.md): the mean of the task means.
-10. The limit for the warning about lost runs.
-11. The line between an error (exit code 3) and `not known`. Proposal: a file that cannot be read, an empty file, a wrong line, and two files with no shared task are errors. Shared tasks that cannot support an interval give `not known`. Answer for the input and for `noise` in [ADR 0004](adr/0004-the-plain-format.md), [ADR 0005](adr/0005-several-files-for-one-version.md), and [ADR 0009](adr/0009-the-interface-of-the-noise-command.md). The part about `not known` stays open for `compare`.
+10. The limit for the warning about lost runs. Answer in [ADR 0013](adr/0013-lost-runs-in-a-comparison.md) (proposed): a difference of 5 points between the shares of lost runs of the two versions.
+11. The line between an error (exit code 3) and `not known`. Proposal: a file that cannot be read, an empty file, a wrong line, and two files with no shared task are errors. Shared tasks that cannot support an interval give `not known`. Answer for the input and for `noise` in [ADR 0004](adr/0004-the-plain-format.md), [ADR 0005](adr/0005-several-files-for-one-version.md), and [ADR 0009](adr/0009-the-interface-of-the-noise-command.md). For `compare`: [ADR 0014](adr/0014-the-checks-between-the-sides.md) (proposed).
 12. A line that has a `score` and also `"lost": true`. Answer in [ADR 0002](adr/0002-a-lost-run-is-not-a-score.md): an error.
-13. The checks of `agent` and `version`: which are errors and which are warnings (the proposal is in the table of the section about identity). Answer for one version in [ADR 0005](adr/0005-several-files-for-one-version.md): more than one value is an error. The checks between the baseline, the candidate, and the control stay open for `compare`.
-14. **Many candidates.** A loop that tries 20 variants of a prompt and keeps the best one selects noise. Proposal: an option where the user gives the number of candidates that were tried, and agentab makes the interval wider for it. Decide together with the `compare` command, because programs and agents are callers of this tool, and the nearest tools have an answer.
+13. The checks of `agent` and `version`: which are errors and which are warnings (the proposal is in the table of the section about identity). Answer for one version in [ADR 0005](adr/0005-several-files-for-one-version.md): more than one value is an error. The checks between the baseline, the candidate, and the control: [ADR 0014](adr/0014-the-checks-between-the-sides.md) (proposed).
+14. **Many candidates.** A loop that tries 20 variants of a prompt and keeps the best one selects noise. Proposal: an option where the user gives the number of candidates that were tried, and agentab makes the interval wider for it. [ADR 0016](adr/0016-many-candidates.md) proposes the option `--candidates N`. It is not in the code.
 
 ### Later
 

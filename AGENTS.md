@@ -25,9 +25,10 @@ Read these files before you change something:
 | `make lint` | Linters and format check. |
 | `make fmt` | Format the code. |
 | `make build` | Build `bin/agentab`. |
-| `make prove` | All cells of the simulation tests, with the rates of each cell. Run it when the statistics change. |
+| `make prove` | All cells of the simulation tests, with the rates of each cell. About 3 minutes. Run it when the statistics change. |
 | `sh validation/tau2/reproduce.sh` | The second implementation on the public data. It needs the network for the first run and takes about 3 minutes. |
 | `sh validation/tau2/noise_check.sh` | The noise report of agentab against the reference numbers on the public data. About 20 seconds. |
+| `sh validation/tau2/compare_check.sh` | `agentab compare` against the second implementation, and the invariant on the public data. About 2 minutes. |
 
 ## Layout
 
@@ -42,7 +43,7 @@ validation/         The second implementation and the public data checks. No Go 
 docs/               Design, test method, decisions.
 ```
 
-Make a package when a change needs it, not before. `internal/compare` does not exist yet.
+Make a package when a change needs it, not before.
 
 ## Code
 

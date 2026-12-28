@@ -1,6 +1,6 @@
 # How we know that agentab is right
 
-Status: this is the method. The tests come with the code. Today the repository has the tests of the input, of the first reader (claim C8), and of the noise report (claim C10, and claim C9 for the `noise` command), and the reference check in [`validation/`](../validation/README.md). The tests of the comparison (claims C1 to C7) come with the `compare` command.
+Status: this is the method, and the repository has a test for each claim (C1 to C11). All limits hold today, with one exception: the rule "not too careful" fails in 12 of its 80 cells, so `make prove` fails ([Result today](#result-today)). The check on a second public data set is not done.
 
 A tool that gives verdicts must prove its verdicts. A wrong `better` costs the user more than no answer. This document lists the claims that agentab makes and the test for each one.
 
@@ -105,6 +105,29 @@ Rules for these tests:
 - **Not too careful.** A method can keep C1 and be of no use, because it almost never gives a verdict. In the cells with 100 or more tasks, a mean of 0.30 or 0.50, equal numbers of runs, and no lost runs, the rate of C1 must be 4.0% to 6.0%, and the share of `not known` by a rule on the data must be 0. C5 is the second guard.
 - **The grid in this document is the grid in the code.** The test output lists each cell with its rates.
 
+#### Result today
+
+`make prove` runs the 2,198 cells of the comparison and the 90 cells of the noise report. The highest rate of each claim, in 10,000 comparisons for each cell:
+
+| Claim | Cells | Highest rate | Limit | Result |
+|---|---|---|---|---|
+| C1, main cells | 700 | 5.48% | 6.0% | holds |
+| C1, the differences cancel without symmetry | 70 | 5.30% | 6.0% | holds |
+| C1, lost runs | 240 | 5.27% | 6.0% | holds |
+| C1, continuous score | 120 | 5.18% | 6.0% | holds |
+| C2 | 1,050 | 5.58% | 6.0% | holds |
+| C3 | 700 | 1.88% | 3.2% | holds |
+| C5 | 4 | `better` in 79.5% to 81.8% | 70% to 90% | holds |
+| C7 | 18 | 4.95% | 6.0% | holds |
+| Not too careful: the rate of C1 is 4.0% or more | 80 | 12 cells are below 4.0% (1.32% to 3.93%) | 4.0% | **does not hold** |
+| Not too careful: no `not known` by a rule | 80 | 0 | 0 | holds |
+
+No cell needed the second run with 100,000 comparisons.
+
+The 12 cells that are below 4.0% have 100 tasks. The 40 cells with 400 tasks are at 4.09% to 5.46%. The cause is the part of the interval that keeps C1 in the cells where the differences cancel without symmetry: with 100 tasks, that part is wide. No method that was tried keeps the two rules together ([ADR 0011](adr/0011-the-interval-method.md) has the table). The limit did not change. The owner of the project decides what changes: the rule, or the method.
+
+In the cells with lost runs, the rule for lost runs changes almost all verdicts to `not known`: the final verdict is `better` or `worse` in 0.05% of the comparisons on average. This is the cost of the rule ([ADR 0013](adr/0013-lost-runs-in-a-comparison.md)).
+
 ### 3. Real data
 
 Simulated noise is simpler than real noise. Thus the same claims are tested on public results from real agents ([`validation/`](../validation/README.md)).
@@ -114,6 +137,7 @@ Simulated noise is simpler than real noise. Thus the same claims are tested on p
 - For these two checks: use a minimum of four versions or pairs and 5,000 comparisons for each. Over all comparisons of one type together, `better` plus `worse` occurs in not more than 6.0%. A limit for one pair alone is not set, because one fixed set of about 100 tasks is not a sample of new tasks.
 - **The second implementation.** A Python script, written before the Go code and with no shared code, calculates the difference and its standard error for pairs of versions (the lines `Exact values` in its output). The Go code must give the same difference and the same standard error to 5 decimal places, on the same set of tasks. If the two use a different multiplier for the interval, the documents state that difference.
 - **The noise report against the reference.** For each version of the public data, the share of tasks where two runs differ and the size for 95% agree with `check_output.txt` (column `AA-diff`) and `one_run_trap_output.txt`, to 1 point. `sh validation/tau2/noise_check.sh` runs this check. The limit is applied to the recorded numbers as they are (most of them are rounded to a whole percentage). Result today: 14 of 17 versions are inside the limit for all numbers. For 3 versions, one number of `one_run_trap.py` is outside it, by 1.1 to 1.8 points. That script uses 4,000 random draws. The same method with 100,000 draws agrees with agentab, and so does an exact second calculation ([`validation/README.md`](../validation/README.md)).
+- **Result today** (`sh validation/tau2/compare_check.sh`, recorded in `validation/tau2/compare_check_output.txt`): the difference and the standard error are the same to 5 decimal places for the 5 pairs of the reference. A version against itself: `better` or `worse` in 3.9% of 20,000 comparisons (4 versions). A real pair with exchanged versions: 4.1% of 20,000 comparisons (4 pairs). The reference uses the multiplier 1.96 for its interval, and agentab uses the interval of [ADR 0011](adr/0011-the-interval-method.md), which is wider. So the intervals are not the same, and only the difference and the standard error are compared.
 - **Data that the design did not see.** The method was developed with one data set. Before the first release, the same checks run on a second public data set. This shows that the method does not fit only the first data set.
 
 The data are downloaded, not stored in the repository. These tests do not run in each CI run.
@@ -128,9 +152,9 @@ A test that cannot fail is not evidence. For each change of the statistics, the 
 
 | Change | The test that must fail |
 |---|---|
-| Count each pair of runs as an independent unit (ignore the task as the unit) | C1 in the `swapped` cells, and the real pair with exchanged versions. The `same` cells do not find this error. |
-| Make the interval narrower (a smaller multiplier) | C1 and C2 |
-| Compare the versions without pairing by task | C5 (the necessary number of tasks is wrong), and the second implementation |
+| Count each pair of runs as an independent unit (ignore the task as the unit) | C1 in the `swapped` cells, and the real pair with exchanged versions. The `same` cells do not find this error. Measured: C1 is 14% to 15% in the 5 `swapped` cells with `mixed` tasks, 4/4 runs, and a mean of 0.50, which are in the small set of `make check`. On the public data, the real pairs with exchanged versions give 11.6% (limit 6.0%), and a version against itself gives 4.7%, which does not find the error. |
+| Make the interval narrower (a smaller multiplier) | C1 and C2. Measured with the multiplier 1.645: in the small set of `make check`, C1 fails in 5 cells, C2 in 3 cells, and C7 in 1 cell (6.1% to 9.4% in 100,000 comparisons). On the public data: 7.4% and 9.2% (limit 6.0%). |
+| Compare the versions without pairing by task | C5 (the necessary number of tasks is wrong), and the second implementation. Measured, with the tasks of the candidate moved by one position: C5 fails in 2 of its 4 cells (`better` in 92.6% and 95.5%, limit 70% to 90%), and the standard error is different from the second implementation for the 5 pairs. |
 | Give the size of the noise also when fewer than 3 tasks have different scores (set `minMixedTasks` to 0) | C10: 9 of the 90 cells fail, all with 2 runs for each task (measured with `make prove`) |
 | Read a score of the runner wrong (for example `I` as 1), or drop the runs that are not in the log | C8 |
 | Count a difference of exactly 3 points as less than 3 points | The unit test with 100 tasks (`TestNewNoiseADifferenceOfExactly3Points`) |
@@ -159,9 +183,10 @@ Today the simulation grid has the cells of claim C10 only. The cells of the comp
 
 | Command | What it runs | When |
 |---|---|---|
-| `make check` | Lint, unit tests, a small fixed part of the simulation grid (10 of the 90 cells of C10), golden files, build. About 10 seconds. | Before each commit, and in CI |
-| `make prove` | All cells with 10,000 comparisons for each cell. It prints the rates of each cell. About 10 seconds today. | When the statistics change, and before each release |
+| `make check` | Lint, unit tests, a small fixed part of the simulation grid (28 of the 2,198 cells of the comparison, the 4 cells of C5, and 10 of the 90 cells of C10), golden files, build. About 30 seconds. The lower limit of "not too careful" is not checked here. | Before each commit, and in CI |
+| `make prove` | All cells with 10,000 comparisons for each cell. It prints the rates of each cell and the share of `not known`. About 3 minutes. | When the statistics change, and before each release |
 | `sh validation/tau2/reproduce.sh` | The second implementation on the public data (about 3 minutes) | When the statistics change |
 | `sh validation/tau2/noise_check.sh` | The noise report of agentab against the reference numbers on the public data (about 20 seconds, it needs Go) | When the noise report or the input changes |
-| `python3 -I -B check.py` in `cmd/agentab/testdata/noise/` | A second calculation of the numbers in the golden files | After each update of a golden file |
+| `sh validation/tau2/compare_check.sh` | `agentab compare` on the public data: the second implementation, and the invariant on real results with 40,000 runs of the command (about 2 minutes, it needs Go) | When the statistics, the comparison, or the input changes |
+| `python3 -I -B check.py` in `cmd/agentab/testdata/noise/` and in `cmd/agentab/testdata/compare/` | A second calculation of the numbers in the golden files | After each update of a golden file |
 | `sh internal/input/testdata/inspect/make.sh` | Makes the test files of the reader again with the real runner in Docker | Only on purpose, for a new version of the runner |
