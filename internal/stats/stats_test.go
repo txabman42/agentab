@@ -2,7 +2,9 @@ package stats
 
 import (
 	"math"
+	"slices"
 	"testing"
+	"time"
 )
 
 // near reports if got and want differ by less than 1e-6.
@@ -68,6 +70,11 @@ func TestPairDifference(t *testing.T) {
 		{name: "scores between 0 and 1", xs: []float64{0.2, 0.5, 0.2}, want: 0.2},
 		{name: "all runs equal", xs: []float64{1, 1}, want: 0},
 		{name: "one run", xs: []float64{1}, want: 0},
+		// 300 x 700 pairs differ, of 1000 x 999 / 2 pairs. 210000 / 499500.
+		{name: "300 passes and 700 fails", xs: passesAndFails(300, 700), want: 0.420420},
+		// The values 0, 0.01, and so on to 1, not in the order of size. For n values with
+		// equal steps d, the mean difference of two values is d x (n + 1) / 3: 0.01 x 102 / 3.
+		{name: "101 scores with equal steps", xs: equalSteps(101), want: 0.34},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -75,6 +82,66 @@ func TestPairDifference(t *testing.T) {
 				t.Errorf("PairDifference(%v) = %v, want %v", tt.xs, got, tt.want)
 			}
 		})
+	}
+}
+
+// passesAndFails returns scores of 1 and 0, with the fails first.
+func passesAndFails(passes, fails int) []float64 {
+	xs := make([]float64, fails, passes+fails)
+	for range passes {
+		xs = append(xs, 1)
+	}
+	return xs
+}
+
+// equalSteps returns the n values 0, 1/(n-1), 2/(n-1), and so on to 1, not in
+// the order of size. n must be a prime number larger than 37.
+func equalSteps(n int) []float64 {
+	xs := make([]float64, n)
+	for i := range xs {
+		xs[i] = float64(i*37%n) / float64(n-1)
+	}
+	return xs
+}
+
+// The noise report counts a task as a task with different scores when its pair
+// difference is above 0. So equal scores must give exactly 0, also when the
+// scores are numbers that a computer cannot store exactly.
+func TestPairDifferenceOfEqualScoresIsExactly0(t *testing.T) {
+	for _, x := range []float64{0.1, 0.3, 0.7, 1.0 / 3} {
+		for n := 2; n <= 9; n++ {
+			xs := make([]float64, n)
+			for i := range xs {
+				xs[i] = x
+			}
+			if got := PairDifference(xs); got != 0 {
+				t.Errorf("PairDifference of %d times %v = %v, want exactly 0", n, x, got)
+			}
+		}
+	}
+}
+
+func TestPairDifferenceDoesNotChangeItsInput(t *testing.T) {
+	xs := []float64{0.9, 0.1, 0.5}
+	PairDifference(xs)
+	if want := []float64{0.9, 0.1, 0.5}; !slices.Equal(xs, want) {
+		t.Errorf("after PairDifference the input is %v, want %v", xs, want)
+	}
+}
+
+// A file can have one task with very many runs, for example when the name of
+// the eval is in the field "task". The time must not grow with the square of
+// the number of runs: a loop over all pairs of 300,000 runs takes about 30 seconds.
+func TestPairDifferenceOfManyRuns(t *testing.T) {
+	const half = 150000
+	start := time.Now()
+	got := PairDifference(passesAndFails(half, half))
+	// half x half pairs differ, of 2 x half x (2 x half - 1) / 2 pairs.
+	if want := float64(half) * half / (half * (2*half - 1)); !near(got, want) {
+		t.Errorf("PairDifference = %v, want %v", got, want)
+	}
+	if spent := time.Since(start); spent > 5*time.Second {
+		t.Errorf("PairDifference of %d values took %v, want less than 5 seconds", 2*half, spent)
 	}
 }
 

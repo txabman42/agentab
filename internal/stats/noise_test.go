@@ -42,6 +42,48 @@ func TestNewNoise(t *testing.T) {
 	checkNoise(t, got, want)
 }
 
+// With 100 tasks, a difference of 3 tasks is exactly 3 points. It must count as
+// "3 points or more".
+func TestNewNoiseADifferenceOfExactly3Points(t *testing.T) {
+	// 100 tasks with two runs: 31 tasks have the scores 1 and 0, 40 have 1 and 1, 29 have 0 and 0.
+	// Mean score: (31 x 0.5 + 40) / 100 = 0.555. Two runs differ on 31 of 100 tasks.
+	//
+	// One run against one run: each of the 31 tasks gives -1 or +1, 1/2 each. Their sum S is an
+	// odd number, and P(S = 2k - 31) is C(31, k) / 2^31.
+	//   3 points or more is |S| of 3 or more: 1 - P(|S| = 1) = 1 - 2 x C(31, 15) / 2^31
+	//   = 1 - 300540195 / 1073741824 = 0.720100. If |S| = 3 did not count, the result would be 0.473130.
+	//   95% size: P(|S| <= 9) = 0.929244 and P(|S| <= 11) = 0.970551. Size 11 tasks = 0.11.
+	//   The command for these four numbers:
+	//   python3 -c "from math import comb; p = lambda j: sum(comb(31, k) for k in range(32) if abs(2*k - 31) <= j) / 2**31; print(1 - p(1), 1 - p(3), p(9), p(11))"
+	//
+	// Smallest change: the sum of (2 x variance / runs) is 31 x 0.5 = 15.5. Square root 3.937004.
+	//   Divided by 100 and multiplied by 2.801585: 0.1102985. With two times the runs: 0.0779928.
+	var tasks [][]float64
+	for i := range 100 {
+		switch {
+		case i < 31:
+			tasks = append(tasks, []float64{1, 0})
+		case i < 71:
+			tasks = append(tasks, []float64{1, 1})
+		default:
+			tasks = append(tasks, []float64{0, 0})
+		}
+	}
+	want := Noise{
+		MeanScore:        0.555,
+		PassFail:         true,
+		RunDifference:    0.31,
+		MixedTasks:       31,
+		Enough:           true,
+		Exact:            true,
+		Share3:           0.720100,
+		Size95:           0.11,
+		SmallestChange:   0.1102985,
+		SmallestChange2x: 0.0779928,
+	}
+	checkNoise(t, NewNoise(tasks), want)
+}
+
 func TestNewNoiseScoresBetween0And1(t *testing.T) {
 	// Three tasks with scores that are not 0 or 1.
 	//   A: 0.2 0.4      mean 0.3  variance 0.02
