@@ -19,6 +19,61 @@ type Results struct {
 	Version string
 	// Warnings are facts that can make the result wrong and that the user must see.
 	Warnings []string
+	// Eval is the name of the eval, Model the name of the model, and Scorer the
+	// name of the scorer, if the files are files of a runner that gives them.
+	Eval, Model, Scorer string
+
+	// sources are the files as they were read, and infos are the facts of the file
+	// system about them. Common uses them.
+	sources []File
+	infos   []os.FileInfo
+}
+
+// Overlap says what the results of two sides of a comparison have in common
+// that they must not have: the two sides must be different runs.
+type Overlap struct {
+	// Files are the files that are the same file for the two sides: the name in
+	// the first side and the name in the second side.
+	Files [][2]string
+	// Runs is the number of runs that the two sides have with the same identifier
+	// of the runner. Such a run is one execution that is given two times.
+	Runs int
+	// Copies are the pairs of different files with the same runs and the same
+	// results in the same order. One can be a copy of the other.
+	Copies [][2]string
+}
+
+// Any reports if the two sides have something in common.
+func (o Overlap) Any() bool {
+	return len(o.Files) > 0 || o.Runs > 0 || len(o.Copies) > 0
+}
+
+// Common finds the files and the runs that are in a and also in b.
+// The results must come from ReadFiles.
+func Common(a, b Results) Overlap {
+	var out Overlap
+	ids := make(map[string]bool)
+	for _, file := range a.sources {
+		for _, id := range file.RunIDs {
+			ids[id] = true
+		}
+	}
+	for j, other := range b.sources {
+		for _, id := range other.RunIDs {
+			if ids[id] {
+				out.Runs++
+			}
+		}
+		for i, file := range a.sources {
+			switch {
+			case os.SameFile(a.infos[i], b.infos[j]):
+				out.Files = append(out.Files, [2]string{file.Name, other.Name})
+			case file.SameRuns(other):
+				out.Copies = append(out.Copies, [2]string{file.Name, other.Name})
+			}
+		}
+	}
+	return out
 }
 
 // FileInfo counts the runs of one file.
@@ -72,7 +127,12 @@ func ReadFiles(names []string) (Results, error) {
 		files = append(files, file)
 		infos = append(infos, info)
 	}
-	return collect(files)
+	res, err := collect(files)
+	if err != nil {
+		return Results{}, err
+	}
+	res.sources, res.infos = files, infos
+	return res, nil
 }
 
 // collect groups the runs of the files by task and checks the agent and the version.
@@ -153,13 +213,13 @@ func collect(files []File) (Results, error) {
 	if res.Version, err = versions.one(); err != nil {
 		return Results{}, err
 	}
-	if _, err = evals.one(); err != nil {
+	if res.Eval, err = evals.one(); err != nil {
 		return Results{}, err
 	}
-	if _, err = models.one(); err != nil {
+	if res.Model, err = models.one(); err != nil {
 		return Results{}, err
 	}
-	if _, err = scorers.one(); err != nil {
+	if res.Scorer, err = scorers.one(); err != nil {
 		return Results{}, err
 	}
 	for _, task := range byID {
