@@ -108,8 +108,12 @@ func ReadFile(name string) (File, error) {
 }
 
 // SameRuns reports if the two files have the same runs with the same results, in the same order.
+// The agent and the version of a run are labels, and they are not compared: a copy
+// of a file with a new label is still a copy.
 func (f File) SameRuns(g File) bool {
-	return slices.Equal(f.Runs, g.Runs)
+	return slices.EqualFunc(f.Runs, g.Runs, func(a, b Run) bool {
+		return a.Task == b.Task && a.Score == b.Score && a.Lost == b.Lost && a.Absent == b.Absent && a.Number == b.Number
+	})
 }
 
 // skipMark reads the mark for UTF-8 at the start of a file, if there is one.

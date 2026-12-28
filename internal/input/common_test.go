@@ -1,6 +1,7 @@
 package input
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
@@ -101,6 +102,28 @@ func TestCommon(t *testing.T) {
 		got := Common(a, b)
 		if len(got.Copies) != 1 || len(got.Files) != 0 || got.Runs != 0 {
 			t.Errorf("Common = %+v, want one pair of files with the same content", got)
+		}
+	})
+	// A copy of the runs of the baseline with the label of the candidate is still a copy.
+	t.Run("a copy of a plain file with a different version", func(t *testing.T) {
+		labelled := func(version string) string {
+			out := ""
+			for _, run := range [][2]string{{"t1", "1"}, {"t2", "0"}, {"t3", "0.5"}} {
+				out += fmt.Sprintf(`{"task": %q, "score": %s, "version": %q, "agent": %q}`+"\n", run[0], run[1], version, "agent of "+version)
+			}
+			return out
+		}
+		a := mustRead(t, writeFile(t, "a.jsonl", labelled("v1")))
+		b := mustRead(t, writeFile(t, "b.jsonl", labelled("v2")))
+		if got := Common(a, b); len(got.Copies) != 1 {
+			t.Errorf("Common = %+v, want one pair of files with the same runs", got)
+		}
+	})
+	t.Run("the same tasks with a different score are not a copy", func(t *testing.T) {
+		a := mustRead(t, writeFile(t, "a.jsonl", line("t1", "1")+line("t2", "0")))
+		b := mustRead(t, writeFile(t, "b.jsonl", line("t1", "1")+line("t2", "1")))
+		if got := Common(a, b); got.Any() {
+			t.Errorf("Common = %+v, want nothing in common", got)
 		}
 	})
 }
