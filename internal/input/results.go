@@ -83,10 +83,32 @@ func collect(files []File) (Results, error) {
 	versions := newNames("version", "These files must be the results of one version")
 	evals := newNames("eval", "These files must be the results of one eval")
 	models := newNames("model", "The model is a part of the version, so these files are the results of more than one version")
+	scorers := newNames("scorer", "The scores of different scorers are not the same measurement, so these files cannot be used together")
+	runFile := make(map[string]string) // the first file that has each identifier of a run
 	for i, file := range files {
 		info := FileInfo{Name: file.Name, Format: file.Format, Runs: len(file.Runs)}
 		evals.add(file.Eval, file.Name)
 		models.add(file.Model, file.Name)
+		scorers.add(file.Scorer, file.Name)
+		same := make(map[string]int) // for each earlier file, the number of runs that are also in this file
+		for _, id := range file.RunIDs {
+			if earlier, ok := runFile[id]; !ok {
+				runFile[id] = file.Name
+			} else if earlier != file.Name {
+				same[earlier]++
+			}
+		}
+		for _, earlier := range files[:i] {
+			if n := same[earlier.Name]; n > 0 {
+				what := fmt.Sprintf("%d runs", n)
+				if n == 1 {
+					what = "1 run"
+				}
+				return Results{}, fmt.Errorf("%s and %s have runs that are the same (%s with the same identifier of the runner). "+
+					"agentab would count them two times. This occurs when one log is the retry of the other, or a copy of it. "+
+					"Give only the log of the retry, which has all runs", earlier.Name, file.Name, what)
+			}
+		}
 		inFile := make(map[string]bool)
 		for _, run := range file.Runs {
 			task := byID[run.Task]
@@ -118,9 +140,9 @@ func collect(files []File) (Results, error) {
 			res.Warnings = append(res.Warnings, file.Name+": "+note)
 		}
 		for _, earlier := range files[:i] {
-			if file.SameContent(earlier) {
-				res.Warnings = append(res.Warnings, fmt.Sprintf("%s and %s have the same content. agentab counts them as different runs. "+
-					"If they are one execution, give the file one time", earlier.Name, file.Name))
+			if file.SameRuns(earlier) {
+				res.Warnings = append(res.Warnings, fmt.Sprintf("%s and %s have the same runs with the same results, in the same order. "+
+					"agentab counts them as different runs. If one file is a copy of the other, give it one time", earlier.Name, file.Name))
 			}
 		}
 	}
@@ -135,6 +157,9 @@ func collect(files []File) (Results, error) {
 		return Results{}, err
 	}
 	if _, err = models.one(); err != nil {
+		return Results{}, err
+	}
+	if _, err = scorers.one(); err != nil {
 		return Results{}, err
 	}
 	for _, task := range byID {

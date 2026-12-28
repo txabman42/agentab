@@ -166,12 +166,15 @@ func TestReadFilesAgentAndVersion(t *testing.T) {
 
 func TestReadFilesTheSameFileTwoTimes(t *testing.T) {
 	content := `{"task": "a", "score": 1}` + "\n" + `{"task": "b", "score": 0}` + "\n"
-	paths := writeFiles(t, []string{"run1.jsonl", "copy.jsonl", "run2.jsonl"}, map[string]string{
+	paths := writeFiles(t, []string{"run1.jsonl", "copy.jsonl", "run2.jsonl", "windows.jsonl"}, map[string]string{
 		"run1.jsonl": content,
 		"copy.jsonl": content,
 		"run2.jsonl": `{"task": "a", "score": 0}` + "\n" + `{"task": "b", "score": 0}` + "\n",
+		// The same runs as run1.jsonl, written by a different tool: a mark for UTF-8,
+		// the line ends of Windows, and a different order of the fields.
+		"windows.jsonl": "\xef\xbb\xbf" + `{"score": 1, "task": "a"}` + "\r\n" + `{"score": 0, "task": "b"}` + "\r\n",
 	})
-	run1, copyOfRun1, run2 := paths[0], paths[1], paths[2]
+	run1, copyOfRun1, run2, windows := paths[0], paths[1], paths[2], paths[3]
 
 	t.Run("the same path two times is an error", func(t *testing.T) {
 		_, err := ReadFiles([]string{run1, run2, run1})
@@ -186,13 +189,23 @@ func TestReadFilesTheSameFileTwoTimes(t *testing.T) {
 			t.Errorf("error = %v, want an error that says two times", err)
 		}
 	})
+	t.Run("a file with the same runs in a different form gives a warning", func(t *testing.T) {
+		got, err := ReadFiles([]string{run1, run2, windows})
+		if err != nil {
+			t.Fatalf("ReadFiles: %v", err)
+		}
+		if len(got.Warnings) != 1 || !strings.Contains(got.Warnings[0], "run1.jsonl") ||
+			!strings.Contains(got.Warnings[0], "windows.jsonl") || !strings.Contains(got.Warnings[0], "same runs") {
+			t.Errorf("Warnings = %q, want one warning that names run1.jsonl and windows.jsonl", got.Warnings)
+		}
+	})
 	t.Run("two files with the same content give a warning and count as runs", func(t *testing.T) {
 		got, err := ReadFiles([]string{run1, copyOfRun1, run2})
 		if err != nil {
 			t.Fatalf("ReadFiles: %v", err)
 		}
 		if len(got.Warnings) != 1 || !strings.Contains(got.Warnings[0], "run1.jsonl") ||
-			!strings.Contains(got.Warnings[0], "copy.jsonl") || !strings.Contains(got.Warnings[0], "same content") {
+			!strings.Contains(got.Warnings[0], "copy.jsonl") || !strings.Contains(got.Warnings[0], "same runs") {
 			t.Errorf("Warnings = %q, want one warning that names run1.jsonl and copy.jsonl", got.Warnings)
 		}
 		want := []Task{{ID: "a", Scores: []float64{1, 1, 0}, Files: 3}, {ID: "b", Scores: []float64{0, 0, 0}, Files: 3}}

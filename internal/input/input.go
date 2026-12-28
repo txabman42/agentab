@@ -5,12 +5,12 @@ package input
 import (
 	"bufio"
 	"bytes"
-	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"os"
+	"slices"
 )
 
 // NoNumber is the value of Run.Number when the file gives no number for the run.
@@ -60,12 +60,15 @@ type File struct {
 	// Notes are facts about the file that the user must see, for example that the
 	// runner stopped with an error.
 	Notes []string
-	// Eval is the name of the eval and Model is the name of the model, if the file
-	// is the file of a runner that gives them. They are used only to find files
-	// that are not of the same eval or not of the same version.
-	Eval, Model string
-
-	digest [sha256.Size]byte
+	// Eval is the name of the eval, Model is the name of the model, and Scorer is
+	// the name of the scorer, if the file is the file of a runner that gives them.
+	// They are used only to find files that are not of the same eval, not of the
+	// same version, or not scored in the same way.
+	Eval, Model, Scorer string
+	// RunIDs are the identifiers that the runner gave to the runs of the file, if
+	// it gives them. An identifier is different for each execution of a task, so
+	// two files with the same identifier have the same run.
+	RunIDs []string
 }
 
 // ReadFile reads one result file. It finds the format from the content of the file.
@@ -78,8 +81,7 @@ func ReadFile(name string) (File, error) {
 	defer f.Close() //nolint:errcheck // The file is only read.
 
 	file := File{Name: name}
-	hash := sha256.New()
-	r := bufio.NewReader(io.TeeReader(f, hash))
+	r := bufio.NewReader(f)
 	if err := skipMark(r); err != nil {
 		return File{}, fmt.Errorf("%s: %w", name, err)
 	}
@@ -102,16 +104,12 @@ func ReadFile(name string) (File, error) {
 	if len(file.Runs) == 0 {
 		return File{}, fmt.Errorf("%s: the file has no runs", name)
 	}
-	if _, err := io.Copy(io.Discard, r); err != nil {
-		return File{}, fmt.Errorf("%s: cannot read the file: %w", name, err)
-	}
-	copy(file.digest[:], hash.Sum(nil))
 	return file, nil
 }
 
-// SameContent reports if the two files have the same bytes.
-func (f File) SameContent(g File) bool {
-	return f.digest == g.digest
+// SameRuns reports if the two files have the same runs with the same results, in the same order.
+func (f File) SameRuns(g File) bool {
+	return slices.Equal(f.Runs, g.Runs)
 }
 
 // skipMark reads the mark for UTF-8 at the start of a file, if there is one.

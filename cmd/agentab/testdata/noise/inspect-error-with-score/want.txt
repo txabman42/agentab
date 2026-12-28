@@ -1,0 +1,10 @@
+
+  tasks        2, 2 runs for each task
+  pass rate    50.0%
+  noise        two runs differ on 100% of the tasks
+               100% of the tasks pass in some runs and fail in others
+  note         Only 2 tasks have different scores between runs. That is too few to give
+               the size of the noise. Use more runs for each task, or more tasks.
+  warning      error-with-score.json: 1 run has an error of the runner and also a
+               score. agentab uses the score
+

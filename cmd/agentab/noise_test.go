@@ -112,6 +112,9 @@ func enter(t *testing.T, name string, logs []string) string {
 // "inspect" (t01: 1 1, t02: 1 0, t03: 0 0, t04: 1 0) has a pass rate of 50.0% and 2 of 4 tasks differ;
 // "inspect-epochs" (t01: 1 1 1, t02: 1 0 1, t03: 0 0 0, t04: 0 1 0) has 50.0% and (2/3 + 2/3) / 4 = 33%;
 // "inspect-lost-runs" uses only t01 (1 0 from the first log, 1 from the second): 66.7% and 67%.
+// The same is true for "inspect-retry", the log of a retry alone (t01: 1 0, t02: 1 1, t03: 0 1, t04: 0 0):
+// 50.0% and 2 of 4 tasks differ. And for "inspect-error-with-score" (t01: 1 0, t02: 0 1, where the 0 of
+// t02 is the score of a run with an error of the runner): 50.0% and 2 of 2 tasks differ.
 //
 // The numbers of the other golden files come from the code. The script
 // testdata/noise/check.py calculates them again in a different way (a list of
@@ -137,6 +140,8 @@ func TestNoiseReport(t *testing.T) {
 		{name: "inspect-epochs", logs: []string{"epochs.json"}, files: []string{"epochs.json"}},
 		{name: "inspect-and-plain", logs: []string{"execution-1.json", "execution-2.json"}, files: []string{"execution-1.json", "execution-2.json", "run3.jsonl"}},
 		{name: "inspect-lost-runs", logs: []string{"sample-errors.json", "stopped.json"}, files: []string{"sample-errors.json", "stopped.json"}},
+		{name: "inspect-retry", logs: []string{"retry-2.json"}, files: []string{"retry-2.json"}},
+		{name: "inspect-error-with-score", logs: []string{"error-with-score.json"}, files: []string{"error-with-score.json"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -197,6 +202,10 @@ func TestNoiseErrors(t *testing.T) {
 		{name: "error-inspect-models", logs: []string{"execution-1.json", "other-model.json"}, args: []string{"execution-1.json", "other-model.json"}},
 		{name: "error-inspect-stopped", logs: []string{"stopped.json"}, args: []string{"stopped.json"}},
 		{name: "error-inspect-eval-format", logs: []string{"default-format.eval"}, args: []string{"default-format.eval"}},
+		// The log of an eval that stopped and the log of its retry: the second log has again the runs of the first.
+		{name: "error-inspect-retry", logs: []string{"retry-1.json", "retry-2.json"}, args: []string{"retry-1.json", "retry-2.json"}},
+		{name: "error-inspect-scorers", logs: []string{"some-fail.json", "value-types.json"}, args: []string{"some-fail.json", "value-types.json"}},
+		{name: "error-inspect-not-a-number", logs: []string{"excluded.json"}, args: []string{"excluded.json"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

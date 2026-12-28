@@ -56,8 +56,8 @@ func TestInspectReaderGivesTheRunsOfTheRunner(t *testing.T) {
 	if err := json.Unmarshal(raw, &expected); err != nil {
 		t.Fatal(err)
 	}
-	if len(expected.Files) != 17 {
-		t.Fatalf("expected.json has %d files, want 17", len(expected.Files))
+	if len(expected.Files) != 23 {
+		t.Fatalf("expected.json has %d files, want 23", len(expected.Files))
 	}
 	for name, want := range expected.Files {
 		t.Run(name, func(t *testing.T) {
@@ -123,8 +123,25 @@ func TestInspectReaderDetails(t *testing.T) {
 		if len(file.Notes) != 0 {
 			t.Errorf("Notes = %q, want none", file.Notes)
 		}
-		if file.Eval != "probe" || file.Model != "mockllm/model" {
-			t.Errorf("Eval, Model = %q, %q, want probe, mockllm/model", file.Eval, file.Model)
+		if file.Eval != "probe" || file.Model != "mockllm/model" || file.Scorer != "match" {
+			t.Errorf("Eval, Model, Scorer = %q, %q, %q, want probe, mockllm/model, match", file.Eval, file.Model, file.Scorer)
+		}
+	})
+	t.Run("a run with an error of the runner and a score is used, and a note says it", func(t *testing.T) {
+		file := read(t, "error-with-score.json")
+		if lost, absent := count(file); lost != 0 || absent != 0 {
+			t.Errorf("lost, absent = %d, %d, want 0, 0", lost, absent)
+		}
+		if len(file.Notes) != 1 || !strings.Contains(file.Notes[0], "1 run has an error of the runner and also a score") {
+			t.Errorf("Notes = %q, want one note about the 1 run with an error and a score", file.Notes)
+		}
+	})
+	t.Run("the error for a score that is not a number says what the cause can be", func(t *testing.T) {
+		for _, name := range []string{"value-nan.json", "value-infinity.json", "excluded.json"} {
+			_, err := ReadFile(filepath.Join("testdata", "inspect", name))
+			if err == nil || !strings.Contains(err.Error(), "not a number") || !strings.Contains(err.Error(), "inspect log exclude") {
+				t.Errorf("%s: error = %v, want an error about a score that is not a number", name, err)
+			}
 		}
 	})
 	t.Run("a run with an error of the runner is a lost run that is in the file", func(t *testing.T) {
@@ -215,6 +232,46 @@ func TestReadFilesInspect(t *testing.T) {
 			t.Errorf("Warnings = %q, want one warning that names the file", got.Warnings)
 		}
 	})
+	t.Run("the log of an eval that stopped and the log of its retry are an error", func(t *testing.T) {
+		// The log of the retry has again the 5 runs that ended in the first log (make_logs.py).
+		_, err := ReadFiles([]string{filepath.Join(dir, "retry-1.json"), filepath.Join(dir, "retry-2.json")})
+		if err == nil {
+			t.Fatal("ReadFiles gave no error")
+		}
+		for _, want := range []string{"retry-1.json", "retry-2.json", "5 runs", "retry"} {
+			if !strings.Contains(err.Error(), want) {
+				t.Errorf("error = %q, want it to contain %q", err, want)
+			}
+		}
+	})
+	t.Run("the log of the retry alone has no warning", func(t *testing.T) {
+		got, err := ReadFiles([]string{filepath.Join(dir, "retry-2.json")})
+		if err != nil {
+			t.Fatalf("ReadFiles: %v", err)
+		}
+		if len(got.Warnings) != 0 {
+			t.Errorf("Warnings = %q, want none", got.Warnings)
+		}
+	})
+	t.Run("a copy of a log is an error", func(t *testing.T) {
+		log, err := os.ReadFile(filepath.Join(dir, "execution-1.json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		// A different tool wrote the copy again, so the bytes are not the same.
+		copyOfLog := writeFile(t, "copy.json", string(log)+"\n")
+		_, err = ReadFiles([]string{filepath.Join(dir, "execution-1.json"), copyOfLog})
+		if err == nil || !strings.Contains(err.Error(), "copy.json") || !strings.Contains(err.Error(), "4 runs") {
+			t.Errorf("error = %v, want an error that names copy.json and the 4 runs", err)
+		}
+	})
+	t.Run("logs with different scorers are an error", func(t *testing.T) {
+		_, err := ReadFiles([]string{filepath.Join(dir, "some-fail.json"), filepath.Join(dir, "value-types.json")})
+		if err == nil || !strings.Contains(err.Error(), "more than one scorer") ||
+			!strings.Contains(err.Error(), `"match"`) || !strings.Contains(err.Error(), `"given"`) {
+			t.Errorf("error = %v, want an error that names the two scorers", err)
+		}
+	})
 	t.Run("logs of evals with different names are an error", func(t *testing.T) {
 		_, err := ReadFiles([]string{filepath.Join(dir, "execution-1.json"), filepath.Join(dir, "other-eval.json")})
 		if err == nil || !strings.Contains(err.Error(), "more than one eval") ||
@@ -256,6 +313,57 @@ func TestInspectReaderRefusesAWrongNumberOfEpochs(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			changed := strings.Replace(string(log), field, `"epochs": `+tt.epochs+`,`, 1)
 			_, err := ReadFile(writeFile(t, "log.json", changed))
+			if err == nil || !strings.Contains(err.Error(), tt.want) || !strings.Contains(err.Error(), "log.json") {
+				t.Errorf("error = %v, want an error that names the file and contains %q", err, tt.want)
+			}
+		})
+	}
+}
+
+// A log can be damaged, or a different tool can change it. The reader must
+// refuse a log that it cannot trust. These logs are the real log some-fail.json
+// with one change, which the test makes here.
+func TestInspectReaderRefusesAChangedLog(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join("testdata", "inspect", "some-fail.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	// swap changes one text of the log, which must be in the log one time.
+	swap := func(old, with string) func(*testing.T, string) string {
+		return func(t *testing.T, log string) string {
+			t.Helper()
+			if strings.Count(log, old) != 1 {
+				t.Fatalf("some-fail.json does not have the text %q one time", old)
+			}
+			return strings.Replace(log, old, with, 1)
+		}
+	}
+	const (
+		start = "{\n  \"version\": 2,\n"
+		id    = "  \"samples\": [\n    {\n      \"id\": \"t01\",\n      \"epoch\": 1,\n"
+	)
+	sample := func(field, old, with string) func(*testing.T, string) string {
+		return swap(id, strings.Replace(id, field+": "+old, field+": "+with, 1))
+	}
+	tests := []struct {
+		name   string
+		change func(*testing.T, string) string
+		want   string
+	}{
+		{name: "a format version that the reader does not know", change: swap(start, "{\n  \"version\": 3,\n"), want: "format version 3"},
+		{name: "a run number (epoch) of 0", change: sample(`"epoch"`, "1", "0"), want: `run 0 (epoch) of task "t01"`},
+		{name: "a run number (epoch) below 0", change: sample(`"epoch"`, "1", "-1"), want: `run -1 (epoch) of task "t01"`},
+		{name: "a run number (epoch) above the epochs of the eval", change: sample(`"epoch"`, "1", "2000000000"), want: "1 to 1"},
+		{name: "an identifier that is true", change: sample(`"id"`, `"t01"`, "true"), want: "identifier"},
+		{name: "an identifier that is a number with a fraction", change: sample(`"id"`, `"t01"`, "1.5"), want: "identifier"},
+		{name: "an identifier that is a list", change: sample(`"id"`, `"t01"`, `["t01"]`), want: "identifier"},
+		{name: "an identifier that is not UTF-8 text", change: sample(`"id"`, `"t01"`, "\"t\xe901\""), want: "not UTF-8"},
+		{name: "text after the end of the log", change: func(_ *testing.T, log string) string { return log + "\n{}\n" }, want: "after the end of the log"},
+		{name: "a log with no end", change: func(_ *testing.T, log string) string { return strings.TrimSuffix(log, "}") }, want: "cannot read"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := ReadFile(writeFile(t, "log.json", tt.change(t, string(raw))))
 			if err == nil || !strings.Contains(err.Error(), tt.want) || !strings.Contains(err.Error(), "log.json") {
 				t.Errorf("error = %v, want an error that names the file and contains %q", err, tt.want)
 			}

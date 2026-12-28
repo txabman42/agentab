@@ -9,6 +9,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 )
 
 // inspectVersion is the version of the log format of Inspect AI that this reader reads.
@@ -30,6 +31,8 @@ type inspectEval struct {
 type inspectSample struct {
 	ID     json.RawMessage `json:"id"`
 	Epoch  int             `json:"epoch"`
+	UUID   string          `json:"uuid"`
+	Error  json.RawMessage `json:"error"`
 	Scores map[string]struct {
 		Value json.RawMessage `json:"value"`
 	} `json:"scores"`
@@ -80,6 +83,12 @@ func readInspect(r io.Reader, file *File) error {
 			return inspectSyntax(err)
 		}
 	}
+	if _, err := dec.Token(); err != nil { // the end of the log
+		return inspectSyntax(err)
+	}
+	if _, err := dec.Token(); !errors.Is(err, io.EOF) {
+		return errors.New(": the file has text after the end of the log")
+	}
 	if string(version) != strconv.Itoa(inspectVersion) {
 		return fmt.Errorf(": the log has the format version %s. agentab reads version %d of the JSON log of Inspect AI",
 			orNone(version), inspectVersion)
@@ -104,13 +113,33 @@ func readInspect(r io.Reader, file *File) error {
 		return fmt.Errorf(": the log has scores of more than one scorer (%s). agentab cannot know which score to use. "+
 			"Run the eval with one scorer, or write a plain file with the score that you want", strings.Join(names, ", "))
 	}
+	for scorer := range scorers { // not more than one scorer
+		file.Scorer = scorer
+	}
 
+	// The numbers come from the file, so they are checked before they are used.
+	epochs := eval.Config.Epochs
+	if epochs < 0 || epochs > maxAbsent {
+		return fmt.Errorf(`: the log has "epochs": %d. The number of epochs must be from 0 to %d`, epochs, maxAbsent)
+	}
 	seen := make(map[runKey]bool, len(samples))
 	runs := make([]Run, 0, len(samples))
+	scoredErrors := 0 // the runs that have an error of the runner and also a score
 	for _, sample := range samples {
-		run := Run{Task: inspectID(sample.ID), Number: sample.Epoch, Lost: true}
+		task, err := inspectID(sample.ID)
+		if err != nil {
+			return err
+		}
+		run := Run{Task: task, Number: sample.Epoch, Lost: true}
 		if run.Task == "" {
 			return errors.New(": a sample of the log has no identifier")
+		}
+		switch {
+		case epochs > 0 && (run.Number < 1 || run.Number > epochs):
+			return fmt.Errorf(": the log has run %d (epoch) of task %q. The epochs of this eval have the numbers 1 to %d",
+				run.Number, run.Task, epochs)
+		case run.Number < 1:
+			return fmt.Errorf(": the log has run %d (epoch) of task %q. The number of an epoch is 1 or larger", run.Number, run.Task)
 		}
 		key := runKey{run.Task, run.Number}
 		if seen[key] {
@@ -127,20 +156,29 @@ func readInspect(r io.Reader, file *File) error {
 			}
 			run.Score, run.Lost = value, false
 		}
+		if !run.Lost && len(sample.Error) > 0 && !isNull(sample.Error) {
+			scoredErrors++
+		}
+		if sample.UUID != "" {
+			file.RunIDs = append(file.RunIDs, sample.UUID)
+		}
 		runs = append(runs, run)
 	}
 
 	// The runs that the eval planned: each sample of the dataset, one time for each epoch.
-	// The numbers come from the file, so they are checked before they are used.
-	if eval.Config.Epochs < 0 || eval.Config.Epochs > maxAbsent {
-		return fmt.Errorf(`: the log has "epochs": %d. The number of epochs must be from 0 to %d`, eval.Config.Epochs, maxAbsent)
-	}
 	tasks := make([]string, 0, len(eval.Dataset.SampleIDs))
 	for _, id := range eval.Dataset.SampleIDs {
-		tasks = append(tasks, inspectID(id))
+		task, err := inspectID(id)
+		if err != nil {
+			return err
+		}
+		if task == "" {
+			return errors.New(`: the list of the samples of the eval ("sample_ids") has an entry with no identifier`)
+		}
+		tasks = append(tasks, task)
 	}
 	var numbers []int
-	for epoch := 1; epoch <= eval.Config.Epochs; epoch++ {
+	for epoch := 1; epoch <= epochs; epoch++ {
 		numbers = append(numbers, epoch)
 	}
 	var err error
@@ -159,6 +197,13 @@ func readInspect(r io.Reader, file *File) error {
 		note = append(note, "1 run that the eval planned is not in the log. It is counted as a lost run")
 	case absent > 1:
 		note = append(note, fmt.Sprintf("%d runs that the eval planned are not in the log. They are counted as lost runs", absent))
+	}
+	// The eval ran with score_on_error. The user selected that, so the score is used.
+	switch {
+	case scoredErrors == 1:
+		note = append(note, "1 run has an error of the runner and also a score. agentab uses the score")
+	case scoredErrors > 1:
+		note = append(note, fmt.Sprintf("%d runs have an error of the runner and also a score. agentab uses the scores", scoredErrors))
 	}
 	if len(note) > 0 {
 		file.Notes = []string{strings.Join(note, ". ")}
@@ -190,20 +235,44 @@ func inspectSamples(dec *json.Decoder) ([]inspectSample, error) {
 
 // inspectSyntax makes the error for a log that cannot be read as JSON.
 func inspectSyntax(err error) error {
-	return fmt.Errorf(": cannot read the file as a JSON log of Inspect AI: %w", err)
+	const cannot = ": cannot read the file as a JSON log of Inspect AI: "
+	if errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) {
+		return errors.New(cannot + "the file ends before the end of the log")
+	}
+	// Inspect AI writes a score that is not a number as the word NaN, Infinity, or
+	// -Infinity. These words are not JSON, and the decoder stops at their first letter.
+	var syntax *json.SyntaxError
+	if errors.As(err, &syntax) && (strings.Contains(err.Error(), "invalid character 'N' looking for beginning of value") ||
+		strings.Contains(err.Error(), "invalid character 'I'")) {
+		return fmt.Errorf(cannot+"%w. The log possibly has a score that is not a number: Inspect AI writes such a score "+
+			"as the word NaN or Infinity, which is not JSON. It writes NaN for a sample that the command "+
+			"inspect log exclude removed from the results. agentab cannot read such a log. "+
+			"Write a plain file from the log", err)
+	}
+	return fmt.Errorf(cannot+"%w", err)
 }
 
 // inspectID returns the identifier of a sample as a text. The identifier is a
-// text or a whole number in the log.
-func inspectID(raw json.RawMessage) string {
+// text or a whole number in the log. The result is "" if there is no identifier.
+func inspectID(raw json.RawMessage) (string, error) {
+	// The JSON decoder reads each byte that is not UTF-8 as the same character.
+	// Two different tasks would then become one task.
+	if !utf8.Valid(raw) {
+		return "", errors.New(": an identifier of a sample is not UTF-8 text. agentab reads UTF-8 text")
+	}
+	number := bytes.TrimSpace(raw)
+	if len(number) == 0 || isNull(raw) {
+		return "", nil
+	}
 	var text string
 	if err := json.Unmarshal(raw, &text); err == nil {
-		return text
+		return text, nil
 	}
-	if isNull(raw) {
-		return ""
+	digits := bytes.TrimPrefix(number, []byte("-"))
+	if len(digits) == 0 || bytes.IndexFunc(digits, func(r rune) bool { return r < '0' || r > '9' }) >= 0 {
+		return "", fmt.Errorf(": a sample of the log has the identifier %s. An identifier must be a text or a whole number", number)
 	}
-	return string(bytes.TrimSpace(raw))
+	return string(number), nil
 }
 
 // inspectValue converts the value of a score of Inspect AI to a score from 0 to 1.

@@ -14,7 +14,7 @@ out="$here/out"
 rm -rf "$out"
 mkdir -p "$out"
 docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges --cpus 1 --memory 3g \
-  -v "$here/make_logs.py":/work/make_logs.py:ro -v "$out":/work/out \
+  -v "$here/make_logs.py":/work/make_logs.py:ro -v "$here/retry_task.py":/work/retry_task.py:ro -v "$out":/work/out \
   "$image" python /work/make_logs.py /work/out
 for f in "$out"/*.json "$out"/*.eval; do
   mv -f "$f" "$here/"

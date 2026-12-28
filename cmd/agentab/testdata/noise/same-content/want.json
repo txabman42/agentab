@@ -55,6 +55,6 @@
   },
   "notes": [],
   "warnings": [
-    "run1.jsonl and copy.jsonl have the same content. agentab counts them as different runs. If they are one execution, give the file one time"
+    "run1.jsonl and copy.jsonl have the same runs with the same results, in the same order. agentab counts them as different runs. If one file is a copy of the other, give it one time"
   ]
 }

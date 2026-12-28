@@ -2,11 +2,11 @@
   "version": 2,
   "status": "success",
   "eval": {
-    "eval_id": "kBywFaPUfYWgwZqMM52ZtF",
-    "run_id": "ZJetm89kgdg5LrPKr9pgbp",
-    "created": "2026-12-28T16:00:54+00:00",
+    "eval_id": "9sdM6dBSGVmdnDnG9BPvm9",
+    "run_id": "5jpfSiqSyp5TykkkdtZgyD",
+    "created": "2026-12-28T16:50:08+00:00",
     "task": "probe",
-    "task_id": "CmRsa4dEueicNjsg5LBuXR",
+    "task_id": "neF9bUzZA2pJtshmFncxQA",
     "task_version": 0,
     "task_display_name": "probe",
     "task_attribs": {},
@@ -109,8 +109,8 @@
     }
   },
   "stats": {
-    "started_at": "2026-12-28T16:00:54+00:00",
-    "completed_at": "2026-12-28T16:00:54+00:00",
+    "started_at": "2026-12-28T16:50:08+00:00",
+    "completed_at": "2026-12-28T16:50:08+00:00",
     "model_usage": {
       "mockllm/model": {
         "input_tokens": 12,
@@ -133,13 +133,13 @@
       "target": "yes",
       "messages": [
         {
-          "id": "6nDWmLHYmJHUjem97n8Nqa",
+          "id": "k3nQveRv9icBUnsuXdpAM8",
           "content": "Task t01. Answer with the word yes. Run 1.",
           "source": "input",
           "role": "user"
         },
         {
-          "id": "BNLcGpJ3V5fNEBZjeAjKju",
+          "id": "PqkmoozMFn2epTdv3KXCuG",
           "content": "yes",
           "source": "generate",
           "role": "assistant",
@@ -151,7 +151,7 @@
         "choices": [
           {
             "message": {
-              "id": "BNLcGpJ3V5fNEBZjeAjKju",
+              "id": "PqkmoozMFn2epTdv3KXCuG",
               "content": "yes",
               "source": "generate",
               "role": "assistant",
@@ -167,7 +167,7 @@
           "total_tokens": 2
         },
         "input_context_tokens": 1,
-        "time": 0.0000857920094858855
+        "time": 0.00007237601676024497
       },
       "scores": {
         "match": {
@@ -181,20 +181,20 @@
       "store": {},
       "events": [
         {
-          "uuid": "FehL2Qgkk2LXYjuZEvDVf3",
-          "span_id": "RWUAdvzY3cchcjpb9nBWQM",
-          "timestamp": "2026-12-28T16:00:54.345111+00:00",
-          "working_start": 253430.163380229,
+          "uuid": "Zm9cxr6eo5uQkju4C6baoT",
+          "span_id": "GignPAToiJ6QunjyDxaNeP",
+          "timestamp": "2026-12-28T16:50:08.895450+00:00",
+          "working_start": 256384.713719193,
           "event": "span_begin",
-          "id": "RWUAdvzY3cchcjpb9nBWQM",
+          "id": "GignPAToiJ6QunjyDxaNeP",
           "type": "init",
           "name": "init"
         },
         {
-          "uuid": "DidLNGjDWGEDmMhBM7NBC7",
-          "span_id": "RWUAdvzY3cchcjpb9nBWQM",
-          "timestamp": "2026-12-28T16:00:54.345330+00:00",
-          "working_start": 253430.163598563,
+          "uuid": "5LQWuVQHKipd3ouZNwY8Lz",
+          "span_id": "GignPAToiJ6QunjyDxaNeP",
+          "timestamp": "2026-12-28T16:50:08.895682+00:00",
+          "working_start": 256384.71395028,
           "event": "sample_init",
           "sample": {
             "input": "Task t01. Answer with the word yes.",
@@ -204,7 +204,7 @@
           "state": {
             "messages": [
               {
-                "id": "6nDWmLHYmJHUjem97n8Nqa",
+                "id": "k3nQveRv9icBUnsuXdpAM8",
                 "content": "Task t01. Answer with the word yes.",
                 "source": "input",
                 "role": "user"
@@ -223,39 +223,39 @@
           }
         },
         {
-          "uuid": "DiLNDG85YHSk4q3CtWXjzr",
-          "span_id": "RWUAdvzY3cchcjpb9nBWQM",
-          "timestamp": "2026-12-28T16:00:54.345423+00:00",
-          "working_start": 253430.16369123,
+          "uuid": "4uSEuZqNYRJbL2BnivTLCL",
+          "span_id": "GignPAToiJ6QunjyDxaNeP",
+          "timestamp": "2026-12-28T16:50:08.895799+00:00",
+          "working_start": 256384.71406749,
           "event": "span_end",
-          "id": "RWUAdvzY3cchcjpb9nBWQM"
+          "id": "GignPAToiJ6QunjyDxaNeP"
         },
         {
-          "uuid": "hYNiWWhoc4npjAUfkTP5ck",
-          "span_id": "Gzf3ApscSZKspYGCNzzFES",
-          "timestamp": "2026-12-28T16:00:54.356519+00:00",
-          "working_start": 0.010606422001728788,
+          "uuid": "WEJUaQyYPpRRtgUnrgwfGe",
+          "span_id": "kjRBkv9mCGfJapUjh5EVHp",
+          "timestamp": "2026-12-28T16:50:08.904071+00:00",
+          "working_start": 0.008207020990084857,
           "event": "span_begin",
-          "id": "Gzf3ApscSZKspYGCNzzFES",
+          "id": "kjRBkv9mCGfJapUjh5EVHp",
           "type": "solvers",
           "name": "solvers"
         },
         {
-          "uuid": "5mQQsuuSbF8UmvwgGQcRdu",
-          "span_id": "KW6Gi7z8QHik9RcWoHwz5S",
-          "timestamp": "2026-12-28T16:00:54.356615+00:00",
-          "working_start": 0.010702255996875465,
+          "uuid": "KMxL3ap5kFXePgQW4fxMfN",
+          "span_id": "TSyJCLA7u5NpyjSwsNX5Si",
+          "timestamp": "2026-12-28T16:50:08.904201+00:00",
+          "working_start": 0.008337355975527316,
           "event": "span_begin",
-          "id": "KW6Gi7z8QHik9RcWoHwz5S",
-          "parent_id": "Gzf3ApscSZKspYGCNzzFES",
+          "id": "TSyJCLA7u5NpyjSwsNX5Si",
+          "parent_id": "kjRBkv9mCGfJapUjh5EVHp",
           "type": "solver",
           "name": "tell_run"
         },
         {
-          "uuid": "M3NNSArMuDbDd63xdHkobg",
-          "span_id": "KW6Gi7z8QHik9RcWoHwz5S",
-          "timestamp": "2026-12-28T16:00:54.356744+00:00",
-          "working_start": 0.010832005995325744,
+          "uuid": "PLXA7EguaoBUtoFrnNfKyy",
+          "span_id": "TSyJCLA7u5NpyjSwsNX5Si",
+          "timestamp": "2026-12-28T16:50:08.904341+00:00",
+          "working_start": 0.00847710800007917,
           "event": "state",
           "changes": [
             {
@@ -267,29 +267,29 @@
           ]
         },
         {
-          "uuid": "V3Qf8UKN5bT9gKsmJ8FXGt",
-          "span_id": "KW6Gi7z8QHik9RcWoHwz5S",
-          "timestamp": "2026-12-28T16:00:54.356818+00:00",
-          "working_start": 0.010905964998528361,
+          "uuid": "25SEjR5kmsAcJuXrgtsfTc",
+          "span_id": "TSyJCLA7u5NpyjSwsNX5Si",
+          "timestamp": "2026-12-28T16:50:08.904421+00:00",
+          "working_start": 0.00855748399044387,
           "event": "span_end",
-          "id": "KW6Gi7z8QHik9RcWoHwz5S"
+          "id": "TSyJCLA7u5NpyjSwsNX5Si"
         },
         {
-          "uuid": "FKjQG8vqi2zFU6CFV6hFL5",
-          "span_id": "cSYBnrsjhz7YiAA6nrv4uQ",
-          "timestamp": "2026-12-28T16:00:54.357621+00:00",
-          "working_start": 0.011709259997587651,
+          "uuid": "FTBMeiifH7332WAthATwN2",
+          "span_id": "BnA4NdBefCPmuoW9NnGBkS",
+          "timestamp": "2026-12-28T16:50:08.904501+00:00",
+          "working_start": 0.008637567982077599,
           "event": "span_begin",
-          "id": "cSYBnrsjhz7YiAA6nrv4uQ",
-          "parent_id": "Gzf3ApscSZKspYGCNzzFES",
+          "id": "BnA4NdBefCPmuoW9NnGBkS",
+          "parent_id": "kjRBkv9mCGfJapUjh5EVHp",
           "type": "solver",
           "name": "generate"
         },
         {
-          "uuid": "b8xsRC6Qb9v56m28iaUQDW",
-          "span_id": "cSYBnrsjhz7YiAA6nrv4uQ",
-          "timestamp": "2026-12-28T16:00:54.357862+00:00",
-          "working_start": 0.011949512001592666,
+          "uuid": "aJ9du8bCJNbvdyo8X4W92Z",
+          "span_id": "BnA4NdBefCPmuoW9NnGBkS",
+          "timestamp": "2026-12-28T16:50:08.904678+00:00",
+          "working_start": 0.008814111992251128,
           "event": "model",
           "model": "mockllm/model",
           "origin": "agent",
@@ -308,7 +308,7 @@
             "choices": [
               {
                 "message": {
-                  "id": "BNLcGpJ3V5fNEBZjeAjKju",
+                  "id": "PqkmoozMFn2epTdv3KXCuG",
                   "content": "yes",
                   "source": "generate",
                   "role": "assistant",
@@ -324,7 +324,7 @@
               "total_tokens": 2
             },
             "input_context_tokens": 1,
-            "time": 0.0000857920094858855
+            "time": 0.00007237601676024497
           },
           "call": {
             "request": {
@@ -341,21 +341,21 @@
             ],
             "call_key": "messages"
           },
-          "completed": "2026-12-28T16:00:54.369439+00:00",
-          "working_time": 0.0000857920094858855
+          "completed": "2026-12-28T16:50:08.914427+00:00",
+          "working_time": 0.00007237601676024497
         },
         {
-          "uuid": "no9mpy9ePKPgZKJGg3if5H",
-          "span_id": "cSYBnrsjhz7YiAA6nrv4uQ",
-          "timestamp": "2026-12-28T16:00:54.369619+00:00",
-          "working_start": 0.013192934013204649,
+          "uuid": "g79mmydKpuhL8tDVwcM3m8",
+          "span_id": "BnA4NdBefCPmuoW9NnGBkS",
+          "timestamp": "2026-12-28T16:50:08.914667+00:00",
+          "working_start": 0.0100603369937744,
           "event": "state",
           "changes": [
             {
               "op": "add",
               "path": "/messages/1",
               "value": {
-                "id": "BNLcGpJ3V5fNEBZjeAjKju",
+                "id": "PqkmoozMFn2epTdv3KXCuG",
                 "content": "yes",
                 "source": "generate",
                 "role": "assistant",
@@ -379,14 +379,14 @@
             {
               "op": "add",
               "path": "/output/time",
-              "value": 0.0000857920094858855
+              "value": 0.00007237601676024497
             },
             {
               "op": "add",
               "path": "/output/choices/0",
               "value": {
                 "message": {
-                  "id": "BNLcGpJ3V5fNEBZjeAjKju",
+                  "id": "PqkmoozMFn2epTdv3KXCuG",
                   "content": "yes",
                   "source": "generate",
                   "role": "assistant",
@@ -404,47 +404,47 @@
           ]
         },
         {
-          "uuid": "BkkoRTWsG3mpdEyVJRuV6n",
-          "span_id": "cSYBnrsjhz7YiAA6nrv4uQ",
-          "timestamp": "2026-12-28T16:00:54.370187+00:00",
-          "working_start": 0.013761645008344203,
+          "uuid": "Af6CzoicLLkchdm3Dk8aH8",
+          "span_id": "BnA4NdBefCPmuoW9NnGBkS",
+          "timestamp": "2026-12-28T16:50:08.915001+00:00",
+          "working_start": 0.01039446599315852,
           "event": "span_end",
-          "id": "cSYBnrsjhz7YiAA6nrv4uQ"
+          "id": "BnA4NdBefCPmuoW9NnGBkS"
         },
         {
-          "uuid": "iTh2nPZdRpqe9igKdY4bex",
-          "span_id": "Gzf3ApscSZKspYGCNzzFES",
-          "timestamp": "2026-12-28T16:00:54.370272+00:00",
-          "working_start": 0.013846312009263784,
+          "uuid": "Se9cbNMq3ErHPdmEc7jUrc",
+          "span_id": "kjRBkv9mCGfJapUjh5EVHp",
+          "timestamp": "2026-12-28T16:50:08.915151+00:00",
+          "working_start": 0.010544551012571901,
           "event": "span_end",
-          "id": "Gzf3ApscSZKspYGCNzzFES"
+          "id": "kjRBkv9mCGfJapUjh5EVHp"
         },
         {
-          "uuid": "ZNpAk4ndGUp7PQsceedJEe",
-          "span_id": "FrSChDpDjF93Hbgqb7e5EV",
-          "timestamp": "2026-12-28T16:00:54.397743+00:00",
-          "working_start": 0.04131768501247279,
+          "uuid": "LCgeDcGawwofwHW8FSkQxQ",
+          "span_id": "kuLzcjg5M2jRa67BSCxjDR",
+          "timestamp": "2026-12-28T16:50:08.940599+00:00",
+          "working_start": 0.035992707998957485,
           "event": "span_begin",
-          "id": "FrSChDpDjF93Hbgqb7e5EV",
+          "id": "kuLzcjg5M2jRa67BSCxjDR",
           "type": "scorers",
           "name": "scorers"
         },
         {
-          "uuid": "5ZdYutjrUQdDZjS97uhJRe",
-          "span_id": "TLA7bfzPmJ6mwcwMA68gyq",
-          "timestamp": "2026-12-28T16:00:54.397826+00:00",
-          "working_start": 0.04139985199435614,
+          "uuid": "2BMGBj6gQCtj8U6mTwfyp2",
+          "span_id": "MxsMH8aVsYrQeDV9sLRQix",
+          "timestamp": "2026-12-28T16:50:08.940691+00:00",
+          "working_start": 0.03608370901201852,
           "event": "span_begin",
-          "id": "TLA7bfzPmJ6mwcwMA68gyq",
-          "parent_id": "FrSChDpDjF93Hbgqb7e5EV",
+          "id": "MxsMH8aVsYrQeDV9sLRQix",
+          "parent_id": "kuLzcjg5M2jRa67BSCxjDR",
           "type": "scorer",
           "name": "match"
         },
         {
-          "uuid": "dQrZkpTqSNMLtxG25kqPCU",
-          "span_id": "TLA7bfzPmJ6mwcwMA68gyq",
-          "timestamp": "2026-12-28T16:00:54.397904+00:00",
-          "working_start": 0.0414782690058928,
+          "uuid": "anLiUzZskMoArDUmG3wy8g",
+          "span_id": "MxsMH8aVsYrQeDV9sLRQix",
+          "timestamp": "2026-12-28T16:50:08.940784+00:00",
+          "working_start": 0.03617704298812896,
           "event": "score",
           "score": {
             "value": "C",
@@ -465,20 +465,20 @@
           }
         },
         {
-          "uuid": "Z5b2w7rHJasVYSuCPEgNAj",
-          "span_id": "TLA7bfzPmJ6mwcwMA68gyq",
-          "timestamp": "2026-12-28T16:00:54.397965+00:00",
-          "working_start": 0.04153943600249477,
+          "uuid": "f3RySRhYmtTCg9d6KvPQGk",
+          "span_id": "MxsMH8aVsYrQeDV9sLRQix",
+          "timestamp": "2026-12-28T16:50:08.940856+00:00",
+          "working_start": 0.036248710996005684,
           "event": "span_end",
-          "id": "TLA7bfzPmJ6mwcwMA68gyq"
+          "id": "MxsMH8aVsYrQeDV9sLRQix"
         },
         {
-          "uuid": "nDkSqueV3gcCiLCjmJHJoh",
-          "span_id": "FrSChDpDjF93Hbgqb7e5EV",
-          "timestamp": "2026-12-28T16:00:54.398015+00:00",
-          "working_start": 0.0415891449956689,
+          "uuid": "hMzNonWUfdK3ZpPRGgngKr",
+          "span_id": "kuLzcjg5M2jRa67BSCxjDR",
+          "timestamp": "2026-12-28T16:50:08.940910+00:00",
+          "working_start": 0.036302669992437586,
           "event": "span_end",
-          "id": "FrSChDpDjF93Hbgqb7e5EV"
+          "id": "kuLzcjg5M2jRa67BSCxjDR"
         }
       ],
       "model_usage": {
@@ -489,17 +489,17 @@
         }
       },
       "role_usage": {},
-      "started_at": "2026-12-28T16:00:54.345914+00:00",
-      "completed_at": "2026-12-28T16:00:54.402227+00:00",
-      "total_time": 0.056,
-      "working_time": 0.046,
-      "uuid": "97SaZAAewdh2vPfQKU7KgW",
+      "started_at": "2026-12-28T16:50:08.895865+00:00",
+      "completed_at": "2026-12-28T16:50:08.945405+00:00",
+      "total_time": 0.05,
+      "working_time": 0.041,
+      "uuid": "Bad7unyqS78r3HNRfau7wE",
       "error_retries": [],
       "attachments": {},
       "events_data": {
         "messages": [
           {
-            "id": "6nDWmLHYmJHUjem97n8Nqa",
+            "id": "k3nQveRv9icBUnsuXdpAM8",
             "content": "Task t01. Answer with the word yes. Run 1.",
             "source": "input",
             "role": "user"
@@ -507,7 +507,7 @@
         ],
         "calls": [
           {
-            "id": "6nDWmLHYmJHUjem97n8Nqa",
+            "id": "k3nQveRv9icBUnsuXdpAM8",
             "content": "Task t01. Answer with the word yes. Run 1.",
             "source": "input",
             "metadata": null,
@@ -525,13 +525,13 @@
       "target": "yes",
       "messages": [
         {
-          "id": "JQ7YgZRMwYomRRMep4Gsgq",
+          "id": "PHTuLK2hWXb7yGbXC73MgV",
           "content": "Task t02. Answer with the word yes. Run 1.",
           "source": "input",
           "role": "user"
         },
         {
-          "id": "EqAVFNrxYy49iG3LyGcUWN",
+          "id": "U6QLhn2XS7ivqkX3HS2bVS",
           "content": "yes",
           "source": "generate",
           "role": "assistant",
@@ -543,7 +543,7 @@
         "choices": [
           {
             "message": {
-              "id": "EqAVFNrxYy49iG3LyGcUWN",
+              "id": "U6QLhn2XS7ivqkX3HS2bVS",
               "content": "yes",
               "source": "generate",
               "role": "assistant",
@@ -559,7 +559,7 @@
           "total_tokens": 2
         },
         "input_context_tokens": 1,
-        "time": 0.00006525102071464062
+        "time": 0.00006558399763889611
       },
       "scores": {
         "match": {
@@ -573,20 +573,20 @@
       "store": {},
       "events": [
         {
-          "uuid": "BpekVc6qDujP6iwCNjAjpJ",
-          "span_id": "eWzpqwMEJcsYbfrA4RgD6y",
-          "timestamp": "2026-12-28T16:00:54.346228+00:00",
-          "working_start": 253430.164496067,
+          "uuid": "grwzY2sLSLDopkbbLiWgza",
+          "span_id": "aBjvs3DbmwGmR2N9CL5isF",
+          "timestamp": "2026-12-28T16:50:08.896137+00:00",
+          "working_start": 256384.71440516,
           "event": "span_begin",
-          "id": "eWzpqwMEJcsYbfrA4RgD6y",
+          "id": "aBjvs3DbmwGmR2N9CL5isF",
           "type": "init",
           "name": "init"
         },
         {
-          "uuid": "j4WTBNDcHK6XzdtCirBPwB",
-          "span_id": "eWzpqwMEJcsYbfrA4RgD6y",
-          "timestamp": "2026-12-28T16:00:54.347171+00:00",
-          "working_start": 253430.165439447,
+          "uuid": "SWDPCCm9MFEuRfUrcKFjdx",
+          "span_id": "aBjvs3DbmwGmR2N9CL5isF",
+          "timestamp": "2026-12-28T16:50:08.897115+00:00",
+          "working_start": 256384.715383256,
           "event": "sample_init",
           "sample": {
             "input": "Task t02. Answer with the word yes.",
@@ -596,7 +596,7 @@
           "state": {
             "messages": [
               {
-                "id": "JQ7YgZRMwYomRRMep4Gsgq",
+                "id": "PHTuLK2hWXb7yGbXC73MgV",
                 "content": "Task t02. Answer with the word yes.",
                 "source": "input",
                 "role": "user"
@@ -615,39 +615,39 @@
           }
         },
         {
-          "uuid": "SEfpPnadNNza8ss6mLu3iU",
-          "span_id": "eWzpqwMEJcsYbfrA4RgD6y",
-          "timestamp": "2026-12-28T16:00:54.347282+00:00",
-          "working_start": 253430.165550822,
+          "uuid": "PzHqXCJ4pQ8maKrwjKoSVU",
+          "span_id": "aBjvs3DbmwGmR2N9CL5isF",
+          "timestamp": "2026-12-28T16:50:08.897215+00:00",
+          "working_start": 256384.715483758,
           "event": "span_end",
-          "id": "eWzpqwMEJcsYbfrA4RgD6y"
+          "id": "aBjvs3DbmwGmR2N9CL5isF"
         },
         {
-          "uuid": "TtWhXUBHGnSDWRUzffD6LE",
-          "span_id": "67hJzgfHEQi6D7ziEBKKZb",
-          "timestamp": "2026-12-28T16:00:54.357953+00:00",
-          "working_start": 0.010600590001558885,
+          "uuid": "7nCR4kNFPjMPavQDvLRLNH",
+          "span_id": "4choppJ9FH6KZCiYhC7GCP",
+          "timestamp": "2026-12-28T16:50:08.904753+00:00",
+          "working_start": 0.007472719997167587,
           "event": "span_begin",
-          "id": "67hJzgfHEQi6D7ziEBKKZb",
+          "id": "4choppJ9FH6KZCiYhC7GCP",
           "type": "solvers",
           "name": "solvers"
         },
         {
-          "uuid": "gXtj5Hi87CxKtsDv2ULsob",
-          "span_id": "5e2M3d2RqnnK2ier3mtEPD",
-          "timestamp": "2026-12-28T16:00:54.358073+00:00",
-          "working_start": 0.010721382015617564,
+          "uuid": "M2u9ry4gXpixBdzwUJ3kXG",
+          "span_id": "o9XJ22MvkGPsxCVNyN4jaF",
+          "timestamp": "2026-12-28T16:50:08.904847+00:00",
+          "working_start": 0.0075677209824789315,
           "event": "span_begin",
-          "id": "5e2M3d2RqnnK2ier3mtEPD",
-          "parent_id": "67hJzgfHEQi6D7ziEBKKZb",
+          "id": "o9XJ22MvkGPsxCVNyN4jaF",
+          "parent_id": "4choppJ9FH6KZCiYhC7GCP",
           "type": "solver",
           "name": "tell_run"
         },
         {
-          "uuid": "nSTXfEzF4Mh3NpUNEMsduW",
-          "span_id": "5e2M3d2RqnnK2ier3mtEPD",
-          "timestamp": "2026-12-28T16:00:54.358203+00:00",
-          "working_start": 0.010850966005818918,
+          "uuid": "6z7KEyHA4sDKcZpz43JyPU",
+          "span_id": "o9XJ22MvkGPsxCVNyN4jaF",
+          "timestamp": "2026-12-28T16:50:08.904954+00:00",
+          "working_start": 0.0076737229828722775,
           "event": "state",
           "changes": [
             {
@@ -659,29 +659,29 @@
           ]
         },
         {
-          "uuid": "o5jkiwGMnQnNpbFhwF2hrv",
-          "span_id": "5e2M3d2RqnnK2ier3mtEPD",
-          "timestamp": "2026-12-28T16:00:54.358293+00:00",
-          "working_start": 0.010940923995804042,
+          "uuid": "TbHq3fSowLj9RneLCmy6RP",
+          "span_id": "o9XJ22MvkGPsxCVNyN4jaF",
+          "timestamp": "2026-12-28T16:50:08.905032+00:00",
+          "working_start": 0.0077522239880636334,
           "event": "span_end",
-          "id": "5e2M3d2RqnnK2ier3mtEPD"
+          "id": "o9XJ22MvkGPsxCVNyN4jaF"
         },
         {
-          "uuid": "9hLUVLe7L7GNr7E4AHi95n",
-          "span_id": "9bQnsq48TPr2vdsZRPGQim",
-          "timestamp": "2026-12-28T16:00:54.358387+00:00",
-          "working_start": 0.01103484199848026,
+          "uuid": "Vyw9WhrVA258JbZcd6aA6B",
+          "span_id": "6KyvfFRhZNitTgV7TvQEzo",
+          "timestamp": "2026-12-28T16:50:08.905140+00:00",
+          "working_start": 0.0078602249850519,
           "event": "span_begin",
-          "id": "9bQnsq48TPr2vdsZRPGQim",
-          "parent_id": "67hJzgfHEQi6D7ziEBKKZb",
+          "id": "6KyvfFRhZNitTgV7TvQEzo",
+          "parent_id": "4choppJ9FH6KZCiYhC7GCP",
           "type": "solver",
           "name": "generate"
         },
         {
-          "uuid": "KgRoBHkL759n52DLuRtAk5",
-          "span_id": "9bQnsq48TPr2vdsZRPGQim",
-          "timestamp": "2026-12-28T16:00:54.358547+00:00",
-          "working_start": 0.011194966995390132,
+          "uuid": "XTNUkRYujkYZyyR7oAYnn9",
+          "span_id": "6KyvfFRhZNitTgV7TvQEzo",
+          "timestamp": "2026-12-28T16:50:08.905302+00:00",
+          "working_start": 0.008022601978154853,
           "event": "model",
           "model": "mockllm/model",
           "origin": "agent",
@@ -700,7 +700,7 @@
             "choices": [
               {
                 "message": {
-                  "id": "EqAVFNrxYy49iG3LyGcUWN",
+                  "id": "U6QLhn2XS7ivqkX3HS2bVS",
                   "content": "yes",
                   "source": "generate",
                   "role": "assistant",
@@ -716,7 +716,7 @@
               "total_tokens": 2
             },
             "input_context_tokens": 1,
-            "time": 0.00006525102071464062
+            "time": 0.00006558399763889611
           },
           "call": {
             "request": {
@@ -733,21 +733,21 @@
             ],
             "call_key": "messages"
           },
-          "completed": "2026-12-28T16:00:54.371489+00:00",
-          "working_time": 0.00006525102071464062
+          "completed": "2026-12-28T16:50:08.916883+00:00",
+          "working_time": 0.00006558399763889611
         },
         {
-          "uuid": "CkG3KV4aQzCokfoSxQj2Ap",
-          "span_id": "9bQnsq48TPr2vdsZRPGQim",
-          "timestamp": "2026-12-28T16:00:54.372005+00:00",
-          "working_start": 0.012467473017750308,
+          "uuid": "JEHkAMYcbkNSFYmXVApnVv",
+          "span_id": "6KyvfFRhZNitTgV7TvQEzo",
+          "timestamp": "2026-12-28T16:50:08.917215+00:00",
+          "working_start": 0.009661456977482885,
           "event": "state",
           "changes": [
             {
               "op": "add",
               "path": "/messages/1",
               "value": {
-                "id": "EqAVFNrxYy49iG3LyGcUWN",
+                "id": "U6QLhn2XS7ivqkX3HS2bVS",
                 "content": "yes",
                 "source": "generate",
                 "role": "assistant",
@@ -771,14 +771,14 @@
             {
               "op": "add",
               "path": "/output/time",
-              "value": 0.00006525102071464062
+              "value": 0.00006558399763889611
             },
             {
               "op": "add",
               "path": "/output/choices/0",
               "value": {
                 "message": {
-                  "id": "EqAVFNrxYy49iG3LyGcUWN",
+                  "id": "U6QLhn2XS7ivqkX3HS2bVS",
                   "content": "yes",
                   "source": "generate",
                   "role": "assistant",
@@ -796,47 +796,47 @@
           ]
         },
         {
-          "uuid": "nTkhRxqWnD7k7BHgSfdYjA",
-          "span_id": "9bQnsq48TPr2vdsZRPGQim",
-          "timestamp": "2026-12-28T16:00:54.372101+00:00",
-          "working_start": 0.012563432013848796,
+          "uuid": "Mqq9DnPXd2WqE4zFZaJmxM",
+          "span_id": "6KyvfFRhZNitTgV7TvQEzo",
+          "timestamp": "2026-12-28T16:50:08.917412+00:00",
+          "working_start": 0.009858417994109914,
           "event": "span_end",
-          "id": "9bQnsq48TPr2vdsZRPGQim"
+          "id": "6KyvfFRhZNitTgV7TvQEzo"
         },
         {
-          "uuid": "KnJQL3kqW8rXF9YtuWvjZ4",
-          "span_id": "67hJzgfHEQi6D7ziEBKKZb",
-          "timestamp": "2026-12-28T16:00:54.372190+00:00",
-          "working_start": 0.012652015022467822,
+          "uuid": "8ReK6gzudmrubFNQw4kutR",
+          "span_id": "4choppJ9FH6KZCiYhC7GCP",
+          "timestamp": "2026-12-28T16:50:08.917662+00:00",
+          "working_start": 0.010109379974892363,
           "event": "span_end",
-          "id": "67hJzgfHEQi6D7ziEBKKZb"
+          "id": "4choppJ9FH6KZCiYhC7GCP"
         },
         {
-          "uuid": "WebDwig7gbLogvzrsZEcyr",
-          "span_id": "ijwajhBdeYVsEBnC85c2Km",
-          "timestamp": "2026-12-28T16:00:54.398124+00:00",
-          "working_start": 0.038585882022744045,
+          "uuid": "DRrFqLvnHm8GzLXfkGR4ey",
+          "span_id": "GFS7Hq6gy9jVsVom2VUygh",
+          "timestamp": "2026-12-28T16:50:08.941025+00:00",
+          "working_start": 0.033471759990788996,
           "event": "span_begin",
-          "id": "ijwajhBdeYVsEBnC85c2Km",
+          "id": "GFS7Hq6gy9jVsVom2VUygh",
           "type": "scorers",
           "name": "scorers"
         },
         {
-          "uuid": "UxkPHZsxzjxkJFor6XZ2vs",
-          "span_id": "ZQcP44HZdYxqrYdMGNPPUo",
-          "timestamp": "2026-12-28T16:00:54.398196+00:00",
-          "working_start": 0.03865867402055301,
+          "uuid": "5cop36ub6Z8d4bMFv5cQFv",
+          "span_id": "gGfjEKxSPAedDm3RbNnJqb",
+          "timestamp": "2026-12-28T16:50:08.941086+00:00",
+          "working_start": 0.03353276097914204,
           "event": "span_begin",
-          "id": "ZQcP44HZdYxqrYdMGNPPUo",
-          "parent_id": "ijwajhBdeYVsEBnC85c2Km",
+          "id": "gGfjEKxSPAedDm3RbNnJqb",
+          "parent_id": "GFS7Hq6gy9jVsVom2VUygh",
           "type": "scorer",
           "name": "match"
         },
         {
-          "uuid": "7XYbrvjyoh4spRarqCedRT",
-          "span_id": "ZQcP44HZdYxqrYdMGNPPUo",
-          "timestamp": "2026-12-28T16:00:54.398265+00:00",
-          "working_start": 0.03872754902113229,
+          "uuid": "BHHtQxY5hpziSMVGriCNKZ",
+          "span_id": "gGfjEKxSPAedDm3RbNnJqb",
+          "timestamp": "2026-12-28T16:50:08.941148+00:00",
+          "working_start": 0.03359513598843478,
           "event": "score",
           "score": {
             "value": "C",
@@ -857,20 +857,20 @@
           }
         },
         {
-          "uuid": "A4CZips6WJ37Xroe48aymd",
-          "span_id": "ZQcP44HZdYxqrYdMGNPPUo",
-          "timestamp": "2026-12-28T16:00:54.398323+00:00",
-          "working_start": 0.03878479902050458,
+          "uuid": "JECarxk6aUNHArYUPuhNpH",
+          "span_id": "gGfjEKxSPAedDm3RbNnJqb",
+          "timestamp": "2026-12-28T16:50:08.941202+00:00",
+          "working_start": 0.03364913698169403,
           "event": "span_end",
-          "id": "ZQcP44HZdYxqrYdMGNPPUo"
+          "id": "gGfjEKxSPAedDm3RbNnJqb"
         },
         {
-          "uuid": "EQ68EtEiBWnkjibDyJMvLE",
-          "span_id": "ijwajhBdeYVsEBnC85c2Km",
-          "timestamp": "2026-12-28T16:00:54.398374+00:00",
-          "working_start": 0.03883630002383143,
+          "uuid": "TnkC524XxTVwvyHqagPGsi",
+          "span_id": "GFS7Hq6gy9jVsVom2VUygh",
+          "timestamp": "2026-12-28T16:50:08.941252+00:00",
+          "working_start": 0.0336987629707437,
           "event": "span_end",
-          "id": "ijwajhBdeYVsEBnC85c2Km"
+          "id": "GFS7Hq6gy9jVsVom2VUygh"
         }
       ],
       "model_usage": {
@@ -881,17 +881,17 @@
         }
       },
       "role_usage": {},
-      "started_at": "2026-12-28T16:00:54.347353+00:00",
-      "completed_at": "2026-12-28T16:00:54.402798+00:00",
-      "total_time": 0.055,
-      "working_time": 0.043,
-      "uuid": "kjYiZiKeXB8SyczjqoUBH2",
+      "started_at": "2026-12-28T16:50:08.897281+00:00",
+      "completed_at": "2026-12-28T16:50:08.945995+00:00",
+      "total_time": 0.049,
+      "working_time": 0.038,
+      "uuid": "BrdmCViKnXdw3XmXrnEKtJ",
       "error_retries": [],
       "attachments": {},
       "events_data": {
         "messages": [
           {
-            "id": "JQ7YgZRMwYomRRMep4Gsgq",
+            "id": "PHTuLK2hWXb7yGbXC73MgV",
             "content": "Task t02. Answer with the word yes. Run 1.",
             "source": "input",
             "role": "user"
@@ -899,7 +899,7 @@
         ],
         "calls": [
           {
-            "id": "JQ7YgZRMwYomRRMep4Gsgq",
+            "id": "PHTuLK2hWXb7yGbXC73MgV",
             "content": "Task t02. Answer with the word yes. Run 1.",
             "source": "input",
             "metadata": null,
@@ -917,13 +917,13 @@
       "target": "yes",
       "messages": [
         {
-          "id": "WCoYnVa2iCPBsb7m37uWpY",
+          "id": "A9mhs7B8F4Ydb3n28uMwDq",
           "content": "Task t03. Answer with the word yes. Run 1.",
           "source": "input",
           "role": "user"
         },
         {
-          "id": "HTwsBtpxADsgLyRLS4hfe7",
+          "id": "YEgnwpRguafa6RgEYEcdNS",
           "content": "no",
           "source": "generate",
           "role": "assistant",
@@ -935,7 +935,7 @@
         "choices": [
           {
             "message": {
-              "id": "HTwsBtpxADsgLyRLS4hfe7",
+              "id": "YEgnwpRguafa6RgEYEcdNS",
               "content": "no",
               "source": "generate",
               "role": "assistant",
@@ -951,7 +951,7 @@
           "total_tokens": 2
         },
         "input_context_tokens": 1,
-        "time": 0.00006291599129326642
+        "time": 0.00005154201062396169
       },
       "scores": {
         "match": {
@@ -965,20 +965,20 @@
       "store": {},
       "events": [
         {
-          "uuid": "5TFaNszSsRxWYDX6ov9riX",
-          "span_id": "4nXXZZ9GD3B7kpeN7qmnes",
-          "timestamp": "2026-12-28T16:00:54.347607+00:00",
-          "working_start": 253430.165875824,
+          "uuid": "8nsHgPTMa5QPS9WqUawgei",
+          "span_id": "TRghbp33YRVHP3MTNRF96w",
+          "timestamp": "2026-12-28T16:50:08.897545+00:00",
+          "working_start": 256384.715813345,
           "event": "span_begin",
-          "id": "4nXXZZ9GD3B7kpeN7qmnes",
+          "id": "TRghbp33YRVHP3MTNRF96w",
           "type": "init",
           "name": "init"
         },
         {
-          "uuid": "8mrbDWFWHsVxYnTZRsMZhu",
-          "span_id": "4nXXZZ9GD3B7kpeN7qmnes",
-          "timestamp": "2026-12-28T16:00:54.348169+00:00",
-          "working_start": 253430.166437284,
+          "uuid": "BDbiwahYiri4Mjx6GyswpC",
+          "span_id": "TRghbp33YRVHP3MTNRF96w",
+          "timestamp": "2026-12-28T16:50:08.897715+00:00",
+          "working_start": 256384.715983264,
           "event": "sample_init",
           "sample": {
             "input": "Task t03. Answer with the word yes.",
@@ -988,7 +988,7 @@
           "state": {
             "messages": [
               {
-                "id": "WCoYnVa2iCPBsb7m37uWpY",
+                "id": "A9mhs7B8F4Ydb3n28uMwDq",
                 "content": "Task t03. Answer with the word yes.",
                 "source": "input",
                 "role": "user"
@@ -1007,39 +1007,39 @@
           }
         },
         {
-          "uuid": "DgLpp6655PrnhGKQK9htRB",
-          "span_id": "4nXXZZ9GD3B7kpeN7qmnes",
-          "timestamp": "2026-12-28T16:00:54.348561+00:00",
-          "working_start": 253430.166830119,
+          "uuid": "K2n4qDKoACWc6FNVCJz8Jj",
+          "span_id": "TRghbp33YRVHP3MTNRF96w",
+          "timestamp": "2026-12-28T16:50:08.897797+00:00",
+          "working_start": 256384.716065265,
           "event": "span_end",
-          "id": "4nXXZZ9GD3B7kpeN7qmnes"
+          "id": "TRghbp33YRVHP3MTNRF96w"
         },
         {
-          "uuid": "C3K722JApi8kv2ZSsmp42B",
-          "span_id": "7xVbjfUGWYAs5dmWngDfYY",
-          "timestamp": "2026-12-28T16:00:54.358669+00:00",
-          "working_start": 0.010037503991043195,
+          "uuid": "bNmSpSnLxvUBqAfdehBeEV",
+          "span_id": "jzpjppoGSLk3A4n2ksEUtp",
+          "timestamp": "2026-12-28T16:50:08.905402+00:00",
+          "working_start": 0.007194508012617007,
           "event": "span_begin",
-          "id": "7xVbjfUGWYAs5dmWngDfYY",
+          "id": "jzpjppoGSLk3A4n2ksEUtp",
           "type": "solvers",
           "name": "solvers"
         },
         {
-          "uuid": "Vts5MDHAfFsztXqYSnxUMj",
-          "span_id": "hJjjf2AeRmYjjuWhVAypfA",
-          "timestamp": "2026-12-28T16:00:54.358756+00:00",
-          "working_start": 0.01012462898506783,
+          "uuid": "TLnm2iXGusE7PjqBdgbTtC",
+          "span_id": "ccyAF8knQMM44WYz3nPCNM",
+          "timestamp": "2026-12-28T16:50:08.905492+00:00",
+          "working_start": 0.007284467021236196,
           "event": "span_begin",
-          "id": "hJjjf2AeRmYjjuWhVAypfA",
-          "parent_id": "7xVbjfUGWYAs5dmWngDfYY",
+          "id": "ccyAF8knQMM44WYz3nPCNM",
+          "parent_id": "jzpjppoGSLk3A4n2ksEUtp",
           "type": "solver",
           "name": "tell_run"
         },
         {
-          "uuid": "SgZzv6FeHV4gpbiMaCk5rt",
-          "span_id": "hJjjf2AeRmYjjuWhVAypfA",
-          "timestamp": "2026-12-28T16:00:54.358862+00:00",
-          "working_start": 0.010230670974124223,
+          "uuid": "LM382wktPMJN38XzH8sy7f",
+          "span_id": "ccyAF8knQMM44WYz3nPCNM",
+          "timestamp": "2026-12-28T16:50:08.905604+00:00",
+          "working_start": 0.00739634400815703,
           "event": "state",
           "changes": [
             {
@@ -1051,29 +1051,29 @@
           ]
         },
         {
-          "uuid": "Q7irHsGhf9kX8hW35yQb5v",
-          "span_id": "hJjjf2AeRmYjjuWhVAypfA",
-          "timestamp": "2026-12-28T16:00:54.359258+00:00",
-          "working_start": 0.010627089999616146,
+          "uuid": "KfEKFgeFpwYnrMiERfptQm",
+          "span_id": "ccyAF8knQMM44WYz3nPCNM",
+          "timestamp": "2026-12-28T16:50:08.905681+00:00",
+          "working_start": 0.007474178011761978,
           "event": "span_end",
-          "id": "hJjjf2AeRmYjjuWhVAypfA"
+          "id": "ccyAF8knQMM44WYz3nPCNM"
         },
         {
-          "uuid": "nCTyMmsJD3GtHczLDRQEgx",
-          "span_id": "G39t9jNqm8fSPsPitM47aT",
-          "timestamp": "2026-12-28T16:00:54.359354+00:00",
-          "working_start": 0.010722756996983662,
+          "uuid": "EqJBGbsg4mcm2tKKg6BTXU",
+          "span_id": "ZS4ApE8uTa4zEDKWaWtT28",
+          "timestamp": "2026-12-28T16:50:08.905777+00:00",
+          "working_start": 0.007570012996438891,
           "event": "span_begin",
-          "id": "G39t9jNqm8fSPsPitM47aT",
-          "parent_id": "7xVbjfUGWYAs5dmWngDfYY",
+          "id": "ZS4ApE8uTa4zEDKWaWtT28",
+          "parent_id": "jzpjppoGSLk3A4n2ksEUtp",
           "type": "solver",
           "name": "generate"
         },
         {
-          "uuid": "eVMvqLAL2yeECCwRudfXa4",
-          "span_id": "G39t9jNqm8fSPsPitM47aT",
-          "timestamp": "2026-12-28T16:00:54.359520+00:00",
-          "working_start": 0.010888757999055088,
+          "uuid": "3QznW5v8zcq7qTWcMHyH9v",
+          "span_id": "ZS4ApE8uTa4zEDKWaWtT28",
+          "timestamp": "2026-12-28T16:50:08.905929+00:00",
+          "working_start": 0.007721681002294645,
           "event": "model",
           "model": "mockllm/model",
           "origin": "agent",
@@ -1092,7 +1092,7 @@
             "choices": [
               {
                 "message": {
-                  "id": "HTwsBtpxADsgLyRLS4hfe7",
+                  "id": "YEgnwpRguafa6RgEYEcdNS",
                   "content": "no",
                   "source": "generate",
                   "role": "assistant",
@@ -1108,7 +1108,7 @@
               "total_tokens": 2
             },
             "input_context_tokens": 1,
-            "time": 0.00006291599129326642
+            "time": 0.00005154201062396169
           },
           "call": {
             "request": {
@@ -1125,21 +1125,21 @@
             ],
             "call_key": "messages"
           },
-          "completed": "2026-12-28T16:00:54.373091+00:00",
-          "working_time": 0.00006291599129326642
+          "completed": "2026-12-28T16:50:08.918851+00:00",
+          "working_time": 0.00005154201062396169
         },
         {
-          "uuid": "jhk5ZkihugpGRJXzVMLhAk",
-          "span_id": "G39t9jNqm8fSPsPitM47aT",
-          "timestamp": "2026-12-28T16:00:54.374798+00:00",
-          "working_start": 0.013394018984399736,
+          "uuid": "Uktu35udWQTmE6UhzjxYnz",
+          "span_id": "ZS4ApE8uTa4zEDKWaWtT28",
+          "timestamp": "2026-12-28T16:50:08.919081+00:00",
+          "working_start": 0.008875446015736088,
           "event": "state",
           "changes": [
             {
               "op": "add",
               "path": "/messages/1",
               "value": {
-                "id": "HTwsBtpxADsgLyRLS4hfe7",
+                "id": "YEgnwpRguafa6RgEYEcdNS",
                 "content": "no",
                 "source": "generate",
                 "role": "assistant",
@@ -1163,14 +1163,14 @@
             {
               "op": "add",
               "path": "/output/time",
-              "value": 0.00006291599129326642
+              "value": 0.00005154201062396169
             },
             {
               "op": "add",
               "path": "/output/choices/0",
               "value": {
                 "message": {
-                  "id": "HTwsBtpxADsgLyRLS4hfe7",
+                  "id": "YEgnwpRguafa6RgEYEcdNS",
                   "content": "no",
                   "source": "generate",
                   "role": "assistant",
@@ -1188,47 +1188,47 @@
           ]
         },
         {
-          "uuid": "P4SktXbAXh2KWru7SvNWrQ",
-          "span_id": "G39t9jNqm8fSPsPitM47aT",
-          "timestamp": "2026-12-28T16:00:54.376181+00:00",
-          "working_start": 0.014776982978219166,
+          "uuid": "KV8zK6mjeaEim9URpcAs6j",
+          "span_id": "ZS4ApE8uTa4zEDKWaWtT28",
+          "timestamp": "2026-12-28T16:50:08.919451+00:00",
+          "working_start": 0.00924615899566561,
           "event": "span_end",
-          "id": "G39t9jNqm8fSPsPitM47aT"
+          "id": "ZS4ApE8uTa4zEDKWaWtT28"
         },
         {
-          "uuid": "derzz5gTPxJKEi3rgsALAq",
-          "span_id": "7xVbjfUGWYAs5dmWngDfYY",
-          "timestamp": "2026-12-28T16:00:54.376272+00:00",
-          "working_start": 0.014867608988424763,
+          "uuid": "92YpFpxcgqQh2aiHz5qk59",
+          "span_id": "jzpjppoGSLk3A4n2ksEUtp",
+          "timestamp": "2026-12-28T16:50:08.920117+00:00",
+          "working_start": 0.009912251000059769,
           "event": "span_end",
-          "id": "7xVbjfUGWYAs5dmWngDfYY"
+          "id": "jzpjppoGSLk3A4n2ksEUtp"
         },
         {
-          "uuid": "ALqq92BmGtjQQZipHEJPQU",
-          "span_id": "aUEtiqZ8KWVf5armCwqXdP",
-          "timestamp": "2026-12-28T16:00:54.398486+00:00",
-          "working_start": 0.037081166985444725,
+          "uuid": "Xyd9agjcfUPioTEjhHcbL5",
+          "span_id": "2CLU9gx3BfZHUz2ozQA848",
+          "timestamp": "2026-12-28T16:50:08.941356+00:00",
+          "working_start": 0.031150728987995535,
           "event": "span_begin",
-          "id": "aUEtiqZ8KWVf5armCwqXdP",
+          "id": "2CLU9gx3BfZHUz2ozQA848",
           "type": "scorers",
           "name": "scorers"
         },
         {
-          "uuid": "dgKov9RfwTL9JsLNNtaeCy",
-          "span_id": "7rRNTC9YLZ2JULwC9hPy59",
-          "timestamp": "2026-12-28T16:00:54.398563+00:00",
-          "working_start": 0.037158874969463795,
+          "uuid": "eX4FAEMWNNgrV6Ro9w7BeM",
+          "span_id": "YUzaiSRvRMTMutcwAKRHhV",
+          "timestamp": "2026-12-28T16:50:08.941422+00:00",
+          "working_start": 0.031216438015690073,
           "event": "span_begin",
-          "id": "7rRNTC9YLZ2JULwC9hPy59",
-          "parent_id": "aUEtiqZ8KWVf5armCwqXdP",
+          "id": "YUzaiSRvRMTMutcwAKRHhV",
+          "parent_id": "2CLU9gx3BfZHUz2ozQA848",
           "type": "scorer",
           "name": "match"
         },
         {
-          "uuid": "bAJX8L3kxuwMfRco48zD4y",
-          "span_id": "7rRNTC9YLZ2JULwC9hPy59",
-          "timestamp": "2026-12-28T16:00:54.398638+00:00",
-          "working_start": 0.03723362597520463,
+          "uuid": "YtfxbDf75cCNQroJtKBSaQ",
+          "span_id": "YUzaiSRvRMTMutcwAKRHhV",
+          "timestamp": "2026-12-28T16:50:08.941493+00:00",
+          "working_start": 0.031287855992559344,
           "event": "score",
           "score": {
             "value": "I",
@@ -1249,20 +1249,20 @@
           }
         },
         {
-          "uuid": "f2U5CLpfg7VEXwi7TV2FJx",
-          "span_id": "7rRNTC9YLZ2JULwC9hPy59",
-          "timestamp": "2026-12-28T16:00:54.398694+00:00",
-          "working_start": 0.037288875988451764,
+          "uuid": "eDUYG9Y6925a2WoDgJ9Wtz",
+          "span_id": "YUzaiSRvRMTMutcwAKRHhV",
+          "timestamp": "2026-12-28T16:50:08.941547+00:00",
+          "working_start": 0.031341065012384206,
           "event": "span_end",
-          "id": "7rRNTC9YLZ2JULwC9hPy59"
+          "id": "YUzaiSRvRMTMutcwAKRHhV"
         },
         {
-          "uuid": "DAmZq8NPoHFMC9zKJydSep",
-          "span_id": "aUEtiqZ8KWVf5armCwqXdP",
-          "timestamp": "2026-12-28T16:00:54.398759+00:00",
-          "working_start": 0.03735416798735969,
+          "uuid": "c3abKRXuwNWRKohcPnQehv",
+          "span_id": "2CLU9gx3BfZHUz2ozQA848",
+          "timestamp": "2026-12-28T16:50:08.941597+00:00",
+          "working_start": 0.03139135701349005,
           "event": "span_end",
-          "id": "aUEtiqZ8KWVf5armCwqXdP"
+          "id": "2CLU9gx3BfZHUz2ozQA848"
         }
       ],
       "model_usage": {
@@ -1273,17 +1273,17 @@
         }
       },
       "role_usage": {},
-      "started_at": "2026-12-28T16:00:54.348633+00:00",
-      "completed_at": "2026-12-28T16:00:54.403252+00:00",
-      "total_time": 0.055,
-      "working_time": 0.042,
-      "uuid": "KaztqCBTkCjnfHMRiC6845",
+      "started_at": "2026-12-28T16:50:08.898209+00:00",
+      "completed_at": "2026-12-28T16:50:08.946449+00:00",
+      "total_time": 0.048,
+      "working_time": 0.036,
+      "uuid": "LUf2FXvzwxW4vmWZBrKhKJ",
       "error_retries": [],
       "attachments": {},
       "events_data": {
         "messages": [
           {
-            "id": "WCoYnVa2iCPBsb7m37uWpY",
+            "id": "A9mhs7B8F4Ydb3n28uMwDq",
             "content": "Task t03. Answer with the word yes. Run 1.",
             "source": "input",
             "role": "user"
@@ -1291,7 +1291,7 @@
         ],
         "calls": [
           {
-            "id": "WCoYnVa2iCPBsb7m37uWpY",
+            "id": "A9mhs7B8F4Ydb3n28uMwDq",
             "content": "Task t03. Answer with the word yes. Run 1.",
             "source": "input",
             "metadata": null,
@@ -1309,13 +1309,13 @@
       "target": "yes",
       "messages": [
         {
-          "id": "BrznHDXVLwdof9EUFJjnDX",
+          "id": "TQ48GLSprUeJPuuusFZjWn",
           "content": "Task t04. Answer with the word yes. Run 1.",
           "source": "input",
           "role": "user"
         },
         {
-          "id": "PAXRXkRXnTwkZrN4cS9Wsg",
+          "id": "82CzPLWshwVaRx6bM7esHL",
           "content": "no",
           "source": "generate",
           "role": "assistant",
@@ -1327,7 +1327,7 @@
         "choices": [
           {
             "message": {
-              "id": "PAXRXkRXnTwkZrN4cS9Wsg",
+              "id": "82CzPLWshwVaRx6bM7esHL",
               "content": "no",
               "source": "generate",
               "role": "assistant",
@@ -1343,7 +1343,7 @@
           "total_tokens": 2
         },
         "input_context_tokens": 1,
-        "time": 0.00005770899588242173
+        "time": 0.00004820898175239563
       },
       "scores": {
         "match": {
@@ -1357,20 +1357,20 @@
       "store": {},
       "events": [
         {
-          "uuid": "6WKS2YpxmhaWWL6D2NfrSN",
-          "span_id": "jQNJrp5bpPVHMbHCTjw5v7",
-          "timestamp": "2026-12-28T16:00:54.349149+00:00",
-          "working_start": 253430.167416997,
+          "uuid": "JiDARQ7bxqoK3qZXZankk2",
+          "span_id": "4MQX84UvkVFMHwZDihessP",
+          "timestamp": "2026-12-28T16:50:08.898480+00:00",
+          "working_start": 256384.716748607,
           "event": "span_begin",
-          "id": "jQNJrp5bpPVHMbHCTjw5v7",
+          "id": "4MQX84UvkVFMHwZDihessP",
           "type": "init",
           "name": "init"
         },
         {
-          "uuid": "nQZF38ue3UQFPMVKDotwZj",
-          "span_id": "jQNJrp5bpPVHMbHCTjw5v7",
-          "timestamp": "2026-12-28T16:00:54.349329+00:00",
-          "working_start": 253430.167597415,
+          "uuid": "7QPpWS2AVn9XbNuqJi5wNN",
+          "span_id": "4MQX84UvkVFMHwZDihessP",
+          "timestamp": "2026-12-28T16:50:08.899039+00:00",
+          "working_start": 256384.717308281,
           "event": "sample_init",
           "sample": {
             "input": "Task t04. Answer with the word yes.",
@@ -1380,7 +1380,7 @@
           "state": {
             "messages": [
               {
-                "id": "BrznHDXVLwdof9EUFJjnDX",
+                "id": "TQ48GLSprUeJPuuusFZjWn",
                 "content": "Task t04. Answer with the word yes.",
                 "source": "input",
                 "role": "user"
@@ -1399,39 +1399,39 @@
           }
         },
         {
-          "uuid": "LKJTTKKXY4iM7Sm2Lv5Xve",
-          "span_id": "jQNJrp5bpPVHMbHCTjw5v7",
-          "timestamp": "2026-12-28T16:00:54.349421+00:00",
-          "working_start": 253430.167689665,
+          "uuid": "jTj9GSPT7cvuCrmoRy5Muj",
+          "span_id": "4MQX84UvkVFMHwZDihessP",
+          "timestamp": "2026-12-28T16:50:08.899165+00:00",
+          "working_start": 256384.717433699,
           "event": "span_end",
-          "id": "jQNJrp5bpPVHMbHCTjw5v7"
+          "id": "4MQX84UvkVFMHwZDihessP"
         },
         {
-          "uuid": "LyN2EihUvyhyTtUghCYkf2",
-          "span_id": "YyGCWXE5soMz3DUVLnNQFW",
-          "timestamp": "2026-12-28T16:00:54.359579+00:00",
-          "working_start": 0.009649251005612314,
+          "uuid": "2rydJV35nw22P6e7Y8BG7o",
+          "span_id": "kDkR4BauDQ7PVgsHo3ordA",
+          "timestamp": "2026-12-28T16:50:08.905980+00:00",
+          "working_start": 0.006721793994074687,
           "event": "span_begin",
-          "id": "YyGCWXE5soMz3DUVLnNQFW",
+          "id": "kDkR4BauDQ7PVgsHo3ordA",
           "type": "solvers",
           "name": "solvers"
         },
         {
-          "uuid": "argKPnQ6Jm76VBfPyDLUQJ",
-          "span_id": "ddgftVn5w4x2cEna5vVNYK",
-          "timestamp": "2026-12-28T16:00:54.359663+00:00",
-          "working_start": 0.009732835023896769,
+          "uuid": "MDUcWoQZV93moAzfFUnc6h",
+          "span_id": "EgrmCN3iTqJwprjHp6FjnW",
+          "timestamp": "2026-12-28T16:50:08.906075+00:00",
+          "working_start": 0.006816795008489862,
           "event": "span_begin",
-          "id": "ddgftVn5w4x2cEna5vVNYK",
-          "parent_id": "YyGCWXE5soMz3DUVLnNQFW",
+          "id": "EgrmCN3iTqJwprjHp6FjnW",
+          "parent_id": "kDkR4BauDQ7PVgsHo3ordA",
           "type": "solver",
           "name": "tell_run"
         },
         {
-          "uuid": "X3roLiiFinqwrTqyAXNQSc",
-          "span_id": "ddgftVn5w4x2cEna5vVNYK",
-          "timestamp": "2026-12-28T16:00:54.359815+00:00",
-          "working_start": 0.009886044019367546,
+          "uuid": "BxTsr26sxDhwL6a6gXQ3Vs",
+          "span_id": "EgrmCN3iTqJwprjHp6FjnW",
+          "timestamp": "2026-12-28T16:50:08.906188+00:00",
+          "working_start": 0.006929963012225926,
           "event": "state",
           "changes": [
             {
@@ -1443,29 +1443,29 @@
           ]
         },
         {
-          "uuid": "FZ5H5nqsPr2Z4sQFvbrE75",
-          "span_id": "ddgftVn5w4x2cEna5vVNYK",
-          "timestamp": "2026-12-28T16:00:54.359888+00:00",
-          "working_start": 0.009958711016224697,
+          "uuid": "84Kbc87ML6e9zKrpm6H5au",
+          "span_id": "EgrmCN3iTqJwprjHp6FjnW",
+          "timestamp": "2026-12-28T16:50:08.906263+00:00",
+          "working_start": 0.007005088991718367,
           "event": "span_end",
-          "id": "ddgftVn5w4x2cEna5vVNYK"
+          "id": "EgrmCN3iTqJwprjHp6FjnW"
         },
         {
-          "uuid": "8RwbJtFkhpsCpmkywyFVeN",
-          "span_id": "ApXZiDytDUAgdQnG78YRFT",
-          "timestamp": "2026-12-28T16:00:54.359995+00:00",
-          "working_start": 0.010065628011943772,
+          "uuid": "nLrqLQoUFW3sgx3hACgwjz",
+          "span_id": "dPDcTw7mfcd6i4pq6shiZF",
+          "timestamp": "2026-12-28T16:50:08.906352+00:00",
+          "working_start": 0.007094132015481591,
           "event": "span_begin",
-          "id": "ApXZiDytDUAgdQnG78YRFT",
-          "parent_id": "YyGCWXE5soMz3DUVLnNQFW",
+          "id": "dPDcTw7mfcd6i4pq6shiZF",
+          "parent_id": "kDkR4BauDQ7PVgsHo3ordA",
           "type": "solver",
           "name": "generate"
         },
         {
-          "uuid": "W9gxWLMRBBEfL5EgW3RHsS",
-          "span_id": "ApXZiDytDUAgdQnG78YRFT",
-          "timestamp": "2026-12-28T16:00:54.360170+00:00",
-          "working_start": 0.010240837000310421,
+          "uuid": "ZzswqWXyxyg4wnXREwQ8NE",
+          "span_id": "dPDcTw7mfcd6i4pq6shiZF",
+          "timestamp": "2026-12-28T16:50:08.906810+00:00",
+          "working_start": 0.007553013012511656,
           "event": "model",
           "model": "mockllm/model",
           "origin": "agent",
@@ -1484,7 +1484,7 @@
             "choices": [
               {
                 "message": {
-                  "id": "PAXRXkRXnTwkZrN4cS9Wsg",
+                  "id": "82CzPLWshwVaRx6bM7esHL",
                   "content": "no",
                   "source": "generate",
                   "role": "assistant",
@@ -1500,7 +1500,7 @@
               "total_tokens": 2
             },
             "input_context_tokens": 1,
-            "time": 0.00005770899588242173
+            "time": 0.00004820898175239563
           },
           "call": {
             "request": {
@@ -1517,21 +1517,21 @@
             ],
             "call_key": "messages"
           },
-          "completed": "2026-12-28T16:00:54.377032+00:00",
-          "working_time": 0.00005770899588242173
+          "completed": "2026-12-28T16:50:08.920915+00:00",
+          "working_time": 0.00004820898175239563
         },
         {
-          "uuid": "aTW9fT6yVPPPJzdGpvn6CQ",
-          "span_id": "ApXZiDytDUAgdQnG78YRFT",
-          "timestamp": "2026-12-28T16:00:54.377165+00:00",
-          "working_start": 0.011023549013771117,
+          "uuid": "mDSGCk9GhTAG83UPbSktCt",
+          "span_id": "dPDcTw7mfcd6i4pq6shiZF",
+          "timestamp": "2026-12-28T16:50:08.921151+00:00",
+          "working_start": 0.008489984000334516,
           "event": "state",
           "changes": [
             {
               "op": "add",
               "path": "/messages/1",
               "value": {
-                "id": "PAXRXkRXnTwkZrN4cS9Wsg",
+                "id": "82CzPLWshwVaRx6bM7esHL",
                 "content": "no",
                 "source": "generate",
                 "role": "assistant",
@@ -1555,14 +1555,14 @@
             {
               "op": "add",
               "path": "/output/time",
-              "value": 0.00005770899588242173
+              "value": 0.00004820898175239563
             },
             {
               "op": "add",
               "path": "/output/choices/0",
               "value": {
                 "message": {
-                  "id": "PAXRXkRXnTwkZrN4cS9Wsg",
+                  "id": "82CzPLWshwVaRx6bM7esHL",
                   "content": "no",
                   "source": "generate",
                   "role": "assistant",
@@ -1580,47 +1580,47 @@
           ]
         },
         {
-          "uuid": "6SGeZS58KFzrXZFeqhWx53",
-          "span_id": "ApXZiDytDUAgdQnG78YRFT",
-          "timestamp": "2026-12-28T16:00:54.377655+00:00",
-          "working_start": 0.01151450999896042,
+          "uuid": "Zb3hJNKNxi6MWERYn4dpi6",
+          "span_id": "dPDcTw7mfcd6i4pq6shiZF",
+          "timestamp": "2026-12-28T16:50:08.921248+00:00",
+          "working_start": 0.008586859999923036,
           "event": "span_end",
-          "id": "ApXZiDytDUAgdQnG78YRFT"
+          "id": "dPDcTw7mfcd6i4pq6shiZF"
         },
         {
-          "uuid": "hJKD5caACteHj9AYMuD9Lg",
-          "span_id": "YyGCWXE5soMz3DUVLnNQFW",
-          "timestamp": "2026-12-28T16:00:54.377755+00:00",
-          "working_start": 0.011613676993874833,
+          "uuid": "LcNJ8u3P3vWoL9hxB9oKrZ",
+          "span_id": "kDkR4BauDQ7PVgsHo3ordA",
+          "timestamp": "2026-12-28T16:50:08.921339+00:00",
+          "working_start": 0.00867736100917682,
           "event": "span_end",
-          "id": "YyGCWXE5soMz3DUVLnNQFW"
+          "id": "kDkR4BauDQ7PVgsHo3ordA"
         },
         {
-          "uuid": "h75M5XsMMr4g2seANURcV7",
-          "span_id": "2Nwqj7MummK2WBcXpjoh5G",
-          "timestamp": "2026-12-28T16:00:54.398871+00:00",
-          "working_start": 0.03273018801701255,
+          "uuid": "3pL7EP8NEMYYigDafChRwN",
+          "span_id": "U2ZzAQeYab2kMhofHTFWLw",
+          "timestamp": "2026-12-28T16:50:08.941712+00:00",
+          "working_start": 0.02905070301494561,
           "event": "span_begin",
-          "id": "2Nwqj7MummK2WBcXpjoh5G",
+          "id": "U2ZzAQeYab2kMhofHTFWLw",
           "type": "scorers",
           "name": "scorers"
         },
         {
-          "uuid": "YedqyVEjWXb3NUYqaKuEXe",
-          "span_id": "NTCdon4r4vYK4fuTtR2dky",
-          "timestamp": "2026-12-28T16:00:54.398939+00:00",
-          "working_start": 0.03279818801092915,
+          "uuid": "FKi7gZ3ZbUwkMfjtydPvV8",
+          "span_id": "5yRyefTgUM2WeFxwLakKXH",
+          "timestamp": "2026-12-28T16:50:08.941794+00:00",
+          "working_start": 0.02913195500150323,
           "event": "span_begin",
-          "id": "NTCdon4r4vYK4fuTtR2dky",
-          "parent_id": "2Nwqj7MummK2WBcXpjoh5G",
+          "id": "5yRyefTgUM2WeFxwLakKXH",
+          "parent_id": "U2ZzAQeYab2kMhofHTFWLw",
           "type": "scorer",
           "name": "match"
         },
         {
-          "uuid": "BfEnWWsjuumrZ5DrTDEGc8",
-          "span_id": "NTCdon4r4vYK4fuTtR2dky",
-          "timestamp": "2026-12-28T16:00:54.399001+00:00",
-          "working_start": 0.0328603140078485,
+          "uuid": "EJkSCEvN7Qdg3KdoMHWCw5",
+          "span_id": "5yRyefTgUM2WeFxwLakKXH",
+          "timestamp": "2026-12-28T16:50:08.941864+00:00",
+          "working_start": 0.029202330013504252,
           "event": "score",
           "score": {
             "value": "I",
@@ -1641,20 +1641,20 @@
           }
         },
         {
-          "uuid": "QMNvcNRDpsAeGLhLPW2dTw",
-          "span_id": "NTCdon4r4vYK4fuTtR2dky",
-          "timestamp": "2026-12-28T16:00:54.399056+00:00",
-          "working_start": 0.03291514699230902,
+          "uuid": "7x96mKj8dj3yjYfcc7U5Bt",
+          "span_id": "5yRyefTgUM2WeFxwLakKXH",
+          "timestamp": "2026-12-28T16:50:08.941922+00:00",
+          "working_start": 0.029260289011290297,
           "event": "span_end",
-          "id": "NTCdon4r4vYK4fuTtR2dky"
+          "id": "5yRyefTgUM2WeFxwLakKXH"
         },
         {
-          "uuid": "mKYcMzBcGHnCeeRbfQmdAr",
-          "span_id": "2Nwqj7MummK2WBcXpjoh5G",
-          "timestamp": "2026-12-28T16:00:54.399108+00:00",
-          "working_start": 0.03296664799563587,
+          "uuid": "hw6F2pfiDk5SB5Qt3Bwjc5",
+          "span_id": "U2ZzAQeYab2kMhofHTFWLw",
+          "timestamp": "2026-12-28T16:50:08.941975+00:00",
+          "working_start": 0.029313289996935055,
           "event": "span_end",
-          "id": "2Nwqj7MummK2WBcXpjoh5G"
+          "id": "U2ZzAQeYab2kMhofHTFWLw"
         }
       ],
       "model_usage": {
@@ -1665,17 +1665,17 @@
         }
       },
       "role_usage": {},
-      "started_at": "2026-12-28T16:00:54.349931+00:00",
-      "completed_at": "2026-12-28T16:00:54.403686+00:00",
-      "total_time": 0.054,
-      "working_time": 0.038,
-      "uuid": "JgAke5WZp3YqjprLxtgAj6",
+      "started_at": "2026-12-28T16:50:08.899259+00:00",
+      "completed_at": "2026-12-28T16:50:08.946872+00:00",
+      "total_time": 0.048,
+      "working_time": 0.034,
+      "uuid": "4yy2qEVQTLU6wxDKBEouVp",
       "error_retries": [],
       "attachments": {},
       "events_data": {
         "messages": [
           {
-            "id": "BrznHDXVLwdof9EUFJjnDX",
+            "id": "TQ48GLSprUeJPuuusFZjWn",
             "content": "Task t04. Answer with the word yes. Run 1.",
             "source": "input",
             "role": "user"
@@ -1683,7 +1683,7 @@
         ],
         "calls": [
           {
-            "id": "BrznHDXVLwdof9EUFJjnDX",
+            "id": "TQ48GLSprUeJPuuusFZjWn",
             "content": "Task t04. Answer with the word yes. Run 1.",
             "source": "input",
             "metadata": null,
@@ -1701,13 +1701,13 @@
       "target": "yes",
       "messages": [
         {
-          "id": "KaewE6BLw3MvLhTzZeUsN8",
+          "id": "GwqbFk3LNedJRd4P38Ppz4",
           "content": "Task t01. Answer with the word yes. Run 2.",
           "source": "input",
           "role": "user"
         },
         {
-          "id": "LackYTyUmp5qZQmrFWrXfL",
+          "id": "bqCS62JyZAk5Fdy3oomPjW",
           "content": "yes",
           "source": "generate",
           "role": "assistant",
@@ -1719,7 +1719,7 @@
         "choices": [
           {
             "message": {
-              "id": "LackYTyUmp5qZQmrFWrXfL",
+              "id": "bqCS62JyZAk5Fdy3oomPjW",
               "content": "yes",
               "source": "generate",
               "role": "assistant",
@@ -1735,7 +1735,7 @@
           "total_tokens": 2
         },
         "input_context_tokens": 1,
-        "time": 0.000051125010941177607
+        "time": 0.000050084025133401155
       },
       "scores": {
         "match": {
@@ -1749,20 +1749,20 @@
       "store": {},
       "events": [
         {
-          "uuid": "iiDDvDw3dAYpj4UmMBoUnh",
-          "span_id": "5GZCQipVqBcihhGptGpJon",
-          "timestamp": "2026-12-28T16:00:54.350555+00:00",
-          "working_start": 253430.168823087,
+          "uuid": "EXzkyvFVCMxiKJtpgkFdJL",
+          "span_id": "fUdKJyviSPAtSN9TZbcnDH",
+          "timestamp": "2026-12-28T16:50:08.899596+00:00",
+          "working_start": 256384.717864954,
           "event": "span_begin",
-          "id": "5GZCQipVqBcihhGptGpJon",
+          "id": "fUdKJyviSPAtSN9TZbcnDH",
           "type": "init",
           "name": "init"
         },
         {
-          "uuid": "Cw4hKfkqK7USSeFF3b7ZaL",
-          "span_id": "5GZCQipVqBcihhGptGpJon",
-          "timestamp": "2026-12-28T16:00:54.350755+00:00",
-          "working_start": 253430.169023629,
+          "uuid": "PNDkW4kG25BvQZ8UeWeS5Q",
+          "span_id": "fUdKJyviSPAtSN9TZbcnDH",
+          "timestamp": "2026-12-28T16:50:08.899783+00:00",
+          "working_start": 256384.718051957,
           "event": "sample_init",
           "sample": {
             "input": "Task t01. Answer with the word yes.",
@@ -1772,7 +1772,7 @@
           "state": {
             "messages": [
               {
-                "id": "KaewE6BLw3MvLhTzZeUsN8",
+                "id": "GwqbFk3LNedJRd4P38Ppz4",
                 "content": "Task t01. Answer with the word yes.",
                 "source": "input",
                 "role": "user"
@@ -1791,39 +1791,39 @@
           }
         },
         {
-          "uuid": "Ptmx2hnFaTajipT9jSqfrL",
-          "span_id": "5GZCQipVqBcihhGptGpJon",
-          "timestamp": "2026-12-28T16:00:54.350844+00:00",
-          "working_start": 253430.169112921,
+          "uuid": "Gdp9xRWiMEmrgucLUUKVLF",
+          "span_id": "fUdKJyviSPAtSN9TZbcnDH",
+          "timestamp": "2026-12-28T16:50:08.899874+00:00",
+          "working_start": 256384.718142791,
           "event": "span_end",
-          "id": "5GZCQipVqBcihhGptGpJon"
+          "id": "fUdKJyviSPAtSN9TZbcnDH"
         },
         {
-          "uuid": "JvcsyWsWR5diqwH4NzGLj4",
-          "span_id": "6TSQJ9NruCrDVnErEvrcTi",
-          "timestamp": "2026-12-28T16:00:54.360234+00:00",
-          "working_start": 0.008740913996007293,
+          "uuid": "AdFrEFWr6ry4nqUFQPQyZC",
+          "span_id": "dBJXyqw8gRyp7yqBsxTp6V",
+          "timestamp": "2026-12-28T16:50:08.906897+00:00",
+          "working_start": 0.006964256026549265,
           "event": "span_begin",
-          "id": "6TSQJ9NruCrDVnErEvrcTi",
+          "id": "dBJXyqw8gRyp7yqBsxTp6V",
           "type": "solvers",
           "name": "solvers"
         },
         {
-          "uuid": "cLSdRt6PxBrzohEbT9yHYH",
-          "span_id": "PbvXxQ5zvLzpkmjjEPEVor",
-          "timestamp": "2026-12-28T16:00:54.360322+00:00",
-          "working_start": 0.00882908099447377,
+          "uuid": "mCP4ZXz6NSv3NsJUEQTBMR",
+          "span_id": "P8KdwNyo7tmi3Ze4DovRJm",
+          "timestamp": "2026-12-28T16:50:08.907043+00:00",
+          "working_start": 0.007110341015504673,
           "event": "span_begin",
-          "id": "PbvXxQ5zvLzpkmjjEPEVor",
-          "parent_id": "6TSQJ9NruCrDVnErEvrcTi",
+          "id": "P8KdwNyo7tmi3Ze4DovRJm",
+          "parent_id": "dBJXyqw8gRyp7yqBsxTp6V",
           "type": "solver",
           "name": "tell_run"
         },
         {
-          "uuid": "JgKYzUuGaTxLtJbCyN9xbJ",
-          "span_id": "PbvXxQ5zvLzpkmjjEPEVor",
-          "timestamp": "2026-12-28T16:00:54.360417+00:00",
-          "working_start": 0.00892741497955285,
+          "uuid": "576ijTvFfwuR6Z7HGhNcv8",
+          "span_id": "P8KdwNyo7tmi3Ze4DovRJm",
+          "timestamp": "2026-12-28T16:50:08.907186+00:00",
+          "working_start": 0.0072535510116722435,
           "event": "state",
           "changes": [
             {
@@ -1835,29 +1835,29 @@
           ]
         },
         {
-          "uuid": "5M8nfq55oL66bFHtjsz5ZE",
-          "span_id": "PbvXxQ5zvLzpkmjjEPEVor",
-          "timestamp": "2026-12-28T16:00:54.360498+00:00",
-          "working_start": 0.009005289990454912,
+          "uuid": "73osYSLoSgntuJZqqEjEuj",
+          "span_id": "P8KdwNyo7tmi3Ze4DovRJm",
+          "timestamp": "2026-12-28T16:50:08.907282+00:00",
+          "working_start": 0.007348801998887211,
           "event": "span_end",
-          "id": "PbvXxQ5zvLzpkmjjEPEVor"
+          "id": "P8KdwNyo7tmi3Ze4DovRJm"
         },
         {
-          "uuid": "cvJmQm8Vqo4znknZKEgDqf",
-          "span_id": "oDXJ7knzRUtMy3fbz8emU5",
-          "timestamp": "2026-12-28T16:00:54.360599+00:00",
-          "working_start": 0.009106915997108445,
+          "uuid": "f8gvR5EosDSXmqZzx4bMjk",
+          "span_id": "oS8XzW5YLAeUigLwFZPSYY",
+          "timestamp": "2026-12-28T16:50:08.907385+00:00",
+          "working_start": 0.007451845012838021,
           "event": "span_begin",
-          "id": "oDXJ7knzRUtMy3fbz8emU5",
-          "parent_id": "6TSQJ9NruCrDVnErEvrcTi",
+          "id": "oS8XzW5YLAeUigLwFZPSYY",
+          "parent_id": "dBJXyqw8gRyp7yqBsxTp6V",
           "type": "solver",
           "name": "generate"
         },
         {
-          "uuid": "KFc3ChaRSyzVfqrtWaV54s",
-          "span_id": "oDXJ7knzRUtMy3fbz8emU5",
-          "timestamp": "2026-12-28T16:00:54.360777+00:00",
-          "working_start": 0.009284166997531429,
+          "uuid": "EFEBLY98i5rk98nzQYJKGz",
+          "span_id": "oS8XzW5YLAeUigLwFZPSYY",
+          "timestamp": "2026-12-28T16:50:08.907864+00:00",
+          "working_start": 0.007931226020446047,
           "event": "model",
           "model": "mockllm/model",
           "origin": "agent",
@@ -1876,7 +1876,7 @@
             "choices": [
               {
                 "message": {
-                  "id": "LackYTyUmp5qZQmrFWrXfL",
+                  "id": "bqCS62JyZAk5Fdy3oomPjW",
                   "content": "yes",
                   "source": "generate",
                   "role": "assistant",
@@ -1892,7 +1892,7 @@
               "total_tokens": 2
             },
             "input_context_tokens": 1,
-            "time": 0.000051125010941177607
+            "time": 0.000050084025133401155
           },
           "call": {
             "request": {
@@ -1909,21 +1909,21 @@
             ],
             "call_key": "messages"
           },
-          "completed": "2026-12-28T16:00:54.378965+00:00",
-          "working_time": 0.000051125010941177607
+          "completed": "2026-12-28T16:50:08.922330+00:00",
+          "working_time": 0.000050084025133401155
         },
         {
-          "uuid": "UmoeSiFaMzGMygxwJeHp68",
-          "span_id": "oDXJ7knzRUtMy3fbz8emU5",
-          "timestamp": "2026-12-28T16:00:54.379183+00:00",
-          "working_start": 0.010279087000526488,
+          "uuid": "6kDjmbSqA7e43PZbybCB4B",
+          "span_id": "oS8XzW5YLAeUigLwFZPSYY",
+          "timestamp": "2026-12-28T16:50:08.922780+00:00",
+          "working_start": 0.009295118972659111,
           "event": "state",
           "changes": [
             {
               "op": "add",
               "path": "/messages/1",
               "value": {
-                "id": "LackYTyUmp5qZQmrFWrXfL",
+                "id": "bqCS62JyZAk5Fdy3oomPjW",
                 "content": "yes",
                 "source": "generate",
                 "role": "assistant",
@@ -1947,14 +1947,14 @@
             {
               "op": "add",
               "path": "/output/time",
-              "value": 0.000051125010941177607
+              "value": 0.000050084025133401155
             },
             {
               "op": "add",
               "path": "/output/choices/0",
               "value": {
                 "message": {
-                  "id": "LackYTyUmp5qZQmrFWrXfL",
+                  "id": "bqCS62JyZAk5Fdy3oomPjW",
                   "content": "yes",
                   "source": "generate",
                   "role": "assistant",
@@ -1972,47 +1972,47 @@
           ]
         },
         {
-          "uuid": "CUb6XGYDjgGA5PRNDuLUYb",
-          "span_id": "oDXJ7knzRUtMy3fbz8emU5",
-          "timestamp": "2026-12-28T16:00:54.379312+00:00",
-          "working_start": 0.010408212983747944,
+          "uuid": "6CxmzaCcaKyffjFot6inTU",
+          "span_id": "oS8XzW5YLAeUigLwFZPSYY",
+          "timestamp": "2026-12-28T16:50:08.923123+00:00",
+          "working_start": 0.009638581977924332,
           "event": "span_end",
-          "id": "oDXJ7knzRUtMy3fbz8emU5"
+          "id": "oS8XzW5YLAeUigLwFZPSYY"
         },
         {
-          "uuid": "BUkgjGXYTxwsNxQWVrKk5N",
-          "span_id": "6TSQJ9NruCrDVnErEvrcTi",
-          "timestamp": "2026-12-28T16:00:54.379902+00:00",
-          "working_start": 0.010997923993272707,
+          "uuid": "Rf9AD7Nxr2BtjKe9MxZKYy",
+          "span_id": "dBJXyqw8gRyp7yqBsxTp6V",
+          "timestamp": "2026-12-28T16:50:08.923203+00:00",
+          "working_start": 0.009718249988509342,
           "event": "span_end",
-          "id": "6TSQJ9NruCrDVnErEvrcTi"
+          "id": "dBJXyqw8gRyp7yqBsxTp6V"
         },
         {
-          "uuid": "ADUraN9bAuALwLzj6Fz5cn",
-          "span_id": "oUQpPaSydvB5x7JeVv5G9S",
-          "timestamp": "2026-12-28T16:00:54.399207+00:00",
-          "working_start": 0.03030263597611338,
+          "uuid": "7pi3VnUVSm9BegniPEhYMm",
+          "span_id": "XGCiYRmTRBjLpXsFBntWgg",
+          "timestamp": "2026-12-28T16:50:08.942094+00:00",
+          "working_start": 0.028608447988517582,
           "event": "span_begin",
-          "id": "oUQpPaSydvB5x7JeVv5G9S",
+          "id": "XGCiYRmTRBjLpXsFBntWgg",
           "type": "scorers",
           "name": "scorers"
         },
         {
-          "uuid": "SQyXh7YNXmrS3pFrjbyE5z",
-          "span_id": "ctrGe6TTKxgjygH2BYWnP6",
-          "timestamp": "2026-12-28T16:00:54.399265+00:00",
-          "working_start": 0.030360468983417377,
+          "uuid": "Fz3trBA7MRHiG3zE5qjpZ5",
+          "span_id": "J6zCuh8buPqVwumUVEGsmT",
+          "timestamp": "2026-12-28T16:50:08.942156+00:00",
+          "working_start": 0.02867111499654129,
           "event": "span_begin",
-          "id": "ctrGe6TTKxgjygH2BYWnP6",
-          "parent_id": "oUQpPaSydvB5x7JeVv5G9S",
+          "id": "J6zCuh8buPqVwumUVEGsmT",
+          "parent_id": "XGCiYRmTRBjLpXsFBntWgg",
           "type": "scorer",
           "name": "match"
         },
         {
-          "uuid": "CA9UTwr4YVJrBugdzNnuAc",
-          "span_id": "ctrGe6TTKxgjygH2BYWnP6",
-          "timestamp": "2026-12-28T16:00:54.399330+00:00",
-          "working_start": 0.030426010984228924,
+          "uuid": "AqQEpqzgMFMTdjP2QxRgfy",
+          "span_id": "J6zCuh8buPqVwumUVEGsmT",
+          "timestamp": "2026-12-28T16:50:08.942218+00:00",
+          "working_start": 0.028733365994412452,
           "event": "score",
           "score": {
             "value": "C",
@@ -2033,20 +2033,20 @@
           }
         },
         {
-          "uuid": "W89A5Ft6b3Eums4KCak6Zv",
-          "span_id": "ctrGe6TTKxgjygH2BYWnP6",
-          "timestamp": "2026-12-28T16:00:54.399387+00:00",
-          "working_start": 0.030482677975669503,
+          "uuid": "2fRhnACmKJunnac3Ecr3my",
+          "span_id": "J6zCuh8buPqVwumUVEGsmT",
+          "timestamp": "2026-12-28T16:50:08.942326+00:00",
+          "working_start": 0.028841283987276256,
           "event": "span_end",
-          "id": "ctrGe6TTKxgjygH2BYWnP6"
+          "id": "J6zCuh8buPqVwumUVEGsmT"
         },
         {
-          "uuid": "E7G6ZnAfnC6eZ4ZFxhQMTb",
-          "span_id": "oUQpPaSydvB5x7JeVv5G9S",
-          "timestamp": "2026-12-28T16:00:54.399434+00:00",
-          "working_start": 0.03053013698081486,
+          "uuid": "oCXcCRDiecrbDScQQdNFPj",
+          "span_id": "XGCiYRmTRBjLpXsFBntWgg",
+          "timestamp": "2026-12-28T16:50:08.942377+00:00",
+          "working_start": 0.028892284986795858,
           "event": "span_end",
-          "id": "oUQpPaSydvB5x7JeVv5G9S"
+          "id": "XGCiYRmTRBjLpXsFBntWgg"
         }
       ],
       "model_usage": {
@@ -2057,17 +2057,17 @@
         }
       },
       "role_usage": {},
-      "started_at": "2026-12-28T16:00:54.351494+00:00",
-      "completed_at": "2026-12-28T16:00:54.404086+00:00",
-      "total_time": 0.053,
-      "working_time": 0.035,
-      "uuid": "WNV9Z2wW954dLSV5FheAPr",
+      "started_at": "2026-12-28T16:50:08.899934+00:00",
+      "completed_at": "2026-12-28T16:50:08.947293+00:00",
+      "total_time": 0.047,
+      "working_time": 0.034,
+      "uuid": "Z8KYLu6YZP7jB8QaSbMZYF",
       "error_retries": [],
       "attachments": {},
       "events_data": {
         "messages": [
           {
-            "id": "KaewE6BLw3MvLhTzZeUsN8",
+            "id": "GwqbFk3LNedJRd4P38Ppz4",
             "content": "Task t01. Answer with the word yes. Run 2.",
             "source": "input",
             "role": "user"
@@ -2075,7 +2075,7 @@
         ],
         "calls": [
           {
-            "id": "KaewE6BLw3MvLhTzZeUsN8",
+            "id": "GwqbFk3LNedJRd4P38Ppz4",
             "content": "Task t01. Answer with the word yes. Run 2.",
             "source": "input",
             "metadata": null,
@@ -2093,13 +2093,13 @@
       "target": "yes",
       "messages": [
         {
-          "id": "VxmibcVmWBkrZn7P65Gxr2",
+          "id": "mcZoSH5PuQdVd5h8h7nb6e",
           "content": "Task t02. Answer with the word yes. Run 2.",
           "source": "input",
           "role": "user"
         },
         {
-          "id": "Pdi8jY6VNFKjYQBRfsMe8K",
+          "id": "5X2F5W8gqYZS9P6BudLZ4J",
           "content": "no",
           "source": "generate",
           "role": "assistant",
@@ -2111,7 +2111,7 @@
         "choices": [
           {
             "message": {
-              "id": "Pdi8jY6VNFKjYQBRfsMe8K",
+              "id": "5X2F5W8gqYZS9P6BudLZ4J",
               "content": "no",
               "source": "generate",
               "role": "assistant",
@@ -2127,7 +2127,7 @@
           "total_tokens": 2
         },
         "input_context_tokens": 1,
-        "time": 0.00005662499461323023
+        "time": 0.00005195901030674577
       },
       "scores": {
         "match": {
@@ -2141,20 +2141,20 @@
       "store": {},
       "events": [
         {
-          "uuid": "Bbf9zrXo85GbuDMuZVDUjc",
-          "span_id": "9unYPRzFDf78Gjo6vLRNJA",
-          "timestamp": "2026-12-28T16:00:54.351727+00:00",
-          "working_start": 253430.169995759,
+          "uuid": "ZcL7iFfeoijjADvmPLfXRT",
+          "span_id": "8Mz6JuDAUkkqrXgs5fuBK9",
+          "timestamp": "2026-12-28T16:50:08.900172+00:00",
+          "working_start": 256384.718440253,
           "event": "span_begin",
-          "id": "9unYPRzFDf78Gjo6vLRNJA",
+          "id": "8Mz6JuDAUkkqrXgs5fuBK9",
           "type": "init",
           "name": "init"
         },
         {
-          "uuid": "mrXvg5YMTqmSfZfoxPZoA3",
-          "span_id": "9unYPRzFDf78Gjo6vLRNJA",
-          "timestamp": "2026-12-28T16:00:54.351882+00:00",
-          "working_start": 253430.170150593,
+          "uuid": "QEacmhpgqK78PgAfbipzVX",
+          "span_id": "8Mz6JuDAUkkqrXgs5fuBK9",
+          "timestamp": "2026-12-28T16:50:08.900323+00:00",
+          "working_start": 256384.718591672,
           "event": "sample_init",
           "sample": {
             "input": "Task t02. Answer with the word yes.",
@@ -2164,7 +2164,7 @@
           "state": {
             "messages": [
               {
-                "id": "VxmibcVmWBkrZn7P65Gxr2",
+                "id": "mcZoSH5PuQdVd5h8h7nb6e",
                 "content": "Task t02. Answer with the word yes.",
                 "source": "input",
                 "role": "user"
@@ -2183,39 +2183,39 @@
           }
         },
         {
-          "uuid": "9AHhr3gY82Kr8M4PRFBy3D",
-          "span_id": "9unYPRzFDf78Gjo6vLRNJA",
-          "timestamp": "2026-12-28T16:00:54.351954+00:00",
-          "working_start": 253430.170221926,
+          "uuid": "A2xVJzaizDwSGCcp3a6oTt",
+          "span_id": "8Mz6JuDAUkkqrXgs5fuBK9",
+          "timestamp": "2026-12-28T16:50:08.900408+00:00",
+          "working_start": 256384.718676381,
           "event": "span_end",
-          "id": "9unYPRzFDf78Gjo6vLRNJA"
+          "id": "8Mz6JuDAUkkqrXgs5fuBK9"
         },
         {
-          "uuid": "8ed2s2EUGp2y44X72mBGm4",
-          "span_id": "6YzV6t5UTaWJ9zLfuZgxdR",
-          "timestamp": "2026-12-28T16:00:54.360883+00:00",
-          "working_start": 0.0088593729888089,
+          "uuid": "ZieEWKgxtvwHsystcKiqeZ",
+          "span_id": "LTetVL5XKGeCgUaB99UHNG",
+          "timestamp": "2026-12-28T16:50:08.907979+00:00",
+          "working_start": 0.00751371998921968,
           "event": "span_begin",
-          "id": "6YzV6t5UTaWJ9zLfuZgxdR",
+          "id": "LTetVL5XKGeCgUaB99UHNG",
           "type": "solvers",
           "name": "solvers"
         },
         {
-          "uuid": "FiiEd6ifNbFHpQe436drKp",
-          "span_id": "JzWJcoZocueKPTF6RTf44f",
-          "timestamp": "2026-12-28T16:00:54.361367+00:00",
-          "working_start": 0.00934449999476783,
+          "uuid": "EPaC84o6htquDERkQ9Bog5",
+          "span_id": "HucP5z7HZVaTcooALCFTWm",
+          "timestamp": "2026-12-28T16:50:08.908086+00:00",
+          "working_start": 0.007620680000400171,
           "event": "span_begin",
-          "id": "JzWJcoZocueKPTF6RTf44f",
-          "parent_id": "6YzV6t5UTaWJ9zLfuZgxdR",
+          "id": "HucP5z7HZVaTcooALCFTWm",
+          "parent_id": "LTetVL5XKGeCgUaB99UHNG",
           "type": "solver",
           "name": "tell_run"
         },
         {
-          "uuid": "EGExW2S78JDc9mEKgPZsgv",
-          "span_id": "JzWJcoZocueKPTF6RTf44f",
-          "timestamp": "2026-12-28T16:00:54.361479+00:00",
-          "working_start": 0.009455583989620209,
+          "uuid": "nELSVQgfm8mFwG3gh5URsc",
+          "span_id": "HucP5z7HZVaTcooALCFTWm",
+          "timestamp": "2026-12-28T16:50:08.908202+00:00",
+          "working_start": 0.007736972998827696,
           "event": "state",
           "changes": [
             {
@@ -2227,29 +2227,29 @@
           ]
         },
         {
-          "uuid": "avCn43RwnbbrV34U9mBQLA",
-          "span_id": "JzWJcoZocueKPTF6RTf44f",
-          "timestamp": "2026-12-28T16:00:54.361570+00:00",
-          "working_start": 0.009547583991661668,
+          "uuid": "HfLVqh4kRE6qegPSoWX4ec",
+          "span_id": "HucP5z7HZVaTcooALCFTWm",
+          "timestamp": "2026-12-28T16:50:08.908280+00:00",
+          "working_start": 0.00781476599513553,
           "event": "span_end",
-          "id": "JzWJcoZocueKPTF6RTf44f"
+          "id": "HucP5z7HZVaTcooALCFTWm"
         },
         {
-          "uuid": "DrjqnoohyEqc48qH84LapS",
-          "span_id": "S2NSQpJNu8eToVPMGuLeDt",
-          "timestamp": "2026-12-28T16:00:54.362000+00:00",
-          "working_start": 0.009977336012525484,
+          "uuid": "n5RGD6R8XtEs722jfQGwgh",
+          "span_id": "HWkzHfcfrowU99qrGHtZdA",
+          "timestamp": "2026-12-28T16:50:08.908378+00:00",
+          "working_start": 0.007912809000117704,
           "event": "span_begin",
-          "id": "S2NSQpJNu8eToVPMGuLeDt",
-          "parent_id": "6YzV6t5UTaWJ9zLfuZgxdR",
+          "id": "HWkzHfcfrowU99qrGHtZdA",
+          "parent_id": "LTetVL5XKGeCgUaB99UHNG",
           "type": "solver",
           "name": "generate"
         },
         {
-          "uuid": "CiQ6JEDv6YcBnJGmLkCHMy",
-          "span_id": "S2NSQpJNu8eToVPMGuLeDt",
-          "timestamp": "2026-12-28T16:00:54.362170+00:00",
-          "working_start": 0.010146879008971155,
+          "uuid": "fZanQrNSThzMQ3sSnJ5Xgm",
+          "span_id": "HWkzHfcfrowU99qrGHtZdA",
+          "timestamp": "2026-12-28T16:50:08.908535+00:00",
+          "working_start": 0.008069561008596793,
           "event": "model",
           "model": "mockllm/model",
           "origin": "agent",
@@ -2268,7 +2268,7 @@
             "choices": [
               {
                 "message": {
-                  "id": "Pdi8jY6VNFKjYQBRfsMe8K",
+                  "id": "5X2F5W8gqYZS9P6BudLZ4J",
                   "content": "no",
                   "source": "generate",
                   "role": "assistant",
@@ -2284,7 +2284,7 @@
               "total_tokens": 2
             },
             "input_context_tokens": 1,
-            "time": 0.00005662499461323023
+            "time": 0.00005195901030674577
           },
           "call": {
             "request": {
@@ -2301,21 +2301,21 @@
             ],
             "call_key": "messages"
           },
-          "completed": "2026-12-28T16:00:54.384437+00:00",
-          "working_time": 0.00005662499461323023
+          "completed": "2026-12-28T16:50:08.923961+00:00",
+          "working_time": 0.00005195901030674577
         },
         {
-          "uuid": "oL59mvFB7SZV6ohtDKQura",
-          "span_id": "S2NSQpJNu8eToVPMGuLeDt",
-          "timestamp": "2026-12-28T16:00:54.384595+00:00",
-          "working_start": 0.014579481998225674,
+          "uuid": "5wKJYimmtVWpPinsuLhWKV",
+          "span_id": "HWkzHfcfrowU99qrGHtZdA",
+          "timestamp": "2026-12-28T16:50:08.924098+00:00",
+          "working_start": 0.008876112988218665,
           "event": "state",
           "changes": [
             {
               "op": "add",
               "path": "/messages/1",
               "value": {
-                "id": "Pdi8jY6VNFKjYQBRfsMe8K",
+                "id": "5X2F5W8gqYZS9P6BudLZ4J",
                 "content": "no",
                 "source": "generate",
                 "role": "assistant",
@@ -2339,14 +2339,14 @@
             {
               "op": "add",
               "path": "/output/time",
-              "value": 0.00005662499461323023
+              "value": 0.00005195901030674577
             },
             {
               "op": "add",
               "path": "/output/choices/0",
               "value": {
                 "message": {
-                  "id": "Pdi8jY6VNFKjYQBRfsMe8K",
+                  "id": "5X2F5W8gqYZS9P6BudLZ4J",
                   "content": "no",
                   "source": "generate",
                   "role": "assistant",
@@ -2364,47 +2364,47 @@
           ]
         },
         {
-          "uuid": "8MvYRVUrQkqXt4J5s37QRi",
-          "span_id": "S2NSQpJNu8eToVPMGuLeDt",
-          "timestamp": "2026-12-28T16:00:54.384712+00:00",
-          "working_start": 0.01469685698975809,
+          "uuid": "KaytPzvjv69V54vsLFi68h",
+          "span_id": "HWkzHfcfrowU99qrGHtZdA",
+          "timestamp": "2026-12-28T16:50:08.924191+00:00",
+          "working_start": 0.00896907298010774,
           "event": "span_end",
-          "id": "S2NSQpJNu8eToVPMGuLeDt"
+          "id": "HWkzHfcfrowU99qrGHtZdA"
         },
         {
-          "uuid": "CMTSGGNvKqzW8irgdP2F9p",
-          "span_id": "6YzV6t5UTaWJ9zLfuZgxdR",
-          "timestamp": "2026-12-28T16:00:54.384815+00:00",
-          "working_start": 0.014799358003074303,
+          "uuid": "dVD2pNKSYjq7zki3PSCMmG",
+          "span_id": "LTetVL5XKGeCgUaB99UHNG",
+          "timestamp": "2026-12-28T16:50:08.924268+00:00",
+          "working_start": 0.009046198974829167,
           "event": "span_end",
-          "id": "6YzV6t5UTaWJ9zLfuZgxdR"
+          "id": "LTetVL5XKGeCgUaB99UHNG"
         },
         {
-          "uuid": "UFDhqdAnRScAjqb2wvWhA5",
-          "span_id": "nm5e28dGKyc2PiTALV83kk",
-          "timestamp": "2026-12-28T16:00:54.399530+00:00",
-          "working_start": 0.029514881985960528,
+          "uuid": "TZSVpAUe5bKRLk7gJZFL7E",
+          "span_id": "BLY6UFAKaC87tX67jftJ2X",
+          "timestamp": "2026-12-28T16:50:08.942480+00:00",
+          "working_start": 0.027258596994215623,
           "event": "span_begin",
-          "id": "nm5e28dGKyc2PiTALV83kk",
+          "id": "BLY6UFAKaC87tX67jftJ2X",
           "type": "scorers",
           "name": "scorers"
         },
         {
-          "uuid": "VSFTusg8E98DyPD3SzSNDL",
-          "span_id": "Fc5MFpnCKuAhLjVXyMPamR",
-          "timestamp": "2026-12-28T16:00:54.399589+00:00",
-          "working_start": 0.02957329899072647,
+          "uuid": "nz4vFu2ycz3AFJ3cMgHyjv",
+          "span_id": "KKopKUgULFJ9utvrsTDAXk",
+          "timestamp": "2026-12-28T16:50:08.942550+00:00",
+          "working_start": 0.02732793099130504,
           "event": "span_begin",
-          "id": "Fc5MFpnCKuAhLjVXyMPamR",
-          "parent_id": "nm5e28dGKyc2PiTALV83kk",
+          "id": "KKopKUgULFJ9utvrsTDAXk",
+          "parent_id": "BLY6UFAKaC87tX67jftJ2X",
           "type": "scorer",
           "name": "match"
         },
         {
-          "uuid": "SZmku6k8Eooy3tKpydranr",
-          "span_id": "Fc5MFpnCKuAhLjVXyMPamR",
-          "timestamp": "2026-12-28T16:00:54.399644+00:00",
-          "working_start": 0.029628257994772866,
+          "uuid": "PkBRSCUmgk5huRtFDw7whz",
+          "span_id": "KKopKUgULFJ9utvrsTDAXk",
+          "timestamp": "2026-12-28T16:50:08.942615+00:00",
+          "working_start": 0.02739309798926115,
           "event": "score",
           "score": {
             "value": "I",
@@ -2425,20 +2425,20 @@
           }
         },
         {
-          "uuid": "GQm6QwLRexh3mo2wzhdtuZ",
-          "span_id": "Fc5MFpnCKuAhLjVXyMPamR",
-          "timestamp": "2026-12-28T16:00:54.399693+00:00",
-          "working_start": 0.02967746599460952,
+          "uuid": "RCM8nXuu5mRcAe6G3pb6Th",
+          "span_id": "KKopKUgULFJ9utvrsTDAXk",
+          "timestamp": "2026-12-28T16:50:08.942670+00:00",
+          "working_start": 0.027448140986962244,
           "event": "span_end",
-          "id": "Fc5MFpnCKuAhLjVXyMPamR"
+          "id": "KKopKUgULFJ9utvrsTDAXk"
         },
         {
-          "uuid": "kiZCPAgku4xKTBQRRYqJCj",
-          "span_id": "nm5e28dGKyc2PiTALV83kk",
-          "timestamp": "2026-12-28T16:00:54.399748+00:00",
-          "working_start": 0.029732299997704104,
+          "uuid": "Y7Vxc2VggXMUGxyuLxVrDJ",
+          "span_id": "BLY6UFAKaC87tX67jftJ2X",
+          "timestamp": "2026-12-28T16:50:08.942721+00:00",
+          "working_start": 0.02749914099695161,
           "event": "span_end",
-          "id": "nm5e28dGKyc2PiTALV83kk"
+          "id": "BLY6UFAKaC87tX67jftJ2X"
         }
       ],
       "model_usage": {
@@ -2449,17 +2449,17 @@
         }
       },
       "role_usage": {},
-      "started_at": "2026-12-28T16:00:54.352024+00:00",
-      "completed_at": "2026-12-28T16:00:54.404487+00:00",
-      "total_time": 0.052,
-      "working_time": 0.034,
-      "uuid": "TBFerwksbiYabA7KYuTG87",
+      "started_at": "2026-12-28T16:50:08.900466+00:00",
+      "completed_at": "2026-12-28T16:50:08.947750+00:00",
+      "total_time": 0.047,
+      "working_time": 0.033,
+      "uuid": "jo9zp9mUerHVabohpQbgxG",
       "error_retries": [],
       "attachments": {},
       "events_data": {
         "messages": [
           {
-            "id": "VxmibcVmWBkrZn7P65Gxr2",
+            "id": "mcZoSH5PuQdVd5h8h7nb6e",
             "content": "Task t02. Answer with the word yes. Run 2.",
             "source": "input",
             "role": "user"
@@ -2467,7 +2467,7 @@
         ],
         "calls": [
           {
-            "id": "VxmibcVmWBkrZn7P65Gxr2",
+            "id": "mcZoSH5PuQdVd5h8h7nb6e",
             "content": "Task t02. Answer with the word yes. Run 2.",
             "source": "input",
             "metadata": null,
@@ -2485,13 +2485,13 @@
       "target": "yes",
       "messages": [
         {
-          "id": "3k63Jeza5vnnWPeJvdo3Pg",
+          "id": "bkxLiZHFw58ZCT47EZqmXa",
           "content": "Task t03. Answer with the word yes. Run 2.",
           "source": "input",
           "role": "user"
         },
         {
-          "id": "YH6Ek5zuFkyTBoF5eNpQyy",
+          "id": "nBrcDrEMJGef6F2uY7eiCE",
           "content": "no",
           "source": "generate",
           "role": "assistant",
@@ -2503,7 +2503,7 @@
         "choices": [
           {
             "message": {
-              "id": "YH6Ek5zuFkyTBoF5eNpQyy",
+              "id": "nBrcDrEMJGef6F2uY7eiCE",
               "content": "no",
               "source": "generate",
               "role": "assistant",
@@ -2519,7 +2519,7 @@
           "total_tokens": 2
         },
         "input_context_tokens": 1,
-        "time": 0.00007395900320261717
+        "time": 0.00004716700641438365
       },
       "scores": {
         "match": {
@@ -2533,20 +2533,20 @@
       "store": {},
       "events": [
         {
-          "uuid": "gRam54We7Awyo7Q8MPiSeX",
-          "span_id": "mVPUfTNxWkYCDwZdeZoyMg",
-          "timestamp": "2026-12-28T16:00:54.352248+00:00",
-          "working_start": 253430.170516178,
+          "uuid": "7nYzC2H9fPxc5Xr3z3NXE6",
+          "span_id": "jyy3A523NZYkUQphBmSFx9",
+          "timestamp": "2026-12-28T16:50:08.900671+00:00",
+          "working_start": 256384.718938885,
           "event": "span_begin",
-          "id": "mVPUfTNxWkYCDwZdeZoyMg",
+          "id": "jyy3A523NZYkUQphBmSFx9",
           "type": "init",
           "name": "init"
         },
         {
-          "uuid": "7oxHRE2i9WvffvmY9snTG8",
-          "span_id": "mVPUfTNxWkYCDwZdeZoyMg",
-          "timestamp": "2026-12-28T16:00:54.352469+00:00",
-          "working_start": 253430.170737679,
+          "uuid": "8wrGMMD9JHzT6FDew3L8kh",
+          "span_id": "jyy3A523NZYkUQphBmSFx9",
+          "timestamp": "2026-12-28T16:50:08.900904+00:00",
+          "working_start": 256384.719172388,
           "event": "sample_init",
           "sample": {
             "input": "Task t03. Answer with the word yes.",
@@ -2556,7 +2556,7 @@
           "state": {
             "messages": [
               {
-                "id": "3k63Jeza5vnnWPeJvdo3Pg",
+                "id": "bkxLiZHFw58ZCT47EZqmXa",
                 "content": "Task t03. Answer with the word yes.",
                 "source": "input",
                 "role": "user"
@@ -2575,39 +2575,39 @@
           }
         },
         {
-          "uuid": "haYZ9LyqQxYoCWt2VvUY4o",
-          "span_id": "mVPUfTNxWkYCDwZdeZoyMg",
-          "timestamp": "2026-12-28T16:00:54.352556+00:00",
-          "working_start": 253430.170824512,
+          "uuid": "4VooyhaW34docxhG6LcVAW",
+          "span_id": "jyy3A523NZYkUQphBmSFx9",
+          "timestamp": "2026-12-28T16:50:08.900986+00:00",
+          "working_start": 256384.71925468,
           "event": "span_end",
-          "id": "mVPUfTNxWkYCDwZdeZoyMg"
+          "id": "jyy3A523NZYkUQphBmSFx9"
         },
         {
-          "uuid": "FhrdTACFJkRFrjMUbnKXwV",
-          "span_id": "96UZeHHpBTYfQCCQgHGvEt",
-          "timestamp": "2026-12-28T16:00:54.362237+00:00",
-          "working_start": 0.009242125001037493,
+          "uuid": "fBGDYDDVU56RqQgZckw3Lu",
+          "span_id": "82jmjjvqqaqzCQ96gUtazh",
+          "timestamp": "2026-12-28T16:50:08.908613+00:00",
+          "working_start": 0.007556846016086638,
           "event": "span_begin",
-          "id": "96UZeHHpBTYfQCCQgHGvEt",
+          "id": "82jmjjvqqaqzCQ96gUtazh",
           "type": "solvers",
           "name": "solvers"
         },
         {
-          "uuid": "J6nQhLRViqRGWMmZCQAphg",
-          "span_id": "ENLrcbFXWvtDWXo8yJWjXt",
-          "timestamp": "2026-12-28T16:00:54.362568+00:00",
-          "working_start": 0.009573793009622023,
+          "uuid": "WTW5EkCBHc5vXGcfV2pQWh",
+          "span_id": "dhQyL9NbFdfBHp6B6C7euZ",
+          "timestamp": "2026-12-28T16:50:08.909035+00:00",
+          "working_start": 0.007978893001563847,
           "event": "span_begin",
-          "id": "ENLrcbFXWvtDWXo8yJWjXt",
-          "parent_id": "96UZeHHpBTYfQCCQgHGvEt",
+          "id": "dhQyL9NbFdfBHp6B6C7euZ",
+          "parent_id": "82jmjjvqqaqzCQ96gUtazh",
           "type": "solver",
           "name": "tell_run"
         },
         {
-          "uuid": "PwtWFZ896QALKA9eaUtBan",
-          "span_id": "ENLrcbFXWvtDWXo8yJWjXt",
-          "timestamp": "2026-12-28T16:00:54.362865+00:00",
-          "working_start": 0.0098698360088747,
+          "uuid": "Sm6JCkKEDJLAVXYtKQQrtq",
+          "span_id": "dhQyL9NbFdfBHp6B6C7euZ",
+          "timestamp": "2026-12-28T16:50:08.909143+00:00",
+          "working_start": 0.008087269001407549,
           "event": "state",
           "changes": [
             {
@@ -2619,29 +2619,29 @@
           ]
         },
         {
-          "uuid": "mEDtpqVBPBuVb34dQwnno9",
-          "span_id": "ENLrcbFXWvtDWXo8yJWjXt",
-          "timestamp": "2026-12-28T16:00:54.364071+00:00",
-          "working_start": 0.011076800001319498,
+          "uuid": "QPBJB6AssGFrfw7EYXDbdg",
+          "span_id": "dhQyL9NbFdfBHp6B6C7euZ",
+          "timestamp": "2026-12-28T16:50:08.909213+00:00",
+          "working_start": 0.008156477997545153,
           "event": "span_end",
-          "id": "ENLrcbFXWvtDWXo8yJWjXt"
+          "id": "dhQyL9NbFdfBHp6B6C7euZ"
         },
         {
-          "uuid": "mh8a5FkBfSd8qzVdQBuaGR",
-          "span_id": "3y8e77GsWTZJkDGiFeBV77",
-          "timestamp": "2026-12-28T16:00:54.364157+00:00",
-          "working_start": 0.011161925009218976,
+          "uuid": "DNfYZLJdzoPgDxN6o2Rmbg",
+          "span_id": "9g9smPAQk9F8A94i6Kjr9D",
+          "timestamp": "2026-12-28T16:50:08.909296+00:00",
+          "working_start": 0.008240063005359843,
           "event": "span_begin",
-          "id": "3y8e77GsWTZJkDGiFeBV77",
-          "parent_id": "96UZeHHpBTYfQCCQgHGvEt",
+          "id": "9g9smPAQk9F8A94i6Kjr9D",
+          "parent_id": "82jmjjvqqaqzCQ96gUtazh",
           "type": "solver",
           "name": "generate"
         },
         {
-          "uuid": "NdC62D5Kwk6Boi3VVWd89s",
-          "span_id": "3y8e77GsWTZJkDGiFeBV77",
-          "timestamp": "2026-12-28T16:00:54.364400+00:00",
-          "working_start": 0.01140555102028884,
+          "uuid": "L24dEs4NJkQR3j584Hp3mv",
+          "span_id": "9g9smPAQk9F8A94i6Kjr9D",
+          "timestamp": "2026-12-28T16:50:08.909444+00:00",
+          "working_start": 0.008387606008909643,
           "event": "model",
           "model": "mockllm/model",
           "origin": "agent",
@@ -2660,7 +2660,7 @@
             "choices": [
               {
                 "message": {
-                  "id": "YH6Ek5zuFkyTBoF5eNpQyy",
+                  "id": "nBrcDrEMJGef6F2uY7eiCE",
                   "content": "no",
                   "source": "generate",
                   "role": "assistant",
@@ -2676,7 +2676,7 @@
               "total_tokens": 2
             },
             "input_context_tokens": 1,
-            "time": 0.00007395900320261717
+            "time": 0.00004716700641438365
           },
           "call": {
             "request": {
@@ -2693,21 +2693,21 @@
             ],
             "call_key": "messages"
           },
-          "completed": "2026-12-28T16:00:54.386331+00:00",
-          "working_time": 0.00007395900320261717
+          "completed": "2026-12-28T16:50:08.926052+00:00",
+          "working_time": 0.00004716700641438365
         },
         {
-          "uuid": "eu8xJdk4CSfhrLww4zGMXU",
-          "span_id": "3y8e77GsWTZJkDGiFeBV77",
-          "timestamp": "2026-12-28T16:00:54.386863+00:00",
-          "working_start": 0.013430268998490646,
+          "uuid": "jgoBTqjV9i3L7mXKSqzsJw",
+          "span_id": "9g9smPAQk9F8A94i6Kjr9D",
+          "timestamp": "2026-12-28T16:50:08.926227+00:00",
+          "working_start": 0.009596579999197274,
           "event": "state",
           "changes": [
             {
               "op": "add",
               "path": "/messages/1",
               "value": {
-                "id": "YH6Ek5zuFkyTBoF5eNpQyy",
+                "id": "nBrcDrEMJGef6F2uY7eiCE",
                 "content": "no",
                 "source": "generate",
                 "role": "assistant",
@@ -2731,14 +2731,14 @@
             {
               "op": "add",
               "path": "/output/time",
-              "value": 0.00007395900320261717
+              "value": 0.00004716700641438365
             },
             {
               "op": "add",
               "path": "/output/choices/0",
               "value": {
                 "message": {
-                  "id": "YH6Ek5zuFkyTBoF5eNpQyy",
+                  "id": "nBrcDrEMJGef6F2uY7eiCE",
                   "content": "no",
                   "source": "generate",
                   "role": "assistant",
@@ -2756,47 +2756,47 @@
           ]
         },
         {
-          "uuid": "SxwsXiDP56nZMHmLfBsu3n",
-          "span_id": "3y8e77GsWTZJkDGiFeBV77",
-          "timestamp": "2026-12-28T16:00:54.386984+00:00",
-          "working_start": 0.013551185984397307,
+          "uuid": "FnmGd4r6SZV8Nbqnfh2RKS",
+          "span_id": "9g9smPAQk9F8A94i6Kjr9D",
+          "timestamp": "2026-12-28T16:50:08.926342+00:00",
+          "working_start": 0.009711790014989674,
           "event": "span_end",
-          "id": "3y8e77GsWTZJkDGiFeBV77"
+          "id": "9g9smPAQk9F8A94i6Kjr9D"
         },
         {
-          "uuid": "U5kEZrfvUsxopLfQ5hkRGk",
-          "span_id": "96UZeHHpBTYfQCCQgHGvEt",
-          "timestamp": "2026-12-28T16:00:54.387069+00:00",
-          "working_start": 0.013635602983413264,
+          "uuid": "C9RuLUoEmfFVYrAHP5AM4X",
+          "span_id": "82jmjjvqqaqzCQ96gUtazh",
+          "timestamp": "2026-12-28T16:50:08.926435+00:00",
+          "working_start": 0.00980395800434053,
           "event": "span_end",
-          "id": "96UZeHHpBTYfQCCQgHGvEt"
+          "id": "82jmjjvqqaqzCQ96gUtazh"
         },
         {
-          "uuid": "Ne2kuTQxwF75Ba9j6ftJ8A",
-          "span_id": "XszNPja64oUfHcf9Xha3Y6",
-          "timestamp": "2026-12-28T16:00:54.399846+00:00",
-          "working_start": 0.02641257698996924,
+          "uuid": "fCH2FQuztUpSzU7W9buTbx",
+          "span_id": "SgAdssPnt7hyxgJscDB4Fb",
+          "timestamp": "2026-12-28T16:50:08.942833+00:00",
+          "working_start": 0.02620254101930186,
           "event": "span_begin",
-          "id": "XszNPja64oUfHcf9Xha3Y6",
+          "id": "SgAdssPnt7hyxgJscDB4Fb",
           "type": "scorers",
           "name": "scorers"
         },
         {
-          "uuid": "CEMTCMLrpFpJ8JbccCidm8",
-          "span_id": "FKpfojRRwSqCmdP3pwu3DK",
-          "timestamp": "2026-12-28T16:00:54.399908+00:00",
-          "working_start": 0.026474660000531003,
+          "uuid": "aWhifQBSnZZQnjWkaB4F4M",
+          "span_id": "4Esok99SU3i4kvUezhCQJB",
+          "timestamp": "2026-12-28T16:50:08.942898+00:00",
+          "working_start": 0.026266708999173716,
           "event": "span_begin",
-          "id": "FKpfojRRwSqCmdP3pwu3DK",
-          "parent_id": "XszNPja64oUfHcf9Xha3Y6",
+          "id": "4Esok99SU3i4kvUezhCQJB",
+          "parent_id": "SgAdssPnt7hyxgJscDB4Fb",
           "type": "scorer",
           "name": "match"
         },
         {
-          "uuid": "fwxrAqLfWTzJtZfcF9uNey",
-          "span_id": "FKpfojRRwSqCmdP3pwu3DK",
-          "timestamp": "2026-12-28T16:00:54.399961+00:00",
-          "working_start": 0.02652807699632831,
+          "uuid": "4nWkVo3diNpLiCXpUUVDCB",
+          "span_id": "4Esok99SU3i4kvUezhCQJB",
+          "timestamp": "2026-12-28T16:50:08.942963+00:00",
+          "working_start": 0.02633279300061986,
           "event": "score",
           "score": {
             "value": "I",
@@ -2817,20 +2817,20 @@
           }
         },
         {
-          "uuid": "hmKUpRNfv427KYEZndmb6g",
-          "span_id": "FKpfojRRwSqCmdP3pwu3DK",
-          "timestamp": "2026-12-28T16:00:54.400009+00:00",
-          "working_start": 0.026575619005598128,
+          "uuid": "fPSnCAYBx72M7FFSPYinEw",
+          "span_id": "4Esok99SU3i4kvUezhCQJB",
+          "timestamp": "2026-12-28T16:50:08.943017+00:00",
+          "working_start": 0.026386293000541627,
           "event": "span_end",
-          "id": "FKpfojRRwSqCmdP3pwu3DK"
+          "id": "4Esok99SU3i4kvUezhCQJB"
         },
         {
-          "uuid": "Qxb468fMujJXLGfQEXok4N",
-          "span_id": "XszNPja64oUfHcf9Xha3Y6",
-          "timestamp": "2026-12-28T16:00:54.400058+00:00",
-          "working_start": 0.026625119004165754,
+          "uuid": "HmAbmR6BQsc7YVxEyfUEYx",
+          "span_id": "SgAdssPnt7hyxgJscDB4Fb",
+          "timestamp": "2026-12-28T16:50:08.943075+00:00",
+          "working_start": 0.026444086019182578,
           "event": "span_end",
-          "id": "XszNPja64oUfHcf9Xha3Y6"
+          "id": "SgAdssPnt7hyxgJscDB4Fb"
         }
       ],
       "model_usage": {
@@ -2841,17 +2841,17 @@
         }
       },
       "role_usage": {},
-      "started_at": "2026-12-28T16:00:54.352996+00:00",
-      "completed_at": "2026-12-28T16:00:54.404894+00:00",
-      "total_time": 0.052,
-      "working_time": 0.031,
-      "uuid": "f26QKGATePmomHrprn5rfL",
+      "started_at": "2026-12-28T16:50:08.901057+00:00",
+      "completed_at": "2026-12-28T16:50:08.948163+00:00",
+      "total_time": 0.047,
+      "working_time": 0.032,
+      "uuid": "U8zaR8vp3EF9KNK6DAB676",
       "error_retries": [],
       "attachments": {},
       "events_data": {
         "messages": [
           {
-            "id": "3k63Jeza5vnnWPeJvdo3Pg",
+            "id": "bkxLiZHFw58ZCT47EZqmXa",
             "content": "Task t03. Answer with the word yes. Run 2.",
             "source": "input",
             "role": "user"
@@ -2859,7 +2859,7 @@
         ],
         "calls": [
           {
-            "id": "3k63Jeza5vnnWPeJvdo3Pg",
+            "id": "bkxLiZHFw58ZCT47EZqmXa",
             "content": "Task t03. Answer with the word yes. Run 2.",
             "source": "input",
             "metadata": null,
@@ -2877,13 +2877,13 @@
       "target": "yes",
       "messages": [
         {
-          "id": "NfMvvH3JGZg6sR4SdKQxx2",
+          "id": "ErB2a4EUXjsnz7QzUcSrZD",
           "content": "Task t04. Answer with the word yes. Run 2.",
           "source": "input",
           "role": "user"
         },
         {
-          "id": "aJDt93QC7NUmeXGmjeP4Lg",
+          "id": "aAECfZLGgc4U4Xzv9YDp2V",
           "content": "yes",
           "source": "generate",
           "role": "assistant",
@@ -2895,7 +2895,7 @@
         "choices": [
           {
             "message": {
-              "id": "aJDt93QC7NUmeXGmjeP4Lg",
+              "id": "aAECfZLGgc4U4Xzv9YDp2V",
               "content": "yes",
               "source": "generate",
               "role": "assistant",
@@ -2911,7 +2911,7 @@
           "total_tokens": 2
         },
         "input_context_tokens": 1,
-        "time": 0.00004924999666400254
+        "time": 0.000049291993491351604
       },
       "scores": {
         "match": {
@@ -2925,20 +2925,20 @@
       "store": {},
       "events": [
         {
-          "uuid": "XTxh3doQuzuiYUGn2n9N8p",
-          "span_id": "Hz8S7dLaxzeh2dDHZNG7dZ",
-          "timestamp": "2026-12-28T16:00:54.353225+00:00",
-          "working_start": 253430.171493099,
+          "uuid": "bfMS6KudgXzqGAgJNbiQ8p",
+          "span_id": "ieKCDp447jPRyTaGeMKcJk",
+          "timestamp": "2026-12-28T16:50:08.901264+00:00",
+          "working_start": 256384.719532226,
           "event": "span_begin",
-          "id": "Hz8S7dLaxzeh2dDHZNG7dZ",
+          "id": "ieKCDp447jPRyTaGeMKcJk",
           "type": "init",
           "name": "init"
         },
         {
-          "uuid": "fwjyAujLfJsUnWPCV8PHyQ",
-          "span_id": "Hz8S7dLaxzeh2dDHZNG7dZ",
-          "timestamp": "2026-12-28T16:00:54.353404+00:00",
-          "working_start": 253430.171672975,
+          "uuid": "ZnjDPMnP9YT2YxgEEpxyKF",
+          "span_id": "ieKCDp447jPRyTaGeMKcJk",
+          "timestamp": "2026-12-28T16:50:08.901437+00:00",
+          "working_start": 256384.719705519,
           "event": "sample_init",
           "sample": {
             "input": "Task t04. Answer with the word yes.",
@@ -2948,7 +2948,7 @@
           "state": {
             "messages": [
               {
-                "id": "NfMvvH3JGZg6sR4SdKQxx2",
+                "id": "ErB2a4EUXjsnz7QzUcSrZD",
                 "content": "Task t04. Answer with the word yes.",
                 "source": "input",
                 "role": "user"
@@ -2967,39 +2967,39 @@
           }
         },
         {
-          "uuid": "imWA2KEp2NiAqYuuoRuCnF",
-          "span_id": "Hz8S7dLaxzeh2dDHZNG7dZ",
-          "timestamp": "2026-12-28T16:00:54.353487+00:00",
-          "working_start": 253430.1717551,
+          "uuid": "CGhWdeXRbJAWkQ4WwihUqi",
+          "span_id": "ieKCDp447jPRyTaGeMKcJk",
+          "timestamp": "2026-12-28T16:50:08.901509+00:00",
+          "working_start": 256384.719777229,
           "event": "span_end",
-          "id": "Hz8S7dLaxzeh2dDHZNG7dZ"
+          "id": "ieKCDp447jPRyTaGeMKcJk"
         },
         {
-          "uuid": "Y2TM5XMBx6aQBBoQzBcsSt",
-          "span_id": "DyVbJn362Bv6oNvaZVsMQf",
-          "timestamp": "2026-12-28T16:00:54.364558+00:00",
-          "working_start": 0.011009716021362692,
+          "uuid": "SME6ToTzZhfpLQ9ASNAQDF",
+          "span_id": "M39ZFwYiTb547YGdvwjKkD",
+          "timestamp": "2026-12-28T16:50:08.909507+00:00",
+          "working_start": 0.007942141994135454,
           "event": "span_begin",
-          "id": "DyVbJn362Bv6oNvaZVsMQf",
+          "id": "M39ZFwYiTb547YGdvwjKkD",
           "type": "solvers",
           "name": "solvers"
         },
         {
-          "uuid": "9QVvyFKBQdjZqnqoi63T7T",
-          "span_id": "K7enxSro7FoaCFFMkCHL8L",
-          "timestamp": "2026-12-28T16:00:54.364695+00:00",
-          "working_start": 0.01114700801554136,
+          "uuid": "n4oetTEYN3oA5fsY3Z48UK",
+          "span_id": "g9dm9RF6pUY7eCgvcRrvsV",
+          "timestamp": "2026-12-28T16:50:08.909616+00:00",
+          "working_start": 0.008050809992710128,
           "event": "span_begin",
-          "id": "K7enxSro7FoaCFFMkCHL8L",
-          "parent_id": "DyVbJn362Bv6oNvaZVsMQf",
+          "id": "g9dm9RF6pUY7eCgvcRrvsV",
+          "parent_id": "M39ZFwYiTb547YGdvwjKkD",
           "type": "solver",
           "name": "tell_run"
         },
         {
-          "uuid": "mHThEowdcpij6b3KHsari8",
-          "span_id": "K7enxSro7FoaCFFMkCHL8L",
-          "timestamp": "2026-12-28T16:00:54.364920+00:00",
-          "working_start": 0.011372175998985767,
+          "uuid": "goDfYUcDsHySVDpGn76uP5",
+          "span_id": "g9dm9RF6pUY7eCgvcRrvsV",
+          "timestamp": "2026-12-28T16:50:08.909730+00:00",
+          "working_start": 0.008165311999619007,
           "event": "state",
           "changes": [
             {
@@ -3011,29 +3011,29 @@
           ]
         },
         {
-          "uuid": "G9624wjRAHnLGYF597xGaL",
-          "span_id": "K7enxSro7FoaCFFMkCHL8L",
-          "timestamp": "2026-12-28T16:00:54.364993+00:00",
-          "working_start": 0.011444925999967381,
+          "uuid": "UDJBWfeMSVMDuqMgEN27kd",
+          "span_id": "g9dm9RF6pUY7eCgvcRrvsV",
+          "timestamp": "2026-12-28T16:50:08.909823+00:00",
+          "working_start": 0.008257854991825297,
           "event": "span_end",
-          "id": "K7enxSro7FoaCFFMkCHL8L"
+          "id": "g9dm9RF6pUY7eCgvcRrvsV"
         },
         {
-          "uuid": "WSz4z3gEp5ep2uxUciCEUy",
-          "span_id": "2F9VjL6rBVc7K4XqiWCcpL",
-          "timestamp": "2026-12-28T16:00:54.365065+00:00",
-          "working_start": 0.011517175997141749,
+          "uuid": "MoHU2h3jLaMi6XQswZQhZR",
+          "span_id": "eCWJ2FYv73niDJck7GcHTV",
+          "timestamp": "2026-12-28T16:50:08.909905+00:00",
+          "working_start": 0.008340105996467173,
           "event": "span_begin",
-          "id": "2F9VjL6rBVc7K4XqiWCcpL",
-          "parent_id": "DyVbJn362Bv6oNvaZVsMQf",
+          "id": "eCWJ2FYv73niDJck7GcHTV",
+          "parent_id": "M39ZFwYiTb547YGdvwjKkD",
           "type": "solver",
           "name": "generate"
         },
         {
-          "uuid": "KbkR7SPSWQVdA8yysw2Y7p",
-          "span_id": "2F9VjL6rBVc7K4XqiWCcpL",
-          "timestamp": "2026-12-28T16:00:54.365203+00:00",
-          "working_start": 0.011654802015982568,
+          "uuid": "KWMJB9ZRxjE3cBXxzsiub2",
+          "span_id": "eCWJ2FYv73niDJck7GcHTV",
+          "timestamp": "2026-12-28T16:50:08.910048+00:00",
+          "working_start": 0.008482648991048336,
           "event": "model",
           "model": "mockllm/model",
           "origin": "agent",
@@ -3052,7 +3052,7 @@
             "choices": [
               {
                 "message": {
-                  "id": "aJDt93QC7NUmeXGmjeP4Lg",
+                  "id": "aAECfZLGgc4U4Xzv9YDp2V",
                   "content": "yes",
                   "source": "generate",
                   "role": "assistant",
@@ -3068,7 +3068,7 @@
               "total_tokens": 2
             },
             "input_context_tokens": 1,
-            "time": 0.00004924999666400254
+            "time": 0.000049291993491351604
           },
           "call": {
             "request": {
@@ -3085,21 +3085,21 @@
             ],
             "call_key": "messages"
           },
-          "completed": "2026-12-28T16:00:54.387774+00:00",
-          "working_time": 0.00004924999666400254
+          "completed": "2026-12-28T16:50:08.927172+00:00",
+          "working_time": 0.000049291993491351604
         },
         {
-          "uuid": "M2RppFxvHt2GL38Y7fQYpb",
-          "span_id": "2F9VjL6rBVc7K4XqiWCcpL",
-          "timestamp": "2026-12-28T16:00:54.387923+00:00",
-          "working_start": 0.012404138018609956,
+          "uuid": "NjoK8iuSFjmtNYTf7haeUH",
+          "span_id": "eCWJ2FYv73niDJck7GcHTV",
+          "timestamp": "2026-12-28T16:50:08.927389+00:00",
+          "working_start": 0.009341827011667192,
           "event": "state",
           "changes": [
             {
               "op": "add",
               "path": "/messages/1",
               "value": {
-                "id": "aJDt93QC7NUmeXGmjeP4Lg",
+                "id": "aAECfZLGgc4U4Xzv9YDp2V",
                 "content": "yes",
                 "source": "generate",
                 "role": "assistant",
@@ -3123,14 +3123,14 @@
             {
               "op": "add",
               "path": "/output/time",
-              "value": 0.00004924999666400254
+              "value": 0.000049291993491351604
             },
             {
               "op": "add",
               "path": "/output/choices/0",
               "value": {
                 "message": {
-                  "id": "aJDt93QC7NUmeXGmjeP4Lg",
+                  "id": "aAECfZLGgc4U4Xzv9YDp2V",
                   "content": "yes",
                   "source": "generate",
                   "role": "assistant",
@@ -3148,47 +3148,47 @@
           ]
         },
         {
-          "uuid": "LZ8NM5CRxGmshRFwL7TN36",
-          "span_id": "2F9VjL6rBVc7K4XqiWCcpL",
-          "timestamp": "2026-12-28T16:00:54.388014+00:00",
-          "working_start": 0.01249597201240249,
+          "uuid": "ZjwSLCyQYrqCLKqUZs964F",
+          "span_id": "eCWJ2FYv73niDJck7GcHTV",
+          "timestamp": "2026-12-28T16:50:08.928022+00:00",
+          "working_start": 0.009975335007766262,
           "event": "span_end",
-          "id": "2F9VjL6rBVc7K4XqiWCcpL"
+          "id": "eCWJ2FYv73niDJck7GcHTV"
         },
         {
-          "uuid": "E3UywBGhjYyf5pFUg4VzvM",
-          "span_id": "DyVbJn362Bv6oNvaZVsMQf",
-          "timestamp": "2026-12-28T16:00:54.388102+00:00",
-          "working_start": 0.012583264033310115,
+          "uuid": "j8MhBwmMTUpK54hYMUMXDz",
+          "span_id": "M39ZFwYiTb547YGdvwjKkD",
+          "timestamp": "2026-12-28T16:50:08.928099+00:00",
+          "working_start": 0.010052294004708529,
           "event": "span_end",
-          "id": "DyVbJn362Bv6oNvaZVsMQf"
+          "id": "M39ZFwYiTb547YGdvwjKkD"
         },
         {
-          "uuid": "9cDfW5pXT2yPmR8vnraXZP",
-          "span_id": "ZRTauN3TC3bwrezA6ncfiF",
-          "timestamp": "2026-12-28T16:00:54.400155+00:00",
-          "working_start": 0.024635860027046874,
+          "uuid": "4MPWKDJ72hQtTcvCJFweXX",
+          "span_id": "GfreVycfjHFoDhHdmcTias",
+          "timestamp": "2026-12-28T16:50:08.943179+00:00",
+          "working_start": 0.025131652015261352,
           "event": "span_begin",
-          "id": "ZRTauN3TC3bwrezA6ncfiF",
+          "id": "GfreVycfjHFoDhHdmcTias",
           "type": "scorers",
           "name": "scorers"
         },
         {
-          "uuid": "YwL9dV5HDQuMiTa6qwqtEJ",
-          "span_id": "UpdvJhfLYrQVDkooQfjWrF",
-          "timestamp": "2026-12-28T16:00:54.400221+00:00",
-          "working_start": 0.024702277034521103,
+          "uuid": "CifywQbjjN9pFhthDdpU5g",
+          "span_id": "gTX39iph2CoyuXwPHP8fPF",
+          "timestamp": "2026-12-28T16:50:08.943242+00:00",
+          "working_start": 0.025195237016305327,
           "event": "span_begin",
-          "id": "UpdvJhfLYrQVDkooQfjWrF",
-          "parent_id": "ZRTauN3TC3bwrezA6ncfiF",
+          "id": "gTX39iph2CoyuXwPHP8fPF",
+          "parent_id": "GfreVycfjHFoDhHdmcTias",
           "type": "scorer",
           "name": "match"
         },
         {
-          "uuid": "AqaqeCetdUu2GJTSQ39qwq",
-          "span_id": "UpdvJhfLYrQVDkooQfjWrF",
-          "timestamp": "2026-12-28T16:00:54.400277+00:00",
-          "working_start": 0.024758360028499737,
+          "uuid": "U5TXM5pfkUbS2MfNUSmpy5",
+          "span_id": "gTX39iph2CoyuXwPHP8fPF",
+          "timestamp": "2026-12-28T16:50:08.943311+00:00",
+          "working_start": 0.025264071009587497,
           "event": "score",
           "score": {
             "value": "C",
@@ -3209,20 +3209,20 @@
           }
         },
         {
-          "uuid": "3jrPgDSADYuFpiSgW8DpJB",
-          "span_id": "UpdvJhfLYrQVDkooQfjWrF",
-          "timestamp": "2026-12-28T16:00:54.400334+00:00",
-          "working_start": 0.024815111013595015,
+          "uuid": "Cazya76WVdeh6vhoA3LmE7",
+          "span_id": "gTX39iph2CoyuXwPHP8fPF",
+          "timestamp": "2026-12-28T16:50:08.943365+00:00",
+          "working_start": 0.02531740500126034,
           "event": "span_end",
-          "id": "UpdvJhfLYrQVDkooQfjWrF"
+          "id": "gTX39iph2CoyuXwPHP8fPF"
         },
         {
-          "uuid": "mMb5YQHcXdodqV3Uyz8p2S",
-          "span_id": "ZRTauN3TC3bwrezA6ncfiF",
-          "timestamp": "2026-12-28T16:00:54.400380+00:00",
-          "working_start": 0.024860986013663933,
+          "uuid": "djQSH6NxPUufMgtcF36qmw",
+          "span_id": "GfreVycfjHFoDhHdmcTias",
+          "timestamp": "2026-12-28T16:50:08.943415+00:00",
+          "working_start": 0.0253673639963381,
           "event": "span_end",
-          "id": "ZRTauN3TC3bwrezA6ncfiF"
+          "id": "GfreVycfjHFoDhHdmcTias"
         }
       ],
       "model_usage": {
@@ -3233,17 +3233,17 @@
         }
       },
       "role_usage": {},
-      "started_at": "2026-12-28T16:00:54.353549+00:00",
-      "completed_at": "2026-12-28T16:00:54.405425+00:00",
-      "total_time": 0.052,
-      "working_time": 0.03,
-      "uuid": "JifusFHxrdXgeRhXPFW56r",
+      "started_at": "2026-12-28T16:50:08.901566+00:00",
+      "completed_at": "2026-12-28T16:50:08.948598+00:00",
+      "total_time": 0.047,
+      "working_time": 0.031,
+      "uuid": "Npj6B4eeG8tkbNzMwwVbQ7",
       "error_retries": [],
       "attachments": {},
       "events_data": {
         "messages": [
           {
-            "id": "NfMvvH3JGZg6sR4SdKQxx2",
+            "id": "ErB2a4EUXjsnz7QzUcSrZD",
             "content": "Task t04. Answer with the word yes. Run 2.",
             "source": "input",
             "role": "user"
@@ -3251,7 +3251,7 @@
         ],
         "calls": [
           {
-            "id": "NfMvvH3JGZg6sR4SdKQxx2",
+            "id": "ErB2a4EUXjsnz7QzUcSrZD",
             "content": "Task t04. Answer with the word yes. Run 2.",
             "source": "input",
             "metadata": null,
@@ -3269,13 +3269,13 @@
       "target": "yes",
       "messages": [
         {
-          "id": "UaFD4Hz2DUTLW3oT7EXNuA",
+          "id": "Jq8QMngsYy7DBoy5otNQxp",
           "content": "Task t01. Answer with the word yes. Run 3.",
           "source": "input",
           "role": "user"
         },
         {
-          "id": "4tnTrqEb93o4TwMuQ9TSSr",
+          "id": "Fmyi2VwDJbSYjGBfZf5NZL",
           "content": "yes",
           "source": "generate",
           "role": "assistant",
@@ -3287,7 +3287,7 @@
         "choices": [
           {
             "message": {
-              "id": "4tnTrqEb93o4TwMuQ9TSSr",
+              "id": "Fmyi2VwDJbSYjGBfZf5NZL",
               "content": "yes",
               "source": "generate",
               "role": "assistant",
@@ -3303,7 +3303,7 @@
           "total_tokens": 2
         },
         "input_context_tokens": 1,
-        "time": 0.00005299999611452222
+        "time": 0.00005037497612647712
       },
       "scores": {
         "match": {
@@ -3317,20 +3317,20 @@
       "store": {},
       "events": [
         {
-          "uuid": "HQqVM9Hy4HugQwrJtMcGie",
-          "span_id": "DKnPHLnMTCwXYisJ4vL3qL",
-          "timestamp": "2026-12-28T16:00:54.353758+00:00",
-          "working_start": 253430.172025809,
+          "uuid": "DG9TbbH792HfwRg6wi8Zsz",
+          "span_id": "4bZYa92cqWqYY8uoZ9jpnY",
+          "timestamp": "2026-12-28T16:50:08.901765+00:00",
+          "working_start": 256384.720033274,
           "event": "span_begin",
-          "id": "DKnPHLnMTCwXYisJ4vL3qL",
+          "id": "4bZYa92cqWqYY8uoZ9jpnY",
           "type": "init",
           "name": "init"
         },
         {
-          "uuid": "MqKsJJWYKvoh4E7JjbiTHh",
-          "span_id": "DKnPHLnMTCwXYisJ4vL3qL",
-          "timestamp": "2026-12-28T16:00:54.353916+00:00",
-          "working_start": 253430.172184977,
+          "uuid": "dujQnHh5Vv5HXsBMvYFg8v",
+          "span_id": "4bZYa92cqWqYY8uoZ9jpnY",
+          "timestamp": "2026-12-28T16:50:08.901911+00:00",
+          "working_start": 256384.720179317,
           "event": "sample_init",
           "sample": {
             "input": "Task t01. Answer with the word yes.",
@@ -3340,7 +3340,7 @@
           "state": {
             "messages": [
               {
-                "id": "UaFD4Hz2DUTLW3oT7EXNuA",
+                "id": "Jq8QMngsYy7DBoy5otNQxp",
                 "content": "Task t01. Answer with the word yes.",
                 "source": "input",
                 "role": "user"
@@ -3359,39 +3359,39 @@
           }
         },
         {
-          "uuid": "N6wD2zzbabFqfjEjMyKXat",
-          "span_id": "DKnPHLnMTCwXYisJ4vL3qL",
-          "timestamp": "2026-12-28T16:00:54.353989+00:00",
-          "working_start": 253430.172257769,
+          "uuid": "nxKA2zH3up4oze4zWxmY7y",
+          "span_id": "4bZYa92cqWqYY8uoZ9jpnY",
+          "timestamp": "2026-12-28T16:50:08.902338+00:00",
+          "working_start": 256384.720606781,
           "event": "span_end",
-          "id": "DKnPHLnMTCwXYisJ4vL3qL"
+          "id": "4bZYa92cqWqYY8uoZ9jpnY"
         },
         {
-          "uuid": "RFbVM79gTPjgHtfRbKGrxR",
-          "span_id": "T9h29jiXGCLcp9QKJTiMgv",
-          "timestamp": "2026-12-28T16:00:54.365263+00:00",
-          "working_start": 0.011216258979402483,
+          "uuid": "HRaZN3DqbwTDmgYp24hbcz",
+          "span_id": "n5woUNdyVmgWEkHVwkk69Q",
+          "timestamp": "2026-12-28T16:50:08.910114+00:00",
+          "working_start": 0.007718473003478721,
           "event": "span_begin",
-          "id": "T9h29jiXGCLcp9QKJTiMgv",
+          "id": "n5woUNdyVmgWEkHVwkk69Q",
           "type": "solvers",
           "name": "solvers"
         },
         {
-          "uuid": "bo52ws5YKHvka8FijkDPi2",
-          "span_id": "2jH5TG3sgEWMq4SeGEgrNR",
-          "timestamp": "2026-12-28T16:00:54.365377+00:00",
-          "working_start": 0.011330717999953777,
+          "uuid": "PYcyHtPHccdHuXiorD9PAd",
+          "span_id": "R2mwyRypWLGC7sVz6oQSLm",
+          "timestamp": "2026-12-28T16:50:08.910219+00:00",
+          "working_start": 0.00782355698174797,
           "event": "span_begin",
-          "id": "2jH5TG3sgEWMq4SeGEgrNR",
-          "parent_id": "T9h29jiXGCLcp9QKJTiMgv",
+          "id": "R2mwyRypWLGC7sVz6oQSLm",
+          "parent_id": "n5woUNdyVmgWEkHVwkk69Q",
           "type": "solver",
           "name": "tell_run"
         },
         {
-          "uuid": "dWeTTuNHzoRbiGM3tKto56",
-          "span_id": "2jH5TG3sgEWMq4SeGEgrNR",
-          "timestamp": "2026-12-28T16:00:54.365540+00:00",
-          "working_start": 0.011493176978547126,
+          "uuid": "RhdpyF54c5wWkxPKMjtgLa",
+          "span_id": "R2mwyRypWLGC7sVz6oQSLm",
+          "timestamp": "2026-12-28T16:50:08.910368+00:00",
+          "working_start": 0.00797222598339431,
           "event": "state",
           "changes": [
             {
@@ -3403,29 +3403,29 @@
           ]
         },
         {
-          "uuid": "EGDt7uKRXi8TTEQAfa4CqX",
-          "span_id": "2jH5TG3sgEWMq4SeGEgrNR",
-          "timestamp": "2026-12-28T16:00:54.365618+00:00",
-          "working_start": 0.011570968985324726,
+          "uuid": "dMEf8dSfopMnLpnhZ7b6sn",
+          "span_id": "R2mwyRypWLGC7sVz6oQSLm",
+          "timestamp": "2026-12-28T16:50:08.910458+00:00",
+          "working_start": 0.008062851993599907,
           "event": "span_end",
-          "id": "2jH5TG3sgEWMq4SeGEgrNR"
+          "id": "R2mwyRypWLGC7sVz6oQSLm"
         },
         {
-          "uuid": "QKZYxSzoCN2gt7bmQBSRKi",
-          "span_id": "hBdJAK9toqTjYRxjHiDrSC",
-          "timestamp": "2026-12-28T16:00:54.366009+00:00",
-          "working_start": 0.011963261989876628,
+          "uuid": "gjySzU6APbMwTy6HEevQtX",
+          "span_id": "RxKDtpJEfo9pShxh2dEJqJ",
+          "timestamp": "2026-12-28T16:50:08.910552+00:00",
+          "working_start": 0.008157228003256023,
           "event": "span_begin",
-          "id": "hBdJAK9toqTjYRxjHiDrSC",
-          "parent_id": "T9h29jiXGCLcp9QKJTiMgv",
+          "id": "RxKDtpJEfo9pShxh2dEJqJ",
+          "parent_id": "n5woUNdyVmgWEkHVwkk69Q",
           "type": "solver",
           "name": "generate"
         },
         {
-          "uuid": "KWXrNhiSBJtGoy4E6rq3DD",
-          "span_id": "hBdJAK9toqTjYRxjHiDrSC",
-          "timestamp": "2026-12-28T16:00:54.366169+00:00",
-          "working_start": 0.012122637999709696,
+          "uuid": "5LRKsixTsPigqkkpPrSdtf",
+          "span_id": "RxKDtpJEfo9pShxh2dEJqJ",
+          "timestamp": "2026-12-28T16:50:08.910696+00:00",
+          "working_start": 0.00830039699212648,
           "event": "model",
           "model": "mockllm/model",
           "origin": "agent",
@@ -3444,7 +3444,7 @@
             "choices": [
               {
                 "message": {
-                  "id": "4tnTrqEb93o4TwMuQ9TSSr",
+                  "id": "Fmyi2VwDJbSYjGBfZf5NZL",
                   "content": "yes",
                   "source": "generate",
                   "role": "assistant",
@@ -3460,7 +3460,7 @@
               "total_tokens": 2
             },
             "input_context_tokens": 1,
-            "time": 0.00005299999611452222
+            "time": 0.00005037497612647712
           },
           "call": {
             "request": {
@@ -3477,21 +3477,21 @@
             ],
             "call_key": "messages"
           },
-          "completed": "2026-12-28T16:00:54.388801+00:00",
-          "working_time": 0.00005299999611452222
+          "completed": "2026-12-28T16:50:08.929140+00:00",
+          "working_time": 0.00005037497612647712
         },
         {
-          "uuid": "L9hgMNA55CWedzmWuVA358",
-          "span_id": "hBdJAK9toqTjYRxjHiDrSC",
-          "timestamp": "2026-12-28T16:00:54.388936+00:00",
-          "working_start": 0.012871557992184535,
+          "uuid": "jhZNV36ZNv5tiQfPT6pRyd",
+          "span_id": "RxKDtpJEfo9pShxh2dEJqJ",
+          "timestamp": "2026-12-28T16:50:08.929497+00:00",
+          "working_start": 0.00961299700429663,
           "event": "state",
           "changes": [
             {
               "op": "add",
               "path": "/messages/1",
               "value": {
-                "id": "4tnTrqEb93o4TwMuQ9TSSr",
+                "id": "Fmyi2VwDJbSYjGBfZf5NZL",
                 "content": "yes",
                 "source": "generate",
                 "role": "assistant",
@@ -3515,14 +3515,14 @@
             {
               "op": "add",
               "path": "/output/time",
-              "value": 0.00005299999611452222
+              "value": 0.00005037497612647712
             },
             {
               "op": "add",
               "path": "/output/choices/0",
               "value": {
                 "message": {
-                  "id": "4tnTrqEb93o4TwMuQ9TSSr",
+                  "id": "Fmyi2VwDJbSYjGBfZf5NZL",
                   "content": "yes",
                   "source": "generate",
                   "role": "assistant",
@@ -3540,47 +3540,47 @@
           ]
         },
         {
-          "uuid": "X9zhVAfFV5JtjQVw3RUUQU",
-          "span_id": "hBdJAK9toqTjYRxjHiDrSC",
-          "timestamp": "2026-12-28T16:00:54.389017+00:00",
-          "working_start": 0.012952349992701784,
+          "uuid": "PMC7KwBLb9wJnb9UfSaoZp",
+          "span_id": "RxKDtpJEfo9pShxh2dEJqJ",
+          "timestamp": "2026-12-28T16:50:08.929590+00:00",
+          "working_start": 0.009706290002213791,
           "event": "span_end",
-          "id": "hBdJAK9toqTjYRxjHiDrSC"
+          "id": "RxKDtpJEfo9pShxh2dEJqJ"
         },
         {
-          "uuid": "fmLA6wiKagTjvLNLvC29vK",
-          "span_id": "T9h29jiXGCLcp9QKJTiMgv",
-          "timestamp": "2026-12-28T16:00:54.389459+00:00",
-          "working_start": 0.013395435002166778,
+          "uuid": "bigvt4MuLyZEbGQRCVkmdg",
+          "span_id": "n5woUNdyVmgWEkHVwkk69Q",
+          "timestamp": "2026-12-28T16:50:08.929665+00:00",
+          "working_start": 0.009780916007002816,
           "event": "span_end",
-          "id": "T9h29jiXGCLcp9QKJTiMgv"
+          "id": "n5woUNdyVmgWEkHVwkk69Q"
         },
         {
-          "uuid": "7bhjbGCcM8aQo3VSRsmHF7",
-          "span_id": "WX6xbdAMg4W9wUKo6MmhMF",
-          "timestamp": "2026-12-28T16:00:54.400474+00:00",
-          "working_start": 0.024409525998635218,
+          "uuid": "KaamnifRebqQBQQCNeDpEK",
+          "span_id": "9TaEGTSBMG87WuzcXRGDcY",
+          "timestamp": "2026-12-28T16:50:08.943514+00:00",
+          "working_start": 0.023630217008758336,
           "event": "span_begin",
-          "id": "WX6xbdAMg4W9wUKo6MmhMF",
+          "id": "9TaEGTSBMG87WuzcXRGDcY",
           "type": "scorers",
           "name": "scorers"
         },
         {
-          "uuid": "h9ZM9AoAU3YnxfV9TyGXxk",
-          "span_id": "QrSyzMQ6jUSvTa65bgT2Vo",
-          "timestamp": "2026-12-28T16:00:54.400531+00:00",
-          "working_start": 0.024466567992931232,
+          "uuid": "mbx8bwzsfij3wpmsbU8g4f",
+          "span_id": "nKExcfWDRGTNmXJRDCpfm3",
+          "timestamp": "2026-12-28T16:50:08.943574+00:00",
+          "working_start": 0.023690092988545075,
           "event": "span_begin",
-          "id": "QrSyzMQ6jUSvTa65bgT2Vo",
-          "parent_id": "WX6xbdAMg4W9wUKo6MmhMF",
+          "id": "nKExcfWDRGTNmXJRDCpfm3",
+          "parent_id": "9TaEGTSBMG87WuzcXRGDcY",
           "type": "scorer",
           "name": "match"
         },
         {
-          "uuid": "aaDPusxgawaWtzz2u8dPEU",
-          "span_id": "QrSyzMQ6jUSvTa65bgT2Vo",
-          "timestamp": "2026-12-28T16:00:54.400586+00:00",
-          "working_start": 0.024521443992853165,
+          "uuid": "ke8kzqXGMyXVrBu9kJL7tT",
+          "span_id": "nKExcfWDRGTNmXJRDCpfm3",
+          "timestamp": "2026-12-28T16:50:08.943634+00:00",
+          "working_start": 0.023749801999656484,
           "event": "score",
           "score": {
             "value": "C",
@@ -3601,20 +3601,20 @@
           }
         },
         {
-          "uuid": "RgNPvVCGjBhfXRxGESMpJd",
-          "span_id": "QrSyzMQ6jUSvTa65bgT2Vo",
-          "timestamp": "2026-12-28T16:00:54.400635+00:00",
-          "working_start": 0.024571068992372602,
+          "uuid": "8X9Zm7dAmzaT4wJzXZYNoT",
+          "span_id": "nKExcfWDRGTNmXJRDCpfm3",
+          "timestamp": "2026-12-28T16:50:08.943686+00:00",
+          "working_start": 0.02380246898974292,
           "event": "span_end",
-          "id": "QrSyzMQ6jUSvTa65bgT2Vo"
+          "id": "nKExcfWDRGTNmXJRDCpfm3"
         },
         {
-          "uuid": "UzaPSYbCLYhapjU4ap4K5W",
-          "span_id": "WX6xbdAMg4W9wUKo6MmhMF",
-          "timestamp": "2026-12-28T16:00:54.400682+00:00",
-          "working_start": 0.02461773599497974,
+          "uuid": "gagDpzGES554ugd2sYF4Ua",
+          "span_id": "9TaEGTSBMG87WuzcXRGDcY",
+          "timestamp": "2026-12-28T16:50:08.943741+00:00",
+          "working_start": 0.02385726201464422,
           "event": "span_end",
-          "id": "WX6xbdAMg4W9wUKo6MmhMF"
+          "id": "9TaEGTSBMG87WuzcXRGDcY"
         }
       ],
       "model_usage": {
@@ -3625,17 +3625,17 @@
         }
       },
       "role_usage": {},
-      "started_at": "2026-12-28T16:00:54.354048+00:00",
-      "completed_at": "2026-12-28T16:00:54.405911+00:00",
-      "total_time": 0.052,
-      "working_time": 0.03,
-      "uuid": "FPD8DbNFtt8KCQYcSUifcb",
+      "started_at": "2026-12-28T16:50:08.902396+00:00",
+      "completed_at": "2026-12-28T16:50:08.949108+00:00",
+      "total_time": 0.047,
+      "working_time": 0.029,
+      "uuid": "fXbAtCQ89N6CVR5SPcd35S",
       "error_retries": [],
       "attachments": {},
       "events_data": {
         "messages": [
           {
-            "id": "UaFD4Hz2DUTLW3oT7EXNuA",
+            "id": "Jq8QMngsYy7DBoy5otNQxp",
             "content": "Task t01. Answer with the word yes. Run 3.",
             "source": "input",
             "role": "user"
@@ -3643,7 +3643,7 @@
         ],
         "calls": [
           {
-            "id": "UaFD4Hz2DUTLW3oT7EXNuA",
+            "id": "Jq8QMngsYy7DBoy5otNQxp",
             "content": "Task t01. Answer with the word yes. Run 3.",
             "source": "input",
             "metadata": null,
@@ -3661,13 +3661,13 @@
       "target": "yes",
       "messages": [
         {
-          "id": "VQdsPNkRmCaWHF4BRCEoij",
+          "id": "4uQGKXB9siyT2PsQ5ZTexe",
           "content": "Task t02. Answer with the word yes. Run 3.",
           "source": "input",
           "role": "user"
         },
         {
-          "id": "DoxUs36fCR2JCJfFyhPev7",
+          "id": "VdzKxGhKZ5vr6VDhkG6twe",
           "content": "yes",
           "source": "generate",
           "role": "assistant",
@@ -3679,7 +3679,7 @@
         "choices": [
           {
             "message": {
-              "id": "DoxUs36fCR2JCJfFyhPev7",
+              "id": "VdzKxGhKZ5vr6VDhkG6twe",
               "content": "yes",
               "source": "generate",
               "role": "assistant",
@@ -3695,7 +3695,7 @@
           "total_tokens": 2
         },
         "input_context_tokens": 1,
-        "time": 0.000047375011490657926
+        "time": 0.00007049998384900391
       },
       "scores": {
         "match": {
@@ -3709,20 +3709,20 @@
       "store": {},
       "events": [
         {
-          "uuid": "6HTEMRrREDae7pKGGBBNGT",
-          "span_id": "RATau5D3hg2F9XX7pyHbgd",
-          "timestamp": "2026-12-28T16:00:54.354305+00:00",
-          "working_start": 253430.172573729,
+          "uuid": "RppaYnz334ZfiGyyZoPYPN",
+          "span_id": "Rtpvdgcg2jZGo84mXiZHEk",
+          "timestamp": "2026-12-28T16:50:08.902623+00:00",
+          "working_start": 256384.720891368,
           "event": "span_begin",
-          "id": "RATau5D3hg2F9XX7pyHbgd",
+          "id": "Rtpvdgcg2jZGo84mXiZHEk",
           "type": "init",
           "name": "init"
         },
         {
-          "uuid": "NXWn8AoduC2uXjFeZFkg5K",
-          "span_id": "RATau5D3hg2F9XX7pyHbgd",
-          "timestamp": "2026-12-28T16:00:54.354482+00:00",
-          "working_start": 253430.172750938,
+          "uuid": "ge9i9yV2eaHc3oN3bV8pUZ",
+          "span_id": "Rtpvdgcg2jZGo84mXiZHEk",
+          "timestamp": "2026-12-28T16:50:08.902774+00:00",
+          "working_start": 256384.721042161,
           "event": "sample_init",
           "sample": {
             "input": "Task t02. Answer with the word yes.",
@@ -3732,7 +3732,7 @@
           "state": {
             "messages": [
               {
-                "id": "VQdsPNkRmCaWHF4BRCEoij",
+                "id": "4uQGKXB9siyT2PsQ5ZTexe",
                 "content": "Task t02. Answer with the word yes.",
                 "source": "input",
                 "role": "user"
@@ -3751,39 +3751,39 @@
           }
         },
         {
-          "uuid": "LjK35U6TrpWsaD6J3PwyU3",
-          "span_id": "RATau5D3hg2F9XX7pyHbgd",
-          "timestamp": "2026-12-28T16:00:54.354553+00:00",
-          "working_start": 253430.172821105,
+          "uuid": "QC87TRirg3mqY7BXDDQGkf",
+          "span_id": "Rtpvdgcg2jZGo84mXiZHEk",
+          "timestamp": "2026-12-28T16:50:08.902840+00:00",
+          "working_start": 256384.721108287,
           "event": "span_end",
-          "id": "RATau5D3hg2F9XX7pyHbgd"
+          "id": "Rtpvdgcg2jZGo84mXiZHEk"
         },
         {
-          "uuid": "AyoEchLmJZWqhy9AsnMMtt",
-          "span_id": "NaBm9yk6nPs7LFHrWL573q",
-          "timestamp": "2026-12-28T16:00:54.366236+00:00",
-          "working_start": 0.011285383981885388,
+          "uuid": "VtpdcXxWrUcVyB7wNim3Mf",
+          "span_id": "SczoyEdJ9H2LdpHxaQepsV",
+          "timestamp": "2026-12-28T16:50:08.910753+00:00",
+          "working_start": 0.007863682985771447,
           "event": "span_begin",
-          "id": "NaBm9yk6nPs7LFHrWL573q",
+          "id": "SczoyEdJ9H2LdpHxaQepsV",
           "type": "solvers",
           "name": "solvers"
         },
         {
-          "uuid": "bxS75Ef6yeQki5wbyQDkX9",
-          "span_id": "ekcKexctw6rPK3CPw7JAsK",
-          "timestamp": "2026-12-28T16:00:54.366320+00:00",
-          "working_start": 0.011369758984073997,
+          "uuid": "C85nm8fiaJN9PctDMPHe7B",
+          "span_id": "jxuPwaMZrUfyB286QJBhhw",
+          "timestamp": "2026-12-28T16:50:08.910856+00:00",
+          "working_start": 0.007966392993694171,
           "event": "span_begin",
-          "id": "ekcKexctw6rPK3CPw7JAsK",
-          "parent_id": "NaBm9yk6nPs7LFHrWL573q",
+          "id": "jxuPwaMZrUfyB286QJBhhw",
+          "parent_id": "SczoyEdJ9H2LdpHxaQepsV",
           "type": "solver",
           "name": "tell_run"
         },
         {
-          "uuid": "XBr6sSsWZe8tuHKTnxgjAJ",
-          "span_id": "ekcKexctw6rPK3CPw7JAsK",
-          "timestamp": "2026-12-28T16:00:54.366435+00:00",
-          "working_start": 0.011484718008432537,
+          "uuid": "f2UiGpxa44aNhzYtMboGX7",
+          "span_id": "jxuPwaMZrUfyB286QJBhhw",
+          "timestamp": "2026-12-28T16:50:08.911524+00:00",
+          "working_start": 0.008634484984213486,
           "event": "state",
           "changes": [
             {
@@ -3795,29 +3795,29 @@
           ]
         },
         {
-          "uuid": "LiRpqGLu53abATSPy5xQ3o",
-          "span_id": "ekcKexctw6rPK3CPw7JAsK",
-          "timestamp": "2026-12-28T16:00:54.366850+00:00",
-          "working_start": 0.011900052981218323,
+          "uuid": "7pFtEYbxsFUJqVXC8iw2wm",
+          "span_id": "jxuPwaMZrUfyB286QJBhhw",
+          "timestamp": "2026-12-28T16:50:08.911616+00:00",
+          "working_start": 0.008726236002985388,
           "event": "span_end",
-          "id": "ekcKexctw6rPK3CPw7JAsK"
+          "id": "jxuPwaMZrUfyB286QJBhhw"
         },
         {
-          "uuid": "ax25hQyYxGrE2S2xZVGgM9",
-          "span_id": "UBxuS4JzbhrYmGdbULEsCT",
-          "timestamp": "2026-12-28T16:00:54.366953+00:00",
-          "working_start": 0.01200334500754252,
+          "uuid": "3KJsb4cLzwYYmnAqiga5oK",
+          "span_id": "avbTYUioLs8DJCTL2j7LG6",
+          "timestamp": "2026-12-28T16:50:08.911697+00:00",
+          "working_start": 0.008807652979157865,
           "event": "span_begin",
-          "id": "UBxuS4JzbhrYmGdbULEsCT",
-          "parent_id": "NaBm9yk6nPs7LFHrWL573q",
+          "id": "avbTYUioLs8DJCTL2j7LG6",
+          "parent_id": "SczoyEdJ9H2LdpHxaQepsV",
           "type": "solver",
           "name": "generate"
         },
         {
-          "uuid": "Fk6Hkh26eF3UxfNUPTpjTp",
-          "span_id": "UBxuS4JzbhrYmGdbULEsCT",
-          "timestamp": "2026-12-28T16:00:54.367117+00:00",
-          "working_start": 0.012167220993433148,
+          "uuid": "5VJRAirhb9XHYUGYRAXeBG",
+          "span_id": "avbTYUioLs8DJCTL2j7LG6",
+          "timestamp": "2026-12-28T16:50:08.911853+00:00",
+          "working_start": 0.008962947002146393,
           "event": "model",
           "model": "mockllm/model",
           "origin": "agent",
@@ -3836,7 +3836,7 @@
             "choices": [
               {
                 "message": {
-                  "id": "DoxUs36fCR2JCJfFyhPev7",
+                  "id": "VdzKxGhKZ5vr6VDhkG6twe",
                   "content": "yes",
                   "source": "generate",
                   "role": "assistant",
@@ -3852,7 +3852,7 @@
               "total_tokens": 2
             },
             "input_context_tokens": 1,
-            "time": 0.000047375011490657926
+            "time": 0.00007049998384900391
           },
           "call": {
             "request": {
@@ -3869,21 +3869,21 @@
             ],
             "call_key": "messages"
           },
-          "completed": "2026-12-28T16:00:54.390202+00:00",
-          "working_time": 0.000047375011490657926
+          "completed": "2026-12-28T16:50:08.932673+00:00",
+          "working_time": 0.00007049998384900391
         },
         {
-          "uuid": "E6dRHc5PsQaTTACCxkZ7qq",
-          "span_id": "UBxuS4JzbhrYmGdbULEsCT",
-          "timestamp": "2026-12-28T16:00:54.391359+00:00",
-          "working_start": 0.013959104020614177,
+          "uuid": "5VRcoNUZGDQNaMrhwg3vSe",
+          "span_id": "avbTYUioLs8DJCTL2j7LG6",
+          "timestamp": "2026-12-28T16:50:08.932995+00:00",
+          "working_start": 0.01194602600298822,
           "event": "state",
           "changes": [
             {
               "op": "add",
               "path": "/messages/1",
               "value": {
-                "id": "DoxUs36fCR2JCJfFyhPev7",
+                "id": "VdzKxGhKZ5vr6VDhkG6twe",
                 "content": "yes",
                 "source": "generate",
                 "role": "assistant",
@@ -3907,14 +3907,14 @@
             {
               "op": "add",
               "path": "/output/time",
-              "value": 0.000047375011490657926
+              "value": 0.00007049998384900391
             },
             {
               "op": "add",
               "path": "/output/choices/0",
               "value": {
                 "message": {
-                  "id": "DoxUs36fCR2JCJfFyhPev7",
+                  "id": "VdzKxGhKZ5vr6VDhkG6twe",
                   "content": "yes",
                   "source": "generate",
                   "role": "assistant",
@@ -3932,47 +3932,47 @@
           ]
         },
         {
-          "uuid": "jgQQtzXntVvbGoLfZBLouV",
-          "span_id": "UBxuS4JzbhrYmGdbULEsCT",
-          "timestamp": "2026-12-28T16:00:54.391543+00:00",
-          "working_start": 0.0141421880107373,
+          "uuid": "ZN2LdznKjXgEgCxx2fi9g3",
+          "span_id": "avbTYUioLs8DJCTL2j7LG6",
+          "timestamp": "2026-12-28T16:50:08.933168+00:00",
+          "working_start": 0.012119653983972967,
           "event": "span_end",
-          "id": "UBxuS4JzbhrYmGdbULEsCT"
+          "id": "avbTYUioLs8DJCTL2j7LG6"
         },
         {
-          "uuid": "EiMKC2Y4u3WMTkTpAqtus6",
-          "span_id": "NaBm9yk6nPs7LFHrWL573q",
-          "timestamp": "2026-12-28T16:00:54.391769+00:00",
-          "working_start": 0.014368439005920663,
+          "uuid": "99KFYEmwWNDEsW33tE7Ggp",
+          "span_id": "SczoyEdJ9H2LdpHxaQepsV",
+          "timestamp": "2026-12-28T16:50:08.934046+00:00",
+          "working_start": 0.012997540005017072,
           "event": "span_end",
-          "id": "NaBm9yk6nPs7LFHrWL573q"
+          "id": "SczoyEdJ9H2LdpHxaQepsV"
         },
         {
-          "uuid": "M82tGr9FbNeWUsebDiaq4m",
-          "span_id": "f9C6RFcxSmhwcycNz7xQcd",
-          "timestamp": "2026-12-28T16:00:54.400783+00:00",
-          "working_start": 0.023382813000353053,
+          "uuid": "QbjzNTXinaRFUj2EDEVAKG",
+          "span_id": "2CsvFqXpHvvoBXsCQEuv8b",
+          "timestamp": "2026-12-28T16:50:08.943843+00:00",
+          "working_start": 0.022793413983890787,
           "event": "span_begin",
-          "id": "f9C6RFcxSmhwcycNz7xQcd",
+          "id": "2CsvFqXpHvvoBXsCQEuv8b",
           "type": "scorers",
           "name": "scorers"
         },
         {
-          "uuid": "JKPASAhKthGHk2Zz4rhGSz",
-          "span_id": "5fDTyTo8uSXB9kirsLcL2x",
-          "timestamp": "2026-12-28T16:00:54.400850+00:00",
-          "working_start": 0.02344985501258634,
+          "uuid": "VL6cUUP2b437zhyRduuV7C",
+          "span_id": "3amXAbmkzcTvttudkS9hJQ",
+          "timestamp": "2026-12-28T16:50:08.943913+00:00",
+          "working_start": 0.022863706981297582,
           "event": "span_begin",
-          "id": "5fDTyTo8uSXB9kirsLcL2x",
-          "parent_id": "f9C6RFcxSmhwcycNz7xQcd",
+          "id": "3amXAbmkzcTvttudkS9hJQ",
+          "parent_id": "2CsvFqXpHvvoBXsCQEuv8b",
           "type": "scorer",
           "name": "match"
         },
         {
-          "uuid": "2GQZzzXdwm3urmfV5LPWVi",
-          "span_id": "5fDTyTo8uSXB9kirsLcL2x",
-          "timestamp": "2026-12-28T16:00:54.400905+00:00",
-          "working_start": 0.023504605022026226,
+          "uuid": "P2v9A3XN34A2JSRXJsatQ5",
+          "span_id": "3amXAbmkzcTvttudkS9hJQ",
+          "timestamp": "2026-12-28T16:50:08.943973+00:00",
+          "working_start": 0.02292341599240899,
           "event": "score",
           "score": {
             "value": "C",
@@ -3993,20 +3993,20 @@
           }
         },
         {
-          "uuid": "7Pb4uMi2hbubYTMXa7L4yA",
-          "span_id": "5fDTyTo8uSXB9kirsLcL2x",
-          "timestamp": "2026-12-28T16:00:54.401411+00:00",
-          "working_start": 0.024010899011045694,
+          "uuid": "75pdzg35c7MvhmVQdyHxqy",
+          "span_id": "3amXAbmkzcTvttudkS9hJQ",
+          "timestamp": "2026-12-28T16:50:08.944541+00:00",
+          "working_start": 0.023492339998483658,
           "event": "span_end",
-          "id": "5fDTyTo8uSXB9kirsLcL2x"
+          "id": "3amXAbmkzcTvttudkS9hJQ"
         },
         {
-          "uuid": "A9nb3VFZrK5QyEyM9qLDzM",
-          "span_id": "f9C6RFcxSmhwcycNz7xQcd",
-          "timestamp": "2026-12-28T16:00:54.401466+00:00",
-          "working_start": 0.024065191013505682,
+          "uuid": "hpq7TyiWSCfxWjhPKBDK9L",
+          "span_id": "2CsvFqXpHvvoBXsCQEuv8b",
+          "timestamp": "2026-12-28T16:50:08.944600+00:00",
+          "working_start": 0.023550340003566816,
           "event": "span_end",
-          "id": "f9C6RFcxSmhwcycNz7xQcd"
+          "id": "2CsvFqXpHvvoBXsCQEuv8b"
         }
       ],
       "model_usage": {
@@ -4017,17 +4017,17 @@
         }
       },
       "role_usage": {},
-      "started_at": "2026-12-28T16:00:54.354951+00:00",
-      "completed_at": "2026-12-28T16:00:54.406310+00:00",
-      "total_time": 0.051,
-      "working_time": 0.029,
-      "uuid": "DEkbwLP9fuCHtyMULhzWVE",
+      "started_at": "2026-12-28T16:50:08.902890+00:00",
+      "completed_at": "2026-12-28T16:50:08.949533+00:00",
+      "total_time": 0.047,
+      "working_time": 0.028,
+      "uuid": "HmVFV5uKPHudW8hXD9fJWU",
       "error_retries": [],
       "attachments": {},
       "events_data": {
         "messages": [
           {
-            "id": "VQdsPNkRmCaWHF4BRCEoij",
+            "id": "4uQGKXB9siyT2PsQ5ZTexe",
             "content": "Task t02. Answer with the word yes. Run 3.",
             "source": "input",
             "role": "user"
@@ -4035,7 +4035,7 @@
         ],
         "calls": [
           {
-            "id": "VQdsPNkRmCaWHF4BRCEoij",
+            "id": "4uQGKXB9siyT2PsQ5ZTexe",
             "content": "Task t02. Answer with the word yes. Run 3.",
             "source": "input",
             "metadata": null,
@@ -4053,13 +4053,13 @@
       "target": "yes",
       "messages": [
         {
-          "id": "DBqVfgKigqtfHo9ZGEZqMh",
+          "id": "AUr9mAU7Vxqr6yFBn9SQCA",
           "content": "Task t03. Answer with the word yes. Run 3.",
           "source": "input",
           "role": "user"
         },
         {
-          "id": "AiZwdh3pNYE4ERwwmqk86Z",
+          "id": "Xib7vdWDbjNkmkt5ZfyJBr",
           "content": "no",
           "source": "generate",
           "role": "assistant",
@@ -4071,7 +4071,7 @@
         "choices": [
           {
             "message": {
-              "id": "AiZwdh3pNYE4ERwwmqk86Z",
+              "id": "Xib7vdWDbjNkmkt5ZfyJBr",
               "content": "no",
               "source": "generate",
               "role": "assistant",
@@ -4087,7 +4087,7 @@
           "total_tokens": 2
         },
         "input_context_tokens": 1,
-        "time": 0.000059542013332247734
+        "time": 0.0000957509910222143
       },
       "scores": {
         "match": {
@@ -4101,20 +4101,20 @@
       "store": {},
       "events": [
         {
-          "uuid": "nRm7ZoHSid5C6oXrULDhSr",
-          "span_id": "QMXCZKpKv2rc9k5T7fJzJy",
-          "timestamp": "2026-12-28T16:00:54.355168+00:00",
-          "working_start": 253430.173436482,
+          "uuid": "LCWxxdSX3ggXPyVKSdn45s",
+          "span_id": "kSyvyGy2Ao4sfgXM9Xg8fS",
+          "timestamp": "2026-12-28T16:50:08.903079+00:00",
+          "working_start": 256384.721346874,
           "event": "span_begin",
-          "id": "QMXCZKpKv2rc9k5T7fJzJy",
+          "id": "kSyvyGy2Ao4sfgXM9Xg8fS",
           "type": "init",
           "name": "init"
         },
         {
-          "uuid": "XyMTHZ8MfgjDhoJbdQ2Ey4",
-          "span_id": "QMXCZKpKv2rc9k5T7fJzJy",
-          "timestamp": "2026-12-28T16:00:54.355327+00:00",
-          "working_start": 253430.173595775,
+          "uuid": "L4ubPZnFMEpypm6aqeJfT8",
+          "span_id": "kSyvyGy2Ao4sfgXM9Xg8fS",
+          "timestamp": "2026-12-28T16:50:08.903235+00:00",
+          "working_start": 256384.721503834,
           "event": "sample_init",
           "sample": {
             "input": "Task t03. Answer with the word yes.",
@@ -4124,7 +4124,7 @@
           "state": {
             "messages": [
               {
-                "id": "DBqVfgKigqtfHo9ZGEZqMh",
+                "id": "AUr9mAU7Vxqr6yFBn9SQCA",
                 "content": "Task t03. Answer with the word yes.",
                 "source": "input",
                 "role": "user"
@@ -4143,39 +4143,39 @@
           }
         },
         {
-          "uuid": "BYQfiCvaXf3KMKQjoV9TZJ",
-          "span_id": "QMXCZKpKv2rc9k5T7fJzJy",
-          "timestamp": "2026-12-28T16:00:54.355792+00:00",
-          "working_start": 253430.174060152,
+          "uuid": "Z2RFcfvdPVhZFptwTiWJvL",
+          "span_id": "kSyvyGy2Ao4sfgXM9Xg8fS",
+          "timestamp": "2026-12-28T16:50:08.903302+00:00",
+          "working_start": 256384.721570043,
           "event": "span_end",
-          "id": "QMXCZKpKv2rc9k5T7fJzJy"
+          "id": "kSyvyGy2Ao4sfgXM9Xg8fS"
         },
         {
-          "uuid": "4odZrXJCWAEoQBGUojCFAn",
-          "span_id": "KYkWCzXeGZvwXaf6Ywhrxj",
-          "timestamp": "2026-12-28T16:00:54.367182+00:00",
-          "working_start": 0.01132775898440741,
+          "uuid": "bNKe5HibF7xU5KVkQXAPwa",
+          "span_id": "H4LQ9kn3iPyoTCEZKDANXR",
+          "timestamp": "2026-12-28T16:50:08.911924+00:00",
+          "working_start": 0.00857194300624542,
           "event": "span_begin",
-          "id": "KYkWCzXeGZvwXaf6Ywhrxj",
+          "id": "H4LQ9kn3iPyoTCEZKDANXR",
           "type": "solvers",
           "name": "solvers"
         },
         {
-          "uuid": "d2d4NgqbNBpNtResFTdUEa",
-          "span_id": "bqjgETE2PsNXraUmvyFJnF",
-          "timestamp": "2026-12-28T16:00:54.367291+00:00",
-          "working_start": 0.011436675995355472,
+          "uuid": "EZm5XASmBCV69t4HWmB9uH",
+          "span_id": "cRjUUmi8a2Vv2YWqJqsfzF",
+          "timestamp": "2026-12-28T16:50:08.912029+00:00",
+          "working_start": 0.008676902012666687,
           "event": "span_begin",
-          "id": "bqjgETE2PsNXraUmvyFJnF",
-          "parent_id": "KYkWCzXeGZvwXaf6Ywhrxj",
+          "id": "cRjUUmi8a2Vv2YWqJqsfzF",
+          "parent_id": "H4LQ9kn3iPyoTCEZKDANXR",
           "type": "solver",
           "name": "tell_run"
         },
         {
-          "uuid": "RaMhAsx8XNThCHxPDmwaZ4",
-          "span_id": "bqjgETE2PsNXraUmvyFJnF",
-          "timestamp": "2026-12-28T16:00:54.367407+00:00",
-          "working_start": 0.011553260002983734,
+          "uuid": "gGmu5TSEPVsWRgr35vUi9v",
+          "span_id": "cRjUUmi8a2Vv2YWqJqsfzF",
+          "timestamp": "2026-12-28T16:50:08.912148+00:00",
+          "working_start": 0.008795821020612493,
           "event": "state",
           "changes": [
             {
@@ -4187,29 +4187,29 @@
           ]
         },
         {
-          "uuid": "a3NzAJzXP5tArfxXti9s2P",
-          "span_id": "bqjgETE2PsNXraUmvyFJnF",
-          "timestamp": "2026-12-28T16:00:54.367502+00:00",
-          "working_start": 0.011647551989881322,
+          "uuid": "CuXpcLvehDL7ayqDmBZtEv",
+          "span_id": "cRjUUmi8a2Vv2YWqJqsfzF",
+          "timestamp": "2026-12-28T16:50:08.912515+00:00",
+          "working_start": 0.009163034002995118,
           "event": "span_end",
-          "id": "bqjgETE2PsNXraUmvyFJnF"
+          "id": "cRjUUmi8a2Vv2YWqJqsfzF"
         },
         {
-          "uuid": "dyXC2QwZgtph6v5oa7vP7m",
-          "span_id": "WCktuZWEB96nq8PJRomcVr",
-          "timestamp": "2026-12-28T16:00:54.367582+00:00",
-          "working_start": 0.01172746898373589,
+          "uuid": "AYSdtCeKRubpo6rKU6n5mq",
+          "span_id": "H92Ftv5Qm7HTzUCTVfDs6W",
+          "timestamp": "2026-12-28T16:50:08.912601+00:00",
+          "working_start": 0.009248451009625569,
           "event": "span_begin",
-          "id": "WCktuZWEB96nq8PJRomcVr",
-          "parent_id": "KYkWCzXeGZvwXaf6Ywhrxj",
+          "id": "H92Ftv5Qm7HTzUCTVfDs6W",
+          "parent_id": "H4LQ9kn3iPyoTCEZKDANXR",
           "type": "solver",
           "name": "generate"
         },
         {
-          "uuid": "Y5z7Pt9gaHUZKCZeqxYwis",
-          "span_id": "WCktuZWEB96nq8PJRomcVr",
-          "timestamp": "2026-12-28T16:00:54.367752+00:00",
-          "working_start": 0.011897469987161458,
+          "uuid": "YzBucMwxcQG8FBdTcQ6tnS",
+          "span_id": "H92Ftv5Qm7HTzUCTVfDs6W",
+          "timestamp": "2026-12-28T16:50:08.912753+00:00",
+          "working_start": 0.009400370006915182,
           "event": "model",
           "model": "mockllm/model",
           "origin": "agent",
@@ -4228,7 +4228,7 @@
             "choices": [
               {
                 "message": {
-                  "id": "AiZwdh3pNYE4ERwwmqk86Z",
+                  "id": "Xib7vdWDbjNkmkt5ZfyJBr",
                   "content": "no",
                   "source": "generate",
                   "role": "assistant",
@@ -4244,7 +4244,7 @@
               "total_tokens": 2
             },
             "input_context_tokens": 1,
-            "time": 0.000059542013332247734
+            "time": 0.0000957509910222143
           },
           "call": {
             "request": {
@@ -4261,21 +4261,21 @@
             ],
             "call_key": "messages"
           },
-          "completed": "2026-12-28T16:00:54.395075+00:00",
-          "working_time": 0.000059542013332247734
+          "completed": "2026-12-28T16:50:08.935725+00:00",
+          "working_time": 0.0000957509910222143
         },
         {
-          "uuid": "AVnZG6vSbHQw3HogJUxo7R",
-          "span_id": "WCktuZWEB96nq8PJRomcVr",
-          "timestamp": "2026-12-28T16:00:54.395234+00:00",
-          "working_start": 0.01527669298229739,
+          "uuid": "7qNsChht37NNoDxpK36ms2",
+          "span_id": "H92Ftv5Qm7HTzUCTVfDs6W",
+          "timestamp": "2026-12-28T16:50:08.935910+00:00",
+          "working_start": 0.011046975007047877,
           "event": "state",
           "changes": [
             {
               "op": "add",
               "path": "/messages/1",
               "value": {
-                "id": "AiZwdh3pNYE4ERwwmqk86Z",
+                "id": "Xib7vdWDbjNkmkt5ZfyJBr",
                 "content": "no",
                 "source": "generate",
                 "role": "assistant",
@@ -4299,14 +4299,14 @@
             {
               "op": "add",
               "path": "/output/time",
-              "value": 0.000059542013332247734
+              "value": 0.0000957509910222143
             },
             {
               "op": "add",
               "path": "/output/choices/0",
               "value": {
                 "message": {
-                  "id": "AiZwdh3pNYE4ERwwmqk86Z",
+                  "id": "Xib7vdWDbjNkmkt5ZfyJBr",
                   "content": "no",
                   "source": "generate",
                   "role": "assistant",
@@ -4324,47 +4324,47 @@
           ]
         },
         {
-          "uuid": "CPm25bVAc7dMkHBMMRyN6z",
-          "span_id": "WCktuZWEB96nq8PJRomcVr",
-          "timestamp": "2026-12-28T16:00:54.395331+00:00",
-          "working_start": 0.015374567999970168,
+          "uuid": "JbRXJxhoAHZt6JXmgGBfcA",
+          "span_id": "H92Ftv5Qm7HTzUCTVfDs6W",
+          "timestamp": "2026-12-28T16:50:08.935998+00:00",
+          "working_start": 0.011135225999169052,
           "event": "span_end",
-          "id": "WCktuZWEB96nq8PJRomcVr"
+          "id": "H92Ftv5Qm7HTzUCTVfDs6W"
         },
         {
-          "uuid": "T6Mi7fY5p4TZZWLzGbkZji",
-          "span_id": "KYkWCzXeGZvwXaf6Ywhrxj",
-          "timestamp": "2026-12-28T16:00:54.395408+00:00",
-          "working_start": 0.01545040198834613,
+          "uuid": "FKzJTg2ewMnaFhS7E2FuE3",
+          "span_id": "H4LQ9kn3iPyoTCEZKDANXR",
+          "timestamp": "2026-12-28T16:50:08.936072+00:00",
+          "working_start": 0.01120914300554432,
           "event": "span_end",
-          "id": "KYkWCzXeGZvwXaf6Ywhrxj"
+          "id": "H4LQ9kn3iPyoTCEZKDANXR"
         },
         {
-          "uuid": "AY5DMq3qWeDkkUXE7TftZ5",
-          "span_id": "jo8UWMPxsRJKPBVMnkK3LV",
-          "timestamp": "2026-12-28T16:00:54.401565+00:00",
-          "working_start": 0.021607637987472117,
+          "uuid": "FQHkQL8NkMFGXJaqL6GAPq",
+          "span_id": "krwDY6tD8ikWyQhaiNLKir",
+          "timestamp": "2026-12-28T16:50:08.944710+00:00",
+          "working_start": 0.019847294985083863,
           "event": "span_begin",
-          "id": "jo8UWMPxsRJKPBVMnkK3LV",
+          "id": "krwDY6tD8ikWyQhaiNLKir",
           "type": "scorers",
           "name": "scorers"
         },
         {
-          "uuid": "A9owooZY588YBmVvHjK3qc",
-          "span_id": "7hWmAUnsZasfBAwBjJgW2Y",
-          "timestamp": "2026-12-28T16:00:54.401633+00:00",
-          "working_start": 0.021676137985195965,
+          "uuid": "LSv4iLqUukdxPreViNPU4V",
+          "span_id": "7XzNkQcp3xk5pYzovJZhiz",
+          "timestamp": "2026-12-28T16:50:08.944798+00:00",
+          "working_start": 0.019935129006626084,
           "event": "span_begin",
-          "id": "7hWmAUnsZasfBAwBjJgW2Y",
-          "parent_id": "jo8UWMPxsRJKPBVMnkK3LV",
+          "id": "7XzNkQcp3xk5pYzovJZhiz",
+          "parent_id": "krwDY6tD8ikWyQhaiNLKir",
           "type": "scorer",
           "name": "match"
         },
         {
-          "uuid": "etMnnGSo8MJvusnz4w5sKn",
-          "span_id": "7hWmAUnsZasfBAwBjJgW2Y",
-          "timestamp": "2026-12-28T16:00:54.401706+00:00",
-          "working_start": 0.02174851400195621,
+          "uuid": "nUxk2M2JEu3KDnRjmXAoAA",
+          "span_id": "7XzNkQcp3xk5pYzovJZhiz",
+          "timestamp": "2026-12-28T16:50:08.944859+00:00",
+          "working_start": 0.019996129994979128,
           "event": "score",
           "score": {
             "value": "I",
@@ -4385,20 +4385,20 @@
           }
         },
         {
-          "uuid": "Zr2EAs7s3WjAED2wvcvgt6",
-          "span_id": "7hWmAUnsZasfBAwBjJgW2Y",
-          "timestamp": "2026-12-28T16:00:54.401771+00:00",
-          "working_start": 0.021813429979374632,
+          "uuid": "iVQfHNciEUF5CaUxyYCNC4",
+          "span_id": "7XzNkQcp3xk5pYzovJZhiz",
+          "timestamp": "2026-12-28T16:50:08.944914+00:00",
+          "working_start": 0.02005071399617009,
           "event": "span_end",
-          "id": "7hWmAUnsZasfBAwBjJgW2Y"
+          "id": "7XzNkQcp3xk5pYzovJZhiz"
         },
         {
-          "uuid": "9Zb6HcJNkHZ6TLQyJvLxwc",
-          "span_id": "jo8UWMPxsRJKPBVMnkK3LV",
-          "timestamp": "2026-12-28T16:00:54.401819+00:00",
-          "working_start": 0.021861846995307133,
+          "uuid": "GwLXiuhEAXvcbqY4PiHwC8",
+          "span_id": "krwDY6tD8ikWyQhaiNLKir",
+          "timestamp": "2026-12-28T16:50:08.944965+00:00",
+          "working_start": 0.020101631002034992,
           "event": "span_end",
-          "id": "jo8UWMPxsRJKPBVMnkK3LV"
+          "id": "krwDY6tD8ikWyQhaiNLKir"
         }
       ],
       "model_usage": {
@@ -4409,17 +4409,17 @@
         }
       },
       "role_usage": {},
-      "started_at": "2026-12-28T16:00:54.355855+00:00",
-      "completed_at": "2026-12-28T16:00:54.406706+00:00",
-      "total_time": 0.051,
-      "working_time": 0.027,
-      "uuid": "8D4nGwu8yv8GGL6FTx5yPY",
+      "started_at": "2026-12-28T16:50:08.903353+00:00",
+      "completed_at": "2026-12-28T16:50:08.949995+00:00",
+      "total_time": 0.047,
+      "working_time": 0.025,
+      "uuid": "6rkujiQcCcqQpgU3X3qVW8",
       "error_retries": [],
       "attachments": {},
       "events_data": {
         "messages": [
           {
-            "id": "DBqVfgKigqtfHo9ZGEZqMh",
+            "id": "AUr9mAU7Vxqr6yFBn9SQCA",
             "content": "Task t03. Answer with the word yes. Run 3.",
             "source": "input",
             "role": "user"
@@ -4427,7 +4427,7 @@
         ],
         "calls": [
           {
-            "id": "DBqVfgKigqtfHo9ZGEZqMh",
+            "id": "AUr9mAU7Vxqr6yFBn9SQCA",
             "content": "Task t03. Answer with the word yes. Run 3.",
             "source": "input",
             "metadata": null,
@@ -4445,13 +4445,13 @@
       "target": "yes",
       "messages": [
         {
-          "id": "Rf4bBXY4uhuKKDvybiXrVz",
+          "id": "6M5gaJctjcXdsA4EVWBydG",
           "content": "Task t04. Answer with the word yes. Run 3.",
           "source": "input",
           "role": "user"
         },
         {
-          "id": "N4ffheAYJ8kDE4TL9kfC9w",
+          "id": "HLgpgwaEEgSGBWAB67bXeE",
           "content": "no",
           "source": "generate",
           "role": "assistant",
@@ -4463,7 +4463,7 @@
         "choices": [
           {
             "message": {
-              "id": "N4ffheAYJ8kDE4TL9kfC9w",
+              "id": "HLgpgwaEEgSGBWAB67bXeE",
               "content": "no",
               "source": "generate",
               "role": "assistant",
@@ -4479,7 +4479,7 @@
           "total_tokens": 2
         },
         "input_context_tokens": 1,
-        "time": 0.00005320901982486248
+        "time": 0.00005650101229548454
       },
       "scores": {
         "match": {
@@ -4493,20 +4493,20 @@
       "store": {},
       "events": [
         {
-          "uuid": "8FTEWHDYZVZ3Z652HQin2L",
-          "span_id": "Zu9gVBbCboneuPfbkNwcta",
-          "timestamp": "2026-12-28T16:00:54.356083+00:00",
-          "working_start": 253430.174351695,
+          "uuid": "DowMq2hSjGHbHbdvbJhwbc",
+          "span_id": "a6qp4VPaCPy9NaZw72sNrc",
+          "timestamp": "2026-12-28T16:50:08.903579+00:00",
+          "working_start": 256384.721846922,
           "event": "span_begin",
-          "id": "Zu9gVBbCboneuPfbkNwcta",
+          "id": "a6qp4VPaCPy9NaZw72sNrc",
           "type": "init",
           "name": "init"
         },
         {
-          "uuid": "XCoDhMN9MDwsHa7nP6yydh",
-          "span_id": "Zu9gVBbCboneuPfbkNwcta",
-          "timestamp": "2026-12-28T16:00:54.356256+00:00",
-          "working_start": 253430.174524862,
+          "uuid": "LBJFGEK2MVxRAb7nbKeWfp",
+          "span_id": "a6qp4VPaCPy9NaZw72sNrc",
+          "timestamp": "2026-12-28T16:50:08.903723+00:00",
+          "working_start": 256384.721991757,
           "event": "sample_init",
           "sample": {
             "input": "Task t04. Answer with the word yes.",
@@ -4516,7 +4516,7 @@
           "state": {
             "messages": [
               {
-                "id": "Rf4bBXY4uhuKKDvybiXrVz",
+                "id": "6M5gaJctjcXdsA4EVWBydG",
                 "content": "Task t04. Answer with the word yes.",
                 "source": "input",
                 "role": "user"
@@ -4535,39 +4535,39 @@
           }
         },
         {
-          "uuid": "at8NzAvuQbGVPjd68bGNLd",
-          "span_id": "Zu9gVBbCboneuPfbkNwcta",
-          "timestamp": "2026-12-28T16:00:54.356328+00:00",
-          "working_start": 253430.174595988,
+          "uuid": "mAjgsfzAqYNYs7FcCQsx4t",
+          "span_id": "a6qp4VPaCPy9NaZw72sNrc",
+          "timestamp": "2026-12-28T16:50:08.903833+00:00",
+          "working_start": 256384.72210155,
           "event": "span_end",
-          "id": "Zu9gVBbCboneuPfbkNwcta"
+          "id": "a6qp4VPaCPy9NaZw72sNrc"
         },
         {
-          "uuid": "DbNAydJua9dYGfcpyLnEE8",
-          "span_id": "gnUDiW7eKrqJve2DX3d4tu",
-          "timestamp": "2026-12-28T16:00:54.367814+00:00",
-          "working_start": 0.011426718003349379,
+          "uuid": "7FWynw8GLmwXJnjDMoueTK",
+          "span_id": "ViJVvak5Vc9TUJxYf9hNPo",
+          "timestamp": "2026-12-28T16:50:08.912815+00:00",
+          "working_start": 0.008882570982677862,
           "event": "span_begin",
-          "id": "gnUDiW7eKrqJve2DX3d4tu",
+          "id": "ViJVvak5Vc9TUJxYf9hNPo",
           "type": "solvers",
           "name": "solvers"
         },
         {
-          "uuid": "EJtzqfiFsdSHUhow8zVGvg",
-          "span_id": "99ih3t2TGzFuHNwTofs6BR",
-          "timestamp": "2026-12-28T16:00:54.367902+00:00",
-          "working_start": 0.01151526000467129,
+          "uuid": "bamaQSCNaTAxdZeiyJ2vNn",
+          "span_id": "eTimyyC4F6hYJdc86Emg3H",
+          "timestamp": "2026-12-28T16:50:08.912909+00:00",
+          "working_start": 0.008976822980912402,
           "event": "span_begin",
-          "id": "99ih3t2TGzFuHNwTofs6BR",
-          "parent_id": "gnUDiW7eKrqJve2DX3d4tu",
+          "id": "eTimyyC4F6hYJdc86Emg3H",
+          "parent_id": "ViJVvak5Vc9TUJxYf9hNPo",
           "type": "solver",
           "name": "tell_run"
         },
         {
-          "uuid": "4yWjaLXHiVBoXGpbvgfTPg",
-          "span_id": "99ih3t2TGzFuHNwTofs6BR",
-          "timestamp": "2026-12-28T16:00:54.368003+00:00",
-          "working_start": 0.011616510018939152,
+          "uuid": "JycAtvwK6DimV5Fak69vVo",
+          "span_id": "eTimyyC4F6hYJdc86Emg3H",
+          "timestamp": "2026-12-28T16:50:08.913032+00:00",
+          "working_start": 0.00909994897665456,
           "event": "state",
           "changes": [
             {
@@ -4579,29 +4579,29 @@
           ]
         },
         {
-          "uuid": "dxJQ3oaCxPYXYmYsVEKAZ6",
-          "span_id": "99ih3t2TGzFuHNwTofs6BR",
-          "timestamp": "2026-12-28T16:00:54.368067+00:00",
-          "working_start": 0.01168055200832896,
+          "uuid": "5QRwHiqESc8x552MfT27D9",
+          "span_id": "eTimyyC4F6hYJdc86Emg3H",
+          "timestamp": "2026-12-28T16:50:08.913109+00:00",
+          "working_start": 0.009177824977086857,
           "event": "span_end",
-          "id": "99ih3t2TGzFuHNwTofs6BR"
+          "id": "eTimyyC4F6hYJdc86Emg3H"
         },
         {
-          "uuid": "oDqGB6nuApbUEH5f5WrA6o",
-          "span_id": "eo4hSGsmtRuxrTtTXZw9xH",
-          "timestamp": "2026-12-28T16:00:54.368148+00:00",
-          "working_start": 0.011761594010749832,
+          "uuid": "A7da5zRPSwN33a8vbr2EPU",
+          "span_id": "9Nsrp3ZMdddXaxocpdSNx8",
+          "timestamp": "2026-12-28T16:50:08.913204+00:00",
+          "working_start": 0.009271867980714887,
           "event": "span_begin",
-          "id": "eo4hSGsmtRuxrTtTXZw9xH",
-          "parent_id": "gnUDiW7eKrqJve2DX3d4tu",
+          "id": "9Nsrp3ZMdddXaxocpdSNx8",
+          "parent_id": "ViJVvak5Vc9TUJxYf9hNPo",
           "type": "solver",
           "name": "generate"
         },
         {
-          "uuid": "XDjRHJevMSqLtbuuogA2sy",
-          "span_id": "eo4hSGsmtRuxrTtTXZw9xH",
-          "timestamp": "2026-12-28T16:00:54.368339+00:00",
-          "working_start": 0.011952219996601343,
+          "uuid": "2b4Q9V8mo5HtXgWbnf45eh",
+          "span_id": "9Nsrp3ZMdddXaxocpdSNx8",
+          "timestamp": "2026-12-28T16:50:08.913391+00:00",
+          "working_start": 0.00945928698638454,
           "event": "model",
           "model": "mockllm/model",
           "origin": "agent",
@@ -4620,7 +4620,7 @@
             "choices": [
               {
                 "message": {
-                  "id": "N4ffheAYJ8kDE4TL9kfC9w",
+                  "id": "HLgpgwaEEgSGBWAB67bXeE",
                   "content": "no",
                   "source": "generate",
                   "role": "assistant",
@@ -4636,7 +4636,7 @@
               "total_tokens": 2
             },
             "input_context_tokens": 1,
-            "time": 0.00005320901982486248
+            "time": 0.00005650101229548454
           },
           "call": {
             "request": {
@@ -4653,21 +4653,21 @@
             ],
             "call_key": "messages"
           },
-          "completed": "2026-12-28T16:00:54.396163+00:00",
-          "working_time": 0.00005320901982486248
+          "completed": "2026-12-28T16:50:08.937816+00:00",
+          "working_time": 0.00005650101229548454
         },
         {
-          "uuid": "Xoz6poG9fMR87VQzsQrk5v",
-          "span_id": "eo4hSGsmtRuxrTtTXZw9xH",
-          "timestamp": "2026-12-28T16:00:54.396281+00:00",
-          "working_start": 0.012750057998346165,
+          "uuid": "FH3KpiN6tuzwHNJbnNRL4r",
+          "span_id": "9Nsrp3ZMdddXaxocpdSNx8",
+          "timestamp": "2026-12-28T16:50:08.937954+00:00",
+          "working_start": 0.01097105597727932,
           "event": "state",
           "changes": [
             {
               "op": "add",
               "path": "/messages/1",
               "value": {
-                "id": "N4ffheAYJ8kDE4TL9kfC9w",
+                "id": "HLgpgwaEEgSGBWAB67bXeE",
                 "content": "no",
                 "source": "generate",
                 "role": "assistant",
@@ -4691,14 +4691,14 @@
             {
               "op": "add",
               "path": "/output/time",
-              "value": 0.00005320901982486248
+              "value": 0.00005650101229548454
             },
             {
               "op": "add",
               "path": "/output/choices/0",
               "value": {
                 "message": {
-                  "id": "N4ffheAYJ8kDE4TL9kfC9w",
+                  "id": "HLgpgwaEEgSGBWAB67bXeE",
                   "content": "no",
                   "source": "generate",
                   "role": "assistant",
@@ -4716,47 +4716,47 @@
           ]
         },
         {
-          "uuid": "DqUVjsfghsVtyv3AVd2ggY",
-          "span_id": "eo4hSGsmtRuxrTtTXZw9xH",
-          "timestamp": "2026-12-28T16:00:54.396364+00:00",
-          "working_start": 0.012832141015678644,
+          "uuid": "Mwv8EStCqPrtqg6jwrRnsh",
+          "span_id": "9Nsrp3ZMdddXaxocpdSNx8",
+          "timestamp": "2026-12-28T16:50:08.938053+00:00",
+          "working_start": 0.01106964098289609,
           "event": "span_end",
-          "id": "eo4hSGsmtRuxrTtTXZw9xH"
+          "id": "9Nsrp3ZMdddXaxocpdSNx8"
         },
         {
-          "uuid": "m852CLdCJFzyG3FUvkjDFf",
-          "span_id": "gnUDiW7eKrqJve2DX3d4tu",
-          "timestamp": "2026-12-28T16:00:54.396430+00:00",
-          "working_start": 0.012898807995952666,
+          "uuid": "jY4TnkXgSTsdfNpXD4V6o3",
+          "span_id": "ViJVvak5Vc9TUJxYf9hNPo",
+          "timestamp": "2026-12-28T16:50:08.938152+00:00",
+          "working_start": 0.011168975965119898,
           "event": "span_end",
-          "id": "gnUDiW7eKrqJve2DX3d4tu"
+          "id": "ViJVvak5Vc9TUJxYf9hNPo"
         },
         {
-          "uuid": "3WMjScZQddTdgav2CFvrRn",
-          "span_id": "kq6gNzSeDjaHQpfsoqycAK",
-          "timestamp": "2026-12-28T16:00:54.401916+00:00",
-          "working_start": 0.018384041002718732,
+          "uuid": "UqqgjNenaTTWNSDbu89iTk",
+          "span_id": "PCx9RGTATg8mRtnamTHfaK",
+          "timestamp": "2026-12-28T16:50:08.945066+00:00",
+          "working_start": 0.018083146977005526,
           "event": "span_begin",
-          "id": "kq6gNzSeDjaHQpfsoqycAK",
+          "id": "PCx9RGTATg8mRtnamTHfaK",
           "type": "scorers",
           "name": "scorers"
         },
         {
-          "uuid": "nM84QjEmt9w8cQjkV6WX3j",
-          "span_id": "ksQwsHZaurrXAHdEtYa3QC",
-          "timestamp": "2026-12-28T16:00:54.401971+00:00",
-          "working_start": 0.018439415987813845,
+          "uuid": "Lu4DGHjWt6PSA97EZwpQDx",
+          "span_id": "jzGDATA3PKggAT5mHXrumn",
+          "timestamp": "2026-12-28T16:50:08.945126+00:00",
+          "working_start": 0.018143147986847907,
           "event": "span_begin",
-          "id": "ksQwsHZaurrXAHdEtYa3QC",
-          "parent_id": "kq6gNzSeDjaHQpfsoqycAK",
+          "id": "jzGDATA3PKggAT5mHXrumn",
+          "parent_id": "PCx9RGTATg8mRtnamTHfaK",
           "type": "scorer",
           "name": "match"
         },
         {
-          "uuid": "GLwivMY2w3TXVe5mzLanXF",
-          "span_id": "ksQwsHZaurrXAHdEtYa3QC",
-          "timestamp": "2026-12-28T16:00:54.402028+00:00",
-          "working_start": 0.018496208009310067,
+          "uuid": "XYbskHKzzCDtahSb79y4sP",
+          "span_id": "jzGDATA3PKggAT5mHXrumn",
+          "timestamp": "2026-12-28T16:50:08.945193+00:00",
+          "working_start": 0.018209439964266494,
           "event": "score",
           "score": {
             "value": "I",
@@ -4777,20 +4777,20 @@
           }
         },
         {
-          "uuid": "3stpLBLiTuhKEVUqEuPJwf",
-          "span_id": "ksQwsHZaurrXAHdEtYa3QC",
-          "timestamp": "2026-12-28T16:00:54.402076+00:00",
-          "working_start": 0.01854412499233149,
+          "uuid": "CSXPKNqP3VvpqymPV4tEQT",
+          "span_id": "jzGDATA3PKggAT5mHXrumn",
+          "timestamp": "2026-12-28T16:50:08.945244+00:00",
+          "working_start": 0.01826081596664153,
           "event": "span_end",
-          "id": "ksQwsHZaurrXAHdEtYa3QC"
+          "id": "jzGDATA3PKggAT5mHXrumn"
         },
         {
-          "uuid": "S87NurqYPPpBe5guTZf3S6",
-          "span_id": "kq6gNzSeDjaHQpfsoqycAK",
-          "timestamp": "2026-12-28T16:00:54.402120+00:00",
-          "working_start": 0.01858875001198612,
+          "uuid": "GcqugSXNQyZzcvSmFV4o7G",
+          "span_id": "PCx9RGTATg8mRtnamTHfaK",
+          "timestamp": "2026-12-28T16:50:08.945291+00:00",
+          "working_start": 0.01830760797020048,
           "event": "span_end",
-          "id": "kq6gNzSeDjaHQpfsoqycAK"
+          "id": "PCx9RGTATg8mRtnamTHfaK"
         }
       ],
       "model_usage": {
@@ -4801,17 +4801,17 @@
         }
       },
       "role_usage": {},
-      "started_at": "2026-12-28T16:00:54.356388+00:00",
-      "completed_at": "2026-12-28T16:00:54.407154+00:00",
-      "total_time": 0.051,
-      "working_time": 0.024,
-      "uuid": "26V9k4doaiLbzQgNzkfhMo",
+      "started_at": "2026-12-28T16:50:08.903933+00:00",
+      "completed_at": "2026-12-28T16:50:08.950426+00:00",
+      "total_time": 0.046,
+      "working_time": 0.023,
+      "uuid": "LFWxovbuRbA6FRTHdNJXkC",
       "error_retries": [],
       "attachments": {},
       "events_data": {
         "messages": [
           {
-            "id": "Rf4bBXY4uhuKKDvybiXrVz",
+            "id": "6M5gaJctjcXdsA4EVWBydG",
             "content": "Task t04. Answer with the word yes. Run 3.",
             "source": "input",
             "role": "user"
@@ -4819,7 +4819,7 @@
         ],
         "calls": [
           {
-            "id": "Rf4bBXY4uhuKKDvybiXrVz",
+            "id": "6M5gaJctjcXdsA4EVWBydG",
             "content": "Task t04. Answer with the word yes. Run 3.",
             "source": "input",
             "metadata": null,
