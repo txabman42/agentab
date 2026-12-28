@@ -25,7 +25,9 @@ Read these files before you change something:
 | `make lint` | Linters and format check. |
 | `make fmt` | Format the code. |
 | `make build` | Build `bin/agentab`. |
+| `make prove` | All cells of the simulation tests, with the rates of each cell. Run it when the statistics change. |
 | `sh validation/tau2/reproduce.sh` | The second implementation on the public data. It needs the network for the first run and takes about 3 minutes. |
+| `sh validation/tau2/noise_check.sh` | The noise report of agentab against the reference numbers on the public data. About 20 seconds. |
 
 ## Layout
 
@@ -33,13 +35,14 @@ Read these files before you change something:
 cmd/agentab/        The command. Flags, files, exit codes. No statistics.
 internal/stats/     Statistics as pure functions. No files, no flags, no output.
 internal/input/     Readers: files to runs.
+internal/noise/     The noise report of one version: which tasks are used, what is not used.
 internal/compare/   The comparison: pairing, quality, verdict.
 internal/report/    Output: text and JSON.
 validation/         The second implementation and the public data checks. No Go code.
 docs/               Design, test method, decisions.
 ```
 
-Make a package when a change needs it, not before. `cmd/agentab` is the only package that exists now.
+Make a package when a change needs it, not before. `internal/compare` does not exist yet.
 
 ## Code
 

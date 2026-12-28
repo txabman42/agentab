@@ -1,6 +1,6 @@
 # Design
 
-Status: proposal. The scope is decided ([ADR 0001](adr/0001-scope-ends-at-the-verdict.md)). The method and the interface are open until the first working version. Each open point is in [Open questions](#open-questions).
+Status: the `noise` command and the input exist. Their decisions are in [ADR 0002 to 0009](adr/), with the status "proposed" until the owner accepts them. The `compare` command is a proposal: its method and its interface are open. The scope is decided ([ADR 0001](adr/0001-scope-ends-at-the-verdict.md)). Each open point is in [Open questions](#open-questions).
 
 The words in this document are defined in [`CONTEXT.md`](../CONTEXT.md).
 
@@ -45,7 +45,7 @@ The first input format is a plain file, one file for each version, one line for 
 | Field | Necessary | Meaning |
 |---|---|---|
 | `task` | yes | The identifier of the task. The two files must use the same identifiers. |
-| `score` | yes, unless `lost` | A number. Higher is better. Use 1 and 0 for pass and fail. |
+| `score` | yes, unless `lost` | A number from 0 to 1. Higher is better. Use 1 and 0 for pass and fail. A score outside this range is an error. |
 | `lost` | no | `true` when the run has no score because of a fault outside the agent. |
 | `run` | no | The number of the run of this task in this file (0 or a larger whole number). With it, agentab finds a run that is in the file two times and a run that is not in the file. |
 | `agent` | no | A stable name of the agent. See [Identity](#identity-of-the-agent-and-of-the-version). |
@@ -61,7 +61,9 @@ agentab noise run1.jsonl run2.jsonl run3.jsonl
 agentab compare --baseline base1.jsonl base2.jsonl --candidate cand1.jsonl cand2.jsonl
 ```
 
-A reader converts the result file of one runner to this model. The first reader comes with the first command, so that a person can use agentab on files that they already have. The first reader reads the JSON log of [Inspect AI](https://inspect.aisi.org.uk/). The default log of Inspect AI is a `.eval` file, which the first reader cannot read. Write the log as JSON (`inspect eval --log-format json`), or convert a log that you have (`inspect log convert --to json`).
+A reader converts the result file of one runner to this model. The first reader comes with the first command, so that a person can use agentab on files that they already have. The first reader reads the JSON log of [Inspect AI](https://inspect.aisi.org.uk/). The default log of Inspect AI is a `.eval` file, which the first reader cannot read. Write the log as JSON (`inspect eval --log-format json`), or convert a log that you have (`inspect log convert --to json --output-dir DIR FILE`). agentab finds the format of each file from its content, so plain files and logs can be given together.
+
+The exact rules are in the decision records: the plain format in [ADR 0004](adr/0004-the-plain-format.md), lost runs in [ADR 0002](adr/0002-a-lost-run-is-not-a-score.md), several files in [ADR 0005](adr/0005-several-files-for-one-version.md), and the reader in [ADR 0008](adr/0008-the-reader-for-inspect-ai.md).
 
 ### Identity of the agent and of the version
 
@@ -70,6 +72,8 @@ The fields `agent` and `version` are optional. agentab uses them only to find mi
 | Check | Result |
 |---|---|
 | The files of one side have more than one `version` | Error |
+| The files of one side have more than one `agent` | Error |
+| The logs of a runner for one side have more than one eval name or more than one model | Error |
 | The baseline and the candidate have the same `version` | Warning: this is a comparison of a version with itself |
 | The baseline and the candidate have a different `agent` | Warning: this is a comparison of two agents, not of two versions of one agent |
 | The control and the baseline have a different `version` | Error |
@@ -97,10 +101,12 @@ The method is simple by intent. Each step can be explained in one sentence.
 The `noise` command uses the repeated runs of one version. It needs two runs or more for each task. It reports:
 
 - The share of the tasks where two runs give a different score (for scores of 1 and 0), and the share of the tasks that pass in some runs and fail in others.
-- How large the difference between two single runs of this version is, with no change at all: how frequently it is 3 points or more, and the size that it stays below in 95% of the cases.
-- The smallest change that a comparison on these tasks could show, for the number of runs in the files and for more runs. This is the best case. The real number is higher when a candidate is better on some tasks and worse on others.
+- How large the difference between two single runs of this version is, with no change at all: how frequently it is 3 points or more, and the size that 95% of the differences are not larger than.
+- The smallest change that a comparison on these tasks could show, for the number of runs in the files and for two times the runs. This is the best case. The real number is higher when a candidate is better on some tasks and worse on others.
 
 The purpose is to tell a user, before any comparison, if a difference that they saw can be noise.
+
+The report uses the tasks that are in all files and have two runs or more with a score. It gives the last two items only when 3 or more tasks have different scores between their runs. With fewer, the data cannot show the size of the noise, and the report says so. [ADR 0006](adr/0006-the-numbers-of-the-noise-report.md) has the exact definitions and the reason for this rule.
 
 ### What the interval is about
 
@@ -166,7 +172,7 @@ The verdict names are in lower case in all outputs. The JSON output has the same
 
 The JSON output is made for a program that acts on it: a CI job, a release step, or an agent that changes prompts in a loop. When the verdict is `not known`, it has a field that says what to do next, as numbers: how many more runs for each task, or how many more tasks.
 
-The `noise` command gives exit code 0 when it can report, and 3 for an error. It gives no verdict.
+The `noise` command gives exit code 0 when it can report, and 3 for an error. It gives no verdict. [ADR 0009](adr/0009-the-interface-of-the-noise-command.md) has its arguments, the fields of its JSON output, and the line between an error and a warning.
 
 ## Limits
 
@@ -188,8 +194,8 @@ Each question gets an answer in an ADR before the code that depends on it is mer
 
 1. **The interval method.** A standard interval for the mean of the differences is known to fail the tests of [`testing.md`](testing.md) for some shapes of data: scores near 0 or near 1 together with a different number of runs for each version (the differences are then far from symmetric), and very few tasks (an interval with zero width is possible). The method must pass the full grid. Where no method passes, agentab says `not known` by a rule on the data.
 2. **The default margin.** With no margin, `not different` is not possible. Options: no default (the user must set it), or a default that the output states.
-3. **Lost runs.** Skip them (the proposal), or let the user count them as failures.
-4. **Dependencies.** The Go standard library has no quantile function for the interval. Options: a small tested implementation, or one well-known library.
+3. **Lost runs.** Proposed answer in [ADR 0002](adr/0002-a-lost-run-is-not-a-score.md): a lost run is not a score, and there is no option that counts it as a failure.
+4. **Dependencies.** The Go standard library has no quantile function for the interval. Options: a small tested implementation, or one well-known library. Proposed answer for the input and the noise report in [ADR 0003](adr/0003-no-dependency-for-the-noise-report.md): no dependency. The question stays open for the interval of `compare`.
 5. **The order of rules 2 to 4 of the verdict.** The proposal puts the margin first. The other option puts the direction first: a small but sure decrease gives `worse`.
 
 ### Interface
@@ -197,13 +203,13 @@ Each question gets an answer in an ADR before the code that depends on it is mer
 Decide each of these before the first golden file that it affects, because the golden files fix them:
 
 6. The unit of `--margin` and of the word "points" for scores that are not 0 and 1.
-7. The noise number for scores that are not 0 and 1 ("differ on 18% of the tasks" has a meaning only for pass and fail).
+7. The noise number for scores that are not 0 and 1 ("differ on 18% of the tasks" has a meaning only for pass and fail). Proposed answer in [ADR 0006](adr/0006-the-numbers-of-the-noise-report.md): the mean difference between two runs of a task, in points. A score is from 0 to 1 ([ADR 0004](adr/0004-the-plain-format.md)).
 8. What "the number of tasks that is necessary" refers to when no margin is set.
-9. The pass rate of a version: the mean of the task means (the proposal, because it agrees with the difference), or the mean of all runs.
+9. The pass rate of a version: the mean of the task means (the proposal, because it agrees with the difference), or the mean of all runs. Proposed answer in [ADR 0006](adr/0006-the-numbers-of-the-noise-report.md): the mean of the task means.
 10. The limit for the warning about lost runs.
-11. The line between an error (exit code 3) and `not known`. Proposal: a file that cannot be read, an empty file, a wrong line, and two files with no shared task are errors. Shared tasks that cannot support an interval give `not known`.
-12. A line that has a `score` and also `"lost": true`.
-13. The checks of `agent` and `version`: which are errors and which are warnings (the proposal is in the table of the section about identity).
+11. The line between an error (exit code 3) and `not known`. Proposal: a file that cannot be read, an empty file, a wrong line, and two files with no shared task are errors. Shared tasks that cannot support an interval give `not known`. Proposed answer for the input and for `noise` in [ADR 0004](adr/0004-the-plain-format.md), [ADR 0005](adr/0005-several-files-for-one-version.md), and [ADR 0009](adr/0009-the-interface-of-the-noise-command.md). The part about `not known` stays open for `compare`.
+12. A line that has a `score` and also `"lost": true`. Proposed answer in [ADR 0002](adr/0002-a-lost-run-is-not-a-score.md): an error.
+13. The checks of `agent` and `version`: which are errors and which are warnings (the proposal is in the table of the section about identity). Proposed answer for one version in [ADR 0005](adr/0005-several-files-for-one-version.md): more than one value is an error. The checks between the baseline, the candidate, and the control stay open for `compare`.
 14. **Many candidates.** A loop that tries 20 variants of a prompt and keeps the best one selects noise. Proposal: an option where the user gives the number of candidates that were tried, and agentab makes the interval wider for it. Decide before the first release, because programs and agents are callers of this tool.
 
 ### Later

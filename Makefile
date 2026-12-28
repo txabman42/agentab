@@ -20,5 +20,9 @@ lint: ## Run the linters. This also fails when the format is wrong.
 fmt: ## Format the code.
 	golangci-lint fmt
 
+.PHONY: prove
+prove: ## Run all cells of the simulation tests and print the rates of each cell.
+	AGENTAB_PROVE=1 go test -count=1 -v ./internal/stats/
+
 .PHONY: check
 check: lint test build ## Run all gates. This must pass before each commit. CI runs the same gates.

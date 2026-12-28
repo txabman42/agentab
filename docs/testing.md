@@ -1,6 +1,6 @@
 # How we know that agentab is right
 
-Status: this is the method. The tests come with the code. Today the repository has the tests of the skeleton command and the reference check in [`validation/`](../validation/README.md). No statistics code exists yet.
+Status: this is the method. The tests come with the code. Today the repository has the tests of the input, of the first reader (claim C8), and of the noise report (claim C10, and claim C9 for the `noise` command), and the reference check in [`validation/`](../validation/README.md). The tests of the comparison (claims C1 to C7) come with the `compare` command.
 
 A tool that gives verdicts must prove its verdicts. A wrong `better` costs the user more than no answer. This document lists the claims that agentab makes and the test for each one.
 
@@ -110,7 +110,7 @@ Simulated noise is simpler than real noise. Thus the same claims are tested on p
 - **A real pair with exchanged versions.** Take two different versions. On each task, exchange the two with probability 1/2. The mean difference is then 0 by construction, but the versions differ on single tasks. This is case 2 of the invariant, with the real differences between real versions.
 - For these two checks: use a minimum of four versions or pairs and 5,000 comparisons for each. Over all comparisons of one type together, `better` plus `worse` occurs in not more than 6.0%. A limit for one pair alone is not set, because one fixed set of about 100 tasks is not a sample of new tasks.
 - **The second implementation.** A Python script, written before the Go code and with no shared code, calculates the difference and its standard error for pairs of versions (the lines `Exact values` in its output). The Go code must give the same difference and the same standard error to 5 decimal places, on the same set of tasks. If the two use a different multiplier for the interval, the documents state that difference.
-- **The noise report against the reference.** For each version of the public data, the share of tasks where two runs differ and the size for 95% agree with `check_output.txt` (column `AA-diff`) and `one_run_trap_output.txt`, to 1 point.
+- **The noise report against the reference.** For each version of the public data, the share of tasks where two runs differ and the size for 95% agree with `check_output.txt` (column `AA-diff`) and `one_run_trap_output.txt`, to 1 point. `sh validation/tau2/noise_check.sh` runs this check. Result today: 15 of 17 versions are inside the limit for all numbers. For 2 versions, one number of `one_run_trap.py` is outside it. That script uses 4,000 random draws. The same method with 100,000 draws agrees with agentab, and so does an exact second calculation ([`validation/README.md`](../validation/README.md)).
 - **Data that the design did not see.** The method was developed with one data set. Before the first release, the same checks run on a second public data set. This shows that the method does not fit only the first data set.
 
 The data are downloaded, not stored in the repository. These tests do not run in each CI run.
@@ -128,6 +128,8 @@ A test that cannot fail is not evidence. For each change of the statistics, the 
 | Count each pair of runs as an independent unit (ignore the task as the unit) | C1 in the `swapped` cells, and the real pair with exchanged versions. The `same` cells do not find this error. |
 | Make the interval narrower (a smaller multiplier) | C1 and C2 |
 | Compare the versions without pairing by task | C5 (the necessary number of tasks is wrong), and the second implementation |
+| Give the size of the noise also when fewer than 3 tasks have different scores (set `minMixedTasks` to 0) | C10: 9 of the 90 cells fail, all with 2 runs for each task (measured with `make prove`) |
+| Read a score of the runner wrong (for example `I` as 1), or drop the runs that are not in the log | C8 |
 
 If one of these changes passes all tests, the tests are not sufficient, and the change is not merged.
 
@@ -148,10 +150,13 @@ After the release, a report of a wrong verdict is the most valuable type of issu
 
 ## How to run the tests
 
-This table shows the commands after the first version of the statistics code. Today, `make check` runs the linters, the tests of the skeleton command, and the build. `make prove` does not exist yet.
+Today the simulation grid has the cells of claim C10 only. The cells of the comparison come with the `compare` command, and `make prove` will then take minutes.
 
 | Command | What it runs | When |
 |---|---|---|
-| `make check` | Lint, unit tests, a small fixed part of the simulation grid (seconds), golden files, build | Before each commit, and in CI |
-| `make prove` | All sets of cells with 10,000 comparisons for each cell (minutes) | When the statistics change, and before each release |
+| `make check` | Lint, unit tests, a small fixed part of the simulation grid (10 of the 90 cells of C10), golden files, build. About 10 seconds. | Before each commit, and in CI |
+| `make prove` | All cells with 10,000 comparisons for each cell. It prints the rates of each cell. About 10 seconds today. | When the statistics change, and before each release |
 | `sh validation/tau2/reproduce.sh` | The second implementation on the public data (about 3 minutes) | When the statistics change |
+| `sh validation/tau2/noise_check.sh` | The noise report of agentab against the reference numbers on the public data (about 20 seconds, it needs Go) | When the noise report or the input changes |
+| `python3 -I -B check.py` in `cmd/agentab/testdata/noise/` | A second calculation of the numbers in the golden files | After each update of a golden file |
+| `sh internal/input/testdata/inspect/make.sh` | Makes the test files of the reader again with the real runner in Docker | Only on purpose, for a new version of the runner |
