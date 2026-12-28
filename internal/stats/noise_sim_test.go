@@ -98,6 +98,10 @@ type resultC10 struct {
 	given int // the report gives the size
 	above int // of these: the difference of a new pair of single runs is larger than the size
 	below int // of these: the difference of a new pair of single runs is smaller than the size
+
+	// For claim C11, of the comparisons where the report gives the numbers:
+	share3 float64 // the sum of the shares "3 points or more" of the reports
+	true3  int     // the difference of a new pair of single runs is 3 points or more
 }
 
 // simulateC10 makes the data of one version many times. Each time it takes the
@@ -128,6 +132,10 @@ func simulateC10(c simCell) resultC10 {
 		// The two numbers are whole numbers divided by the number of tasks.
 		// Compare them as whole numbers, so that rounding cannot change the result.
 		diff := int(max(sum, -sum))
+		res.share3 += noise.Share3
+		if 100*diff >= 3*c.tasks {
+			res.true3++
+		}
 		size := int(noise.Size95*float64(c.tasks) + 0.5)
 		switch {
 		case diff > size:
@@ -170,6 +178,47 @@ func TestNoiseSizeHoldsForNewRuns(t *testing.T) {
 			}
 			if below > maxBelowC10 {
 				t.Errorf("a new difference is smaller than the size in %.2f%% of the comparisons, limit %.1f%%", 100*below, 100*maxBelowC10)
+			}
+		})
+	}
+}
+
+// The limits of claim C11 (docs/testing.md, ADR 0010), in the unit of a share: 0.03 is 3 points.
+const (
+	// The reported share "3 points or more" is not more than this below the true share.
+	maxBelowC11 = 0.03
+	// In the cells with 100 tasks or more and a mean of 0.30 or 0.50, it is also not more than this above.
+	maxAboveC11 = 0.03
+)
+
+// The simulation test for claim C11: the share "3 points or more" of the noise
+// report is not too low, and it is correct where the data show the noise well.
+// It uses the cells and the data of C10.
+func TestNoiseShareOf3PointsOrMore(t *testing.T) {
+	all := os.Getenv("AGENTAB_PROVE") != ""
+	for _, c := range cellsC10() {
+		if !all && (c.tasks != 50 || c.runs != 2) {
+			continue
+		}
+		t.Run(c.String(), func(t *testing.T) {
+			t.Parallel()
+			res := simulateC10(c)
+			if res.given == 0 {
+				t.Logf("cell %d: the share is given in no comparison", c.index)
+				return
+			}
+			reported := res.share3 / float64(res.given)
+			truth := float64(res.true3) / float64(res.given)
+			t.Logf("cell %d: share given in %.1f%% of the comparisons, reported %.2f%%, true %.2f%%, reported minus true %+.2f points",
+				c.index, 100*float64(res.given)/comparisonsC10, 100*reported, 100*truth, 100*(reported-truth))
+			if res.given < minGivenC10 {
+				return
+			}
+			if truth-reported > maxBelowC11 {
+				t.Errorf("the reported share is %.2f points below the true share, limit %.1f", 100*(truth-reported), 100*maxBelowC11)
+			}
+			if c.tasks >= 100 && (c.mean == 0.30 || c.mean == 0.50) && reported-truth > maxAboveC11 {
+				t.Errorf("the reported share is %.2f points above the true share, limit %.1f", 100*(reported-truth), 100*maxAboveC11)
 			}
 		})
 	}
