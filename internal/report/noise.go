@@ -3,6 +3,7 @@
 package report
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -10,6 +11,7 @@ import (
 	"strconv"
 	"strings"
 	"unicode"
+	"unicode/utf16"
 
 	"github.com/txabman42/agentab/internal/noise"
 )
@@ -59,8 +61,8 @@ func NoiseText(w io.Writer, r noise.Report) error {
 		line("", fmt.Sprintf("a difference of 3 points or more in %s of the cases", percent(n.Share3)))
 		line("", fmt.Sprintf("95%% of the differences are %s or less", points(n.Size95)))
 		b.WriteString("  the smallest change that a comparison on these tasks could show, in the best case\n")
-		line("", fmt.Sprintf("%s with the runs in these files", points(n.SmallestChange)))
-		line("", fmt.Sprintf("%s with two times the runs", points(n.SmallestChange2x)))
+		line("", fmt.Sprintf("%s with the runs in these files", change(n.SmallestChange)))
+		line("", fmt.Sprintf("%s with two times the runs", change(n.SmallestChange2x)))
 	}
 	paragraph := func(name, text string) {
 		for _, part := range wrap(text, textWidth) {
@@ -199,6 +201,16 @@ func points(x float64) string {
 	return "1.0 point"
 }
 
+// change writes the smallest change that a comparison could show. With very few
+// tasks, the calculation gives more than 100 points, and a mean score cannot
+// change by more than 100 points.
+func change(x float64) string {
+	if x > 1 {
+		return "more than 100 points (no change is that large)"
+	}
+	return points(x)
+}
+
 // The types below are the JSON output of the noise report. The names of the
 // fields are part of the interface. All numbers are in the unit of the score
 // (0.03 is 3 points), and are rounded to 6 decimal places.
@@ -287,10 +299,39 @@ func NoiseJSON(w io.Writer, r noise.Report) error {
 		out.OneRun = &oneRunJSON{Method: method, Share3: round6(n.Share3), Size95: round6(n.Size95)}
 		out.SmallestChange = &smallestJSON{Runs: round6(n.SmallestChange), TwoRuns: round6(n.SmallestChange2x)}
 	}
-	enc := json.NewEncoder(w)
+	var text bytes.Buffer
+	enc := json.NewEncoder(&text)
 	enc.SetIndent("", "  ")
 	enc.SetEscapeHTML(false)
-	return enc.Encode(out)
+	if err := enc.Encode(out); err != nil {
+		return err
+	}
+	_, err := io.WriteString(w, escapeJSON(text.String()))
+	return err
+}
+
+// escapeJSON returns JSON text with each character that is not printable in the
+// form \uXXXX. The encoder does this only for the characters below U+0020, and
+// text from a result file must not control the terminal. A program reads the
+// same text from the two forms. The line ends of the JSON text stay.
+func escapeJSON(text string) string {
+	escape := func(r rune) bool { return r != '\n' && notPrintable(r) }
+	if strings.IndexFunc(text, escape) < 0 {
+		return text
+	}
+	var b strings.Builder
+	for _, r := range text {
+		switch {
+		case !escape(r):
+			b.WriteRune(r)
+		case r > 0xffff:
+			high, low := utf16.EncodeRune(r)
+			fmt.Fprintf(&b, `\u%04x\u%04x`, high, low)
+		default:
+			fmt.Fprintf(&b, `\u%04x`, r)
+		}
+	}
+	return b.String()
 }
 
 // round6 rounds x to 6 decimal places.

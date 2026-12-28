@@ -2,9 +2,12 @@ package report
 
 import (
 	"bytes"
+	"encoding/json"
 	"strings"
 	"testing"
+	"unicode"
 
+	"github.com/txabman42/agentab/internal/input"
 	"github.com/txabman42/agentab/internal/noise"
 	"github.com/txabman42/agentab/internal/stats"
 )
@@ -67,6 +70,15 @@ func TestNoiseTextWords(t *testing.T) {
 			want:   []string{"95% of the differences are 1.0 point or less"},
 		},
 		{
+			// With very few tasks, the formula gives more than 100 points. A mean score cannot change by more.
+			name: "a smallest change above 100 points is not written as a number",
+			report: noise.Report{Tasks: 3, MinRuns: 2, MaxRuns: 2, Numbers: stats.Noise{
+				PassFail: true, Enough: true, Exact: true, MixedTasks: 3, SmallestChange: 1.144, SmallestChange2x: 0.809,
+			}},
+			want:    []string{"more than 100 points (no change is that large) with the runs in these files\n", "80.9 points with two times the runs\n"},
+			wantNot: []string{"114.4"},
+		},
+		{
 			name:   "a word that is longer than a line stays on one line",
 			report: noise.Report{Tasks: 3, MinRuns: 2, MaxRuns: 2, Numbers: enough, Warnings: []string{"see " + strings.Repeat("x", 100) + " now"}},
 			want:   []string{"  warning      see\n               " + strings.Repeat("x", 100) + "\n               now\n"},
@@ -104,5 +116,39 @@ func TestNoiseTextWords(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// The JSON output can go to a terminal. Text from a result file must not control
+// the terminal there, and a program must still read the same text from the JSON.
+func TestNoiseJSONHasNoControlCharacters(t *testing.T) {
+	report := noise.Report{
+		Tasks: 3, MinRuns: 2, MaxRuns: 2,
+		Agent: "refund\x1b[31m", Version: "v1\u009b31m\\", Warnings: []string{"a note\u202e"},
+		Files: []input.FileInfo{{Name: "runs\U000e0001.jsonl"}},
+	}
+	var out bytes.Buffer
+	if err := NoiseJSON(&out, report); err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range out.String() {
+		if r != '\n' && !unicode.IsPrint(r) {
+			t.Errorf("the JSON output has the character %U, which is not printable:\n%q", r, out.String())
+		}
+	}
+	var got struct {
+		Agent    string   `json:"agent"`
+		Version  string   `json:"version"`
+		Warnings []string `json:"warnings"`
+		Files    []struct {
+			Name string `json:"name"`
+		} `json:"files"`
+	}
+	if err := json.Unmarshal(out.Bytes(), &got); err != nil {
+		t.Fatalf("the output is not JSON: %v\n%s", err, out.String())
+	}
+	if got.Agent != report.Agent || got.Version != report.Version || len(got.Warnings) != 1 || got.Warnings[0] != report.Warnings[0] ||
+		len(got.Files) != 1 || got.Files[0].Name != report.Files[0].Name {
+		t.Errorf("a program reads %+v from the JSON, want the text of the report", got)
 	}
 }
