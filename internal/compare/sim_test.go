@@ -383,10 +383,14 @@ func TestGrid(t *testing.T) {
 	}
 	cells := all
 	if !prove() {
-		// A small fixed part for make check: each 100th cell, and the first cell with a control.
+		// A small fixed part for make check: each 100th cell, the first cell with a control,
+		// and 5 cells of case 2 of the invariant where the versions differ much on single
+		// tasks (swapped, mixed, 4 runs, a mean of 0.50). These 5 cells find a method that
+		// counts each run as a unit.
 		cells = nil
 		for _, c := range all {
-			if c.index%100 == 0 || c.index == 2180 {
+			unit := c.differ == "swapped" && c.kind == "mixed" && c.runsA == 4 && c.runsB == 4 && c.mean == 0.50 && c.set == "null"
+			if c.index%100 == 0 || c.index == 2180 || unit {
 				cells = append(cells, c)
 			}
 		}
