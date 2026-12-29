@@ -1,6 +1,6 @@
 # ADR 0015: What is missing when the verdict is `not known`
 
-Status: accepted (2026-12-29). Three parts of item 4 are changes after the two reviews of M3 (2026-12-29): the upper limit of the variance, its degrees of freedom from the data, and the rule that each task must have two runs or more. They are proposals until the owner accepts them.
+Status: accepted (2026-12-29). [ADR 0021](0021-the-changes-after-the-code-review-of-m3.md) changes items 6 and 7, and the noise report uses the condition of this record since then. Three parts of item 4 are changes after the two reviews of M3 (2026-12-29): the upper limit of the variance, its degrees of freedom from the data, and the rule that each task must have two runs or more. They are proposals until the owner accepts them.
 
 ## Context
 
@@ -47,8 +47,8 @@ The first form of this record divided the addition by the number of runs. The se
    | `add_tasks_or_runs` | A margin is set, and more runs can make the data sufficient |
    | `add_tasks` | All other cases |
 
-6. With fewer than 10 tasks, the number of tasks is 10, the minimum of [ADR 0012](0012-the-verdict-rule.md). The variation of so few tasks is not a base for a larger number.
-7. When no task has a difference, `SD` is 0, and agentab gives no number.
+6. With fewer than 10 tasks, the number of tasks is 10, the minimum of [ADR 0012](0012-the-verdict-rule.md). The variation of so few tasks is not a base for a larger number. agentab gives no smallest change then: so few tasks give no verdict.
+7. When no task has a difference, agentab gives no number. When all tasks have the same difference that is not 0, `SD` is 0, and agentab gives the numbers.
 
 ## Evidence
 

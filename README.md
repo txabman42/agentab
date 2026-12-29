@@ -82,7 +82,7 @@ $ agentab compare --baseline ... --candidate ... --margin 3
 - **The task is the unit.** agentab takes the mean score of the runs of each task for each version, then one difference for each task. Ten runs of one task do not count as ten tasks.
 - **Tasks that only one version has are not used.** They are counted and shown.
 - **Lost runs are not scores.** The output also shows the difference with each lost run counted against the candidate, and for the candidate. If the verdict is not the same in these two cases, the verdict is `not known`.
-- **`not known` by rule:** fewer than 10 tasks, no task with a difference between the two versions, or the same file (or the same run of a runner) for the two versions.
+- **`not known` by rule:** fewer than 10 tasks, no task with a difference between the two versions, or the same file (or the same run of a runner) for the two versions. With a control, this is also so when the files of the baseline are given again as the candidate.
 - **An exact test for few tasks.** When the interval does not hold 0, agentab also exchanges the two versions on each task in all possible ways and counts how frequently a difference of this size comes by chance. If that is more than 5%, the verdict is `not known`. An interval alone says `better` or `worse` too frequently when few tasks carry the difference.
 - **Warnings:** the same `version` for the two sides, a different `agent`, a large difference in lost runs, tasks with different numbers of runs, and 5% or more of the tasks of one version that the other version does not have. If a runner writes no result for a task that failed, agentab cannot see it: give each version a result for each task.
 
@@ -116,11 +116,11 @@ $ agentab noise run0.jsonl run1.jsonl run2.jsonl run3.jsonl
                a difference of 3 points or more in 54% of the cases
                95% of the differences are 8.2 points or less
   the smallest change that a comparison on these tasks could show, in the best case
-               5.8 points with the runs in these files
-               4.1 points with two times the runs
+               7.4 points with the runs in these files
+               6.1 points with two times the runs
 ```
 
-This is the real output for one version from the public results ([Reproduce the numbers](#reproduce-the-numbers) shows how to get these four files). It tells you if a difference that you saw can be noise. The last lines are an estimate of what these tasks can show at best: with 97 tasks and 4 runs for each task, a comparison finds a change of about 6 points in 80% of the cases, and it finds a smaller change less frequently.
+This is the real output for one version from the public results ([Reproduce the numbers](#reproduce-the-numbers) shows how to get these four files). It tells you if a difference that you saw can be noise. The last lines are an estimate of what these tasks can show at best: with 97 tasks and 4 runs for each task, a comparison finds a change of about 7 points in 80% of the cases, and it finds a smaller change less frequently.
 
 Other tools also report the noise between runs. This command is the first step to the comparison. It is not the part of agentab that is new.
 
@@ -149,7 +149,7 @@ For the `noise` command, `--format json` gives the same report as JSON for a pro
 - It needs two runs or more for each task. With two runs, a task that changes its result in few runs can look stable.
 - It gives the last four numbers only when 3 or more tasks have different results between their runs. With fewer, the data cannot show the size of the noise, and the report says so.
 - "The smallest change" is the best case: a candidate that changes each task by the same amount. The real number is higher.
-- The tests of the noise report are for the size of 95% of the differences and for the share "3 points or more". The share is not too low, and it is correct to 1 point where the data show the noise well (100 tasks or more, and a pass rate that is not near 0% or 100%). When few tasks have noise, it is too high on average, by up to 12 points in the simulation. "The smallest change" of this report is the best case, and it has no test against the truth. The `compare` command gives the number for a real pair of versions, and that number has a test.
+- The tests of the noise report are for the size of 95% of the differences and for the share "3 points or more". The share is not too low, and it is correct to 1 point where the data show the noise well (100 tasks or more, and a pass rate that is not near 0% or 100%). When few tasks have noise, it is too high on average, by up to 12 points in the simulation. "The smallest change" of this report is the best case. A test checks that it uses the same condition as the comparison, and no test in the repository checks it against the truth. The `compare` command gives the number for a real pair of versions, and that number has a test.
 - It takes the scores as true, and it takes lost runs as lost by chance.
 
 ## What agentab does not do

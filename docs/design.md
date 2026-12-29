@@ -106,7 +106,7 @@ The `noise` command uses the repeated runs of one version. It needs two runs or 
 
 - The share of the tasks where two runs give a different score (for scores of 1 and 0), and the share of the tasks that pass in some runs and fail in others.
 - How large the difference between two single runs of this version is, with no change at all: how frequently it is 3 points or more, and the size that 95% of the differences are not larger than.
-- The smallest change that a comparison on these tasks could show, for the number of runs in the files and for two times the runs. This is the best case. The real number is higher when a candidate is better on some tasks and worse on others.
+- The smallest change that a comparison on these tasks could show, for the number of runs in the files and for two times the runs. This is the best case. The real number is higher when a candidate is better on some tasks and worse on others. It uses the same condition as `compare` ([ADR 0021](adr/0021-the-changes-after-the-code-review-of-m3.md)).
 
 The purpose is to tell a user, before any comparison, if a difference that they saw can be noise.
 
@@ -126,7 +126,7 @@ Let `low` and `high` be the ends of the interval of the difference. Let `margin`
 
 | Order | Condition | Verdict |
 |---|---|---|
-| 1 | The data cannot support a verdict: the two versions have the same file or the same runs, or `n` is less than 10, or no task has a difference between the two versions | `not known` |
+| 1 | The data cannot support a verdict: the two versions have the same file or the same runs (with a control, also when the candidate has the runs of the baseline), or `n` is less than 10, or no task has a difference between the two versions | `not known` |
 | 2 | A margin is set, and the interval is fully between `-margin` and `+margin`, also when each of its ends moves out by `1.92 / n` | `not different` |
 | 3 | The interval does not hold 0, and the exact test does not confirm it (a probability above 0.05) | `not known` |
 | 4 | `low` is above 0 | `better` |

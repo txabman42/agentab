@@ -77,7 +77,7 @@ A number that is nearer to 0 than 0.0000005 reads as `0` or `-0`. So an end of t
 | `baseline`, `candidate`, `control` | For each side: `agent`, `version`, `files` (as in the noise report), `mean_score` (on the tasks that are used), `runs` (`min_for_each_task`, `max_for_each_task`, `all`, `lost`, `lost_not_in_file`), and `two_runs_of_a_task` (`tasks`, `mean_difference`), which is `null` when no task has two runs. `control` is `null` when no control is given |
 | `drift` | `null`, or `difference`, `interval`, and `tasks` of the control against the baseline |
 | `tasks` | `used`, `with_a_difference`, `not_used_not_in_candidate`, `not_used_only_in_candidate`, `not_used_no_run_with_a_score` |
-| `quality` | `"one_run"`, `"repeated_runs"`, or `"repeated_runs_and_control"`. It is `"one_run"` unless each version has two runs or more for more than half of the tasks that are used |
+| `quality` | `"one_run"`, `"repeated_runs"`, or `"repeated_runs_and_control"`. It is `"one_run"` unless each version has two runs or more for more than half of the tasks that are used. It is not `"repeated_runs_and_control"` when the baseline has the same file or the same runs as the control or the candidate ([ADR 0021](0021-the-changes-after-the-code-review-of-m3.md)) |
 | `lost_runs_counted` | `null`, or `against_the_candidate` and `for_the_candidate`, each with `difference`, `interval`, and `verdict` |
 | `next` | `null` unless the verdict is `not known`. `action` (ADR 0015), `smallest_change`, `change` (the size that `tasks` and `runs_factor` refer to: the margin), `tasks` (the number of tasks in total), `runs_factor` (the number to multiply the runs for each task by). Each number is `null` when agentab cannot give it |
 | `warnings` | A list of sentences |

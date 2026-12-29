@@ -19,9 +19,9 @@ Use the first rule that applies:
 
 | Order | Condition | Verdict |
 |---|---|---|
-| 1a | The two versions have the same file or the same runs ([ADR 0014](0014-the-checks-between-the-sides.md)) | `not known` |
+| 1a | The two versions have the same file or the same runs ([ADR 0014](0014-the-checks-between-the-sides.md)). With a control, this is also so when the candidate has the file or the runs of the baseline | `not known` |
 | 1b | `n` is less than 10 | `not known` |
-| 1c | No task has a difference: the mean score of each task is the same in the two versions | `not known` |
+| 1c | No task has a difference: the mean score of each task is the same in the two versions, apart from a rounding error ([ADR 0021](0021-the-changes-after-the-code-review-of-m3.md)) | `not known` |
 | 2 | A margin is set, and `low - 1.92 / n` is above `-margin`, and `high + 1.92 / n` is below `+margin` | `not different` |
 | 3 | The interval does not hold 0, and the exact test of ADR 0011 gives a probability above 0.05 | `not known` |
 | 4 | `low` is above 0 | `better` |

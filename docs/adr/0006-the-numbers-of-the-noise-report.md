@@ -1,6 +1,6 @@
 # ADR 0006: The numbers of the noise report
 
-Status: accepted (2026-12-28)
+Status: accepted (2026-12-28). The formula of the smallest change is replaced by the one of [ADR 0021](0021-the-changes-after-the-code-review-of-m3.md).
 
 ## Context
 
@@ -22,7 +22,7 @@ All numbers use the tasks that are in all files and have two runs or more with a
 - With scores of 0 and 1, agentab calculates the distribution of this difference exactly from the runs in the files. The possible differences are steps of 1 divided by the number of tasks. The 95% size is the smallest step for which 95% or more of the differences are that size or less.
 - With other scores, or with more than 10,000 tasks that have different scores, agentab uses a normal approximation. The output says which of the two it used.
 
-**The smallest change that a comparison could show** is the true difference that a comparison finds in 80% of the cases, with a 95% interval, in the best case. Best case means: the candidate has the same noise and the same number of runs as this version, and it changes each task by the same amount. The formula is 2.80 multiplied by the standard error of the difference, where the standard error comes from the variation between the runs of each task. The report gives it for the runs in the files and for two times the runs. The real number is higher, because a real candidate is better on some tasks and worse on others.
+**The smallest change that a comparison could show** is the true difference that a comparison finds in 80% of the cases, with a 95% interval, in the best case. Best case means: the candidate has the same noise and the same number of runs as this version, and it changes each task by the same amount. The first formula was 2.80 multiplied by the standard error of the difference, where the standard error comes from the variation between the runs of each task. It was too small for the interval of `compare`, and [ADR 0021](0021-the-changes-after-the-code-review-of-m3.md) has the formula of today. The report gives it for the runs in the files and for two times the runs. The real number is higher, because a real candidate is better on some tasks and worse on others.
 
 **Too little variation.** When fewer than 3 tasks have different scores between their runs, the report does not give the numbers of "one run against one run" and "the smallest change". It says how many tasks have different scores, and that this is too few. When no task has different scores, it says that the data show no variation. This is not the same as "the agent has no noise".
 
@@ -60,7 +60,7 @@ Claim C10 tests the 95% size. It does not test the share "3 points or more" and 
 
 These two numbers are estimates from the runs in the files. They are too high on average when few tasks have noise. The cause: the rule for too little variation lets a result through only when 3 tasks or more showed a change. With few such tasks, the results that pass are those where the tasks showed more noise than usual.
 
-The same simulation outside the grid (10,000 comparisons for each shape, rule at 3) gave these means, over the comparisons where the report gives the numbers:
+The same simulation outside the grid (10,000 comparisons for each shape, rule at 3) gave these means, over the comparisons where the report gives the numbers. The column of the smallest change has the first formula:
 
 | Shape | The numbers are given in | "3 points or more": reported, true | Smallest change: reported, true |
 |---|---|---|---|

@@ -1,6 +1,6 @@
 # ADR 0014: The checks between the baseline, the candidate, and the control
 
-Status: accepted (2026-12-29)
+Status: accepted (2026-12-29). [ADR 0021](0021-the-changes-after-the-code-review-of-m3.md) adds the check of the baseline against the candidate when a control is given.
 
 ## Context
 
@@ -28,11 +28,12 @@ Open question 13 of `docs/design.md` asks which checks between the sides are err
 | The control and the baseline have a different `version`, a different `agent`, or a different model | Error |
 | The control and the baseline have no task with a score in the two | Error |
 | The candidate has the same file as the version that it is compared with, or a run with the same identifier of the runner | `not known`, with the cause "same runs", and a warning that names the file or the number of runs |
+| A control is given, and the candidate has the same file or the same run as the baseline | The same: `not known`, with the cause "same runs", and a warning |
 | The baseline and the candidate have the same `version` | Warning |
 | The baseline and the candidate have a different `agent` | Warning |
 | A file of one side has the same runs with the same results in the same order as a file of the other side. The labels `version` and `agent` are not part of this check: a copy with a new label is the usual form of this mistake | Warning: one can be a copy of the other |
 | 5% or more of the tasks of one version are not in the other version | Warning: the tasks are not used, and the difference is wrong if a version has no result for the tasks where it failed |
-| The baseline and the control have the same file or the same runs | Warning. The verdict does not use the baseline when a control is given. The drift then says nothing |
+| The baseline and the control have the same file or the same runs | Warning. The verdict does not use the baseline when a control is given. The drift then says nothing, and the comparison quality is the one with no control |
 | Fewer than 10 shared tasks, or no task with a difference | `not known` (ADR 0012) |
 
 A check on a name applies only when the two sides give the name. A plain file has no eval, model, or scorer.
