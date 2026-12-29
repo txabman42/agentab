@@ -6,9 +6,10 @@
 #   GROUPS_FILE       each line has the versions that ran in the same conditions
 #   RECORDED_FOLDER   the folder with noise_output.txt, pairs_output.txt,
 #                     invariant_output.txt, and cells_output.txt
-# The scripts give an exit code that is not 0 when a number is outside its limit. The
-# recorded output shows the numbers, so this script compares the outputs and does not
-# stop there. Its exit code is 1 if an output is different from the recorded output.
+# The scripts give an exit code that is not 0 when a number is outside its limit. This
+# script does not stop there: it runs each check and compares each output with the
+# recorded output. Its exit code is 1 if an output is different from the recorded
+# output, or if a check gave an exit code that is not 0.
 # It needs go and python3, and no other package.
 set -eu
 name="$1"
@@ -21,16 +22,22 @@ root="$(cd "$here/../.." && pwd)"
 mkdir -p "$out"
 (cd "$root" && go build -trimpath -o "$out/agentab" ./cmd/agentab)
 
-python3 -I "$here/noise.py" "$name" "$plain" "$out/agentab" > "$out/noise_output.txt" || true
-python3 -I "$here/pairs.py" "$name" "$plain" "$groups" "$out/agentab" "$out/work" > "$out/pairs_output.txt" || true
-python3 -I "$here/invariant.py" "$name" "$plain" "$groups" "$out/agentab" "$out/work" > "$out/invariant_output.txt" || true
+failed=""
+python3 -I "$here/noise.py" "$name" "$plain" "$out/agentab" > "$out/noise_output.txt" || failed="$failed noise.py"
+python3 -I "$here/pairs.py" "$name" "$plain" "$groups" "$out/agentab" "$out/work" > "$out/pairs_output.txt" || failed="$failed pairs.py"
+python3 -I "$here/invariant.py" "$name" "$plain" "$groups" "$out/agentab" "$out/work" > "$out/invariant_output.txt" || failed="$failed invariant.py"
 # The test TestRealData writes its lines with the name of its file and a line number. The
 # recorded output has only the lines of the test, without these.
 python3 -I "$here/cells_input.py" "$name" "$plain" "$groups" "$out/cells.json"
-(cd "$root" && AGENTAB_REAL="$out/cells.json" go test -count=1 -v -timeout 60m -run 'TestRealData$' ./internal/compare/ || true) \
-  | sed -n 's/^    real_test\.go:[0-9]*: //p' > "$out/cells_output.txt"
+(cd "$root" && AGENTAB_REAL="$out/cells.json" go test -count=1 -v -timeout 60m -run 'TestRealData$' ./internal/compare/) \
+  > "$out/cells_test.txt" || failed="$failed TestRealData"
+sed -n 's/^    real_test\.go:[0-9]*: //p' "$out/cells_test.txt" > "$out/cells_output.txt"
 
 status=0
+if [ -n "$failed" ]; then
+  echo "FAILED, with an exit code that is not 0:$failed"
+  status=1
+fi
 for f in noise_output.txt pairs_output.txt invariant_output.txt cells_output.txt; do
   if [ ! -f "$recorded/$f" ]; then
     echo "NO recorded output: $f (the output of this run is $out/$f)"
