@@ -1,0 +1,199 @@
+The four changes of docs/testing.md, layer 5 ("tests that must be able to fail"), and the tests that fail with each change.
+Recorded on 2026-12-29.
+
+This file is not made by a script of this repository, and `make validate` does not check it.
+Each change was made in a scratch copy of the code, one change for each copy.
+Part 1 is `go test -count=1 ./...` (the tests of `make check`) on a copy of commit 3d344aa.
+Part 2 is the checks of validation/checks/ on the first and the third data set, with the command and the
+test of a copy of commit 4e47651. Between the two commits, three things changed in the code: the number
+of runs in "what is missing", one sentence of the text output, and a check in the exact test for a task
+with very many runs, which these data do not have. The interval and the verdict rule are the same.
+In part 2, the invariant check has 1,000 comparisons for each line, not 5,000.
+Part 3 is the grid of the simulation (TestGrid with AGENTAB_PROVE=1) with the narrower interval, on a copy
+of commit 3d344aa: the full grid, which was stopped by hand before its end, and two sets of 70 cells.
+
+The changes, all in internal/stats/difference.go:
+
+  runs       At the start of NewDifference, each task is divided into one unit for each pair of runs:
+                 var units []Pair
+                 for _, p := range pairs {
+                     for i := range min(len(p.Baseline), len(p.Candidate)) {
+                         units = append(units, Pair{Baseline: p.Baseline[i : i+1], Candidate: p.Candidate[i : i+1]})
+                     }
+                 }
+                 pairs = units
+  narrow     In interval:  half := 1.645 * math.Sqrt(variance/n)
+  nopairing  At the start of NewDifference, the candidate of each task is the candidate of the next task:
+                 moved := make([]Pair, len(pairs))
+                 for i, p := range pairs {
+                     moved[i] = Pair{Baseline: p.Baseline, Candidate: pairs[(i+1)%len(pairs)].Candidate}
+                 }
+                 pairs = moved
+  noexact    In NewDifference:  out.NotConfirmed = false
+
+Part 1: the tests of make check
+
+runs: each pair of runs is a unit. 16 tests fail:
+  TestCompareReport TestCompareOptions TestPairing TestOneTaskWithManyRuns TestLostRuns TestQuality
+  TestGrid TestTasksNecessary TestIntervalWithAWeightOf2AgreesWithEvalstats TestIntervalByHand
+  TestExchangeTestWithOneTaskThatHasManyRuns TestExchangeTestWithACommonStepThatIsTooSmall
+  TestNewDifference TestOneTaskWithManyRunsDoesNotDominate TestSmallestChangeAndTasksFor TestRunsFor
+  The lines of the simulation tests:
+    375 null tasks 10 runs 4/4 mean 0.50 mixed swapped shift 0.000 lost env 0.00: C1 (better or worse with no margin) is above the limit also in the second run: 10.26% of 100000 comparisons (limit 5.5%)
+    445 null tasks 20 runs 4/4 mean 0.50 mixed swapped shift 0.000 lost env 0.00: C1 (better or worse with no margin) is above the limit also in the second run: 11.21% of 100000 comparisons (limit 5.5%)
+    515 null tasks 50 runs 4/4 mean 0.50 mixed swapped shift 0.000 lost env 0.00: C1 (better or worse with no margin) is above the limit also in the second run: 12.63% of 100000 comparisons (limit 5.5%)
+    585 null tasks 100 runs 4/4 mean 0.50 mixed swapped shift 0.000 lost env 0.00: C1 (better or worse with no margin) is above the limit also in the second run: 13.36% of 100000 comparisons (limit 5.5%)
+    655 null tasks 400 runs 4/4 mean 0.50 mixed swapped shift 0.000 lost env 0.00: C1 (better or worse with no margin) is above the limit also in the second run: 14.13% of 100000 comparisons (limit 5.5%)
+    2199 review tasks 100 runs 4/4 mean 0.00 few breaks shift 0.000 lost env 0.00 breaks 2.00 spread 0.02: C1 (better or worse with no margin) is above the limit also in the second run: 19.56% of 100000 comparisons (limit 5.5%)
+    1282 shifted tasks 100 runs 4/4 mean 0.30 equal shifted shift 0.050 lost env 0.00: with 1413 tasks the change is found in 97.34%, want 70% to 90%
+    1283 shifted tasks 100 runs 4/4 mean 0.30 mixed shifted shift 0.050 lost env 0.00: with 666 tasks the change is found in 93.78%, want 70% to 90%
+    1284 shifted tasks 100 runs 4/4 mean 0.50 equal shifted shift 0.050 lost env 0.00: with 1603 tasks the change is found in 97.78%, want 70% to 90%
+    1285 shifted tasks 100 runs 4/4 mean 0.50 mixed shifted shift 0.050 lost env 0.00: with 978 tasks the change is found in 94.92%, want 70% to 90%
+
+narrow: a narrower interval, with the multiplier 1.645. 12 tests fail:
+  TestCompareReport TestCompareOptions TestVerdict TestGrid
+  TestIntervalWithAWeightOf2AgreesWithEvalstats TestIntervalByHand
+  TestExchangeTestMustConfirmTheInterval
+  TestExchangeTestMustConfirmTheIntervalForScoresThatAreNot0Or1
+  TestExchangeTestWithOneTaskThatHasManyRuns TestExchangeTestWithACommonStepThatIsTooSmall
+  TestNewDifference TestInsideMargin
+  The lines of the simulation tests:
+    1300 shifted tasks 100 runs 4/1 mean 0.05 equal shifted shift 0.050 lost env 0.00: C2 (the interval does not hold the true difference) is above the limit also in the second run: 6.44% of 100000 comparisons (limit 5.5%)
+    1700 shifted tasks 400 runs 4/4 mean 0.05 equal shifted shift 0.100 lost env 0.00: C2 (the interval does not hold the true difference) is above the limit also in the second run: 7.09% of 100000 comparisons (limit 5.5%)
+
+nopairing: no pairing by task. 15 tests fail:
+  TestCompareReport TestCompareOptions TestControl TestGrid TestTasksNecessary
+  TestIntervalWithAWeightOf2AgreesWithEvalstats TestIntervalByHand
+  TestExchangeTestMustConfirmTheInterval
+  TestExchangeTestMustConfirmTheIntervalForScoresThatAreNot0Or1
+  TestExchangeTestWithOneTaskThatHasManyRuns TestExchangeTestWithACommonStepThatIsTooSmall
+  TestNewDifference TestIntervalIsSymmetric TestSmallestChangeAndTasksFor TestRunsFor
+  The lines of the simulation tests:
+    2226 review tasks 10 runs 1/1 mean 0.00 full swapped shift 0.000 lost env 0.00: C1 (better or worse with no margin) is above the limit also in the second run: 8.86% of 100000 comparisons (limit 5.5%)
+    2227 review tasks 11 runs 1/1 mean 0.00 full swapped shift 0.000 lost env 0.00: C1 (better or worse with no margin) is above the limit also in the second run: 6.53% of 100000 comparisons (limit 5.5%)
+    2228 review tasks 16 runs 1/1 mean 0.00 full swapped shift 0.000 lost env 0.00: C1 (better or worse with no margin) is above the limit also in the second run: 9.69% of 100000 comparisons (limit 5.5%)
+    2229 review tasks 19 runs 1/1 mean 0.00 full swapped shift 0.000 lost env 0.00: C1 (better or worse with no margin) is above the limit also in the second run: 11.00% of 100000 comparisons (limit 5.5%)
+    2230 review tasks 24 runs 1/1 mean 0.00 full swapped shift 0.000 lost env 0.00: C1 (better or worse with no margin) is above the limit also in the second run: 11.17% of 100000 comparisons (limit 5.5%)
+    2231 review tasks 31 runs 1/1 mean 0.00 full swapped shift 0.000 lost env 0.00: C1 (better or worse with no margin) is above the limit also in the second run: 13.24% of 100000 comparisons (limit 5.5%)
+    2235 review tasks 10 runs 1/10 mean 0.00 full swapped shift 0.000 lost env 0.00: C1 (better or worse with no margin) is above the limit also in the second run: 9.11% of 100000 comparisons (limit 5.5%)
+    2236 review tasks 11 runs 1/10 mean 0.00 full swapped shift 0.000 lost env 0.00: C1 (better or worse with no margin) is above the limit also in the second run: 6.44% of 100000 comparisons (limit 5.5%)
+    2237 review tasks 30 runs 1/10 mean 0.00 full swapped shift 0.000 lost env 0.00: C1 (better or worse with no margin) is above the limit also in the second run: 11.54% of 100000 comparisons (limit 5.5%)
+    2256 review tasks 22 runs 1/1 mean 0.00 full swapped shift 0.000 lost env 0.00: C1 (better or worse with no margin) is above the limit also in the second run: 11.18% of 100000 comparisons (limit 5.5%)
+    2257 review tasks 24 runs 1/1 mean 0.00 full swapped shift 0.000 lost env 0.00: C1 (better or worse with no margin) is above the limit also in the second run: 11.30% of 100000 comparisons (limit 5.5%)
+    2258 review tasks 31 runs 1/1 mean 0.00 full swapped shift 0.000 lost env 0.00: C1 (better or worse with no margin) is above the limit also in the second run: 13.19% of 100000 comparisons (limit 5.5%)
+    2259 review tasks 36 runs 1/1 mean 0.00 full swapped shift 0.000 lost env 0.00: C1 (better or worse with no margin) is above the limit also in the second run: 12.06% of 100000 comparisons (limit 5.5%)
+    2268 known tasks 20 runs 1/1 mean 0.47 two twosizes shift 0.000 lost env 0.00 q 0.470: the known shape: better or worse with no margin in 13.39% of 10000 comparisons (limit 8.0%)
+    1283 shifted tasks 100 runs 4/4 mean 0.30 mixed shifted shift 0.050 lost env 0.00: with 1068 tasks the change is found in 96.20%, want 70% to 90%
+    1285 shifted tasks 100 runs 4/4 mean 0.50 mixed shifted shift 0.050 lost env 0.00: with 1021 tasks the change is found in 93.00%, want 70% to 90%
+
+noexact: no exact test. 7 tests fail:
+  TestCompareReport TestVerdict TestGrid TestExchangeTestMustConfirmTheInterval
+  TestExchangeTestMustConfirmTheIntervalForScoresThatAreNot0Or1
+  TestExchangeTestWithOneTaskThatHasManyRuns TestExchangeTestWithACommonStepThatIsTooSmall
+  The lines of the simulation tests:
+    2227 review tasks 11 runs 1/1 mean 0.00 full swapped shift 0.000 lost env 0.00: C1 (better or worse with no margin) is above the limit also in the second run: 6.53% of 100000 comparisons (limit 5.5%)
+    2228 review tasks 16 runs 1/1 mean 0.00 full swapped shift 0.000 lost env 0.00: C1 (better or worse with no margin) is above the limit also in the second run: 7.60% of 100000 comparisons (limit 5.5%)
+    2229 review tasks 19 runs 1/1 mean 0.00 full swapped shift 0.000 lost env 0.00: C1 (better or worse with no margin) is above the limit also in the second run: 6.46% of 100000 comparisons (limit 5.5%)
+    2230 review tasks 24 runs 1/1 mean 0.00 full swapped shift 0.000 lost env 0.00: C1 (better or worse with no margin) is above the limit also in the second run: 6.40% of 100000 comparisons (limit 5.5%)
+    2231 review tasks 31 runs 1/1 mean 0.00 full swapped shift 0.000 lost env 0.00: C1 (better or worse with no margin) is above the limit also in the second run: 7.13% of 100000 comparisons (limit 5.5%)
+    2236 review tasks 11 runs 1/10 mean 0.00 full swapped shift 0.000 lost env 0.00: C1 (better or worse with no margin) is above the limit also in the second run: 6.44% of 100000 comparisons (limit 5.5%)
+    2257 review tasks 24 runs 1/1 mean 0.00 full swapped shift 0.000 lost env 0.00: C1 (better or worse with no margin) is above the limit also in the second run: 6.51% of 100000 comparisons (limit 5.5%)
+    2258 review tasks 31 runs 1/1 mean 0.00 full swapped shift 0.000 lost env 0.00: C1 (better or worse with no margin) is above the limit also in the second run: 7.11% of 100000 comparisons (limit 5.5%)
+    2259 review tasks 36 runs 1/1 mean 0.00 full swapped shift 0.000 lost env 0.00: C1 (better or worse with no margin) is above the limit also in the second run: 6.50% of 100000 comparisons (limit 5.5%)
+
+Part 2: the checks on real data (first data set: tau2-bench, third data set: terminal-bench-2)
+The four rates of an invariant line: better or worse before the rule for lost runs, the final verdict,
+the interval alone, and the simple interval with the multiplier 1.96.
+
+runs (each pair of runs is a unit), tau2-bench
+  pairs.py: 65 of 65 pairs have a number or a verdict that is different from second.py
+  invariant.py: all comparisons of a version against itself 3.24% 2.56% 4.28% 5.41% inside the limit of 6.0%
+  invariant.py: all comparisons of a real pair, exchanged 12.57% 8.35% 14.56% 5.29% ABOVE the limit of 6.0%
+  TestRealData: no result. The test was stopped after 10 minutes (first data set) and 6 minutes
+  (third data set), because the exact test is slow with 4 times the units.
+
+runs (each pair of runs is a unit), terminal-bench-2
+  pairs.py: 21 of 21 pairs have a number or a verdict that is different from second.py
+  invariant.py: all comparisons of a version against itself 2.80% 1.00% 3.44% 5.09% inside the limit of 6.0%
+  invariant.py: all comparisons of a real pair, exchanged 17.85% 6.14% 19.18% 5.10% ABOVE the limit of 6.0%
+  TestRealData: no result. The test was stopped after 10 minutes (first data set) and 6 minutes
+  (third data set), because the exact test is slow with 4 times the units.
+
+narrow (a narrower interval, with the multiplier 1.645), tau2-bench
+  pairs.py: 65 of 65 pairs have a number or a verdict that is different from second.py
+  invariant.py: all comparisons of a version against itself 3.32% 2.62% 4.92% 5.41% inside the limit of 6.0%
+  invariant.py: all comparisons of a real pair, exchanged 4.09% 2.55% 5.75% 5.29% inside the limit of 6.0%
+  TestRealData fails. Cells above the limit: C1 exchanged 0, C1 moved 65, C2 106.
+    C1, the versions exchanged: 260 cells, highest rate 5.42% (gpt-5-5_sierra_2026-05-05 -> inkling_sierra_2026-08-04, 400 tasks)
+    C1, the differences moved: 260 cells, highest rate 9.07% (glm-5-2_sierra_2026-08-04 -> gpt-5-6-sol_sierra_2026-08-04, 400 tasks)
+    C2, draws of the real pair: 195 cells, highest rate 9.51% (inkling_sierra_2026-08-04 -> qwen3-8-max_sierra_2026-08-04, 400 tasks)
+    C5: 39 pairs with a difference of 5 points or more. The change is found in 83.32% to 94.51%. Below 70%: 0 pairs. Above 90%: 17 pairs (information: the number is careful).
+
+narrow (a narrower interval, with the multiplier 1.645), terminal-bench-2
+  pairs.py: 21 of 21 pairs have a number or a verdict that is different from second.py
+  invariant.py: all comparisons of a version against itself 3.66% 0.67% 3.79% 5.09% inside the limit of 6.0%
+  invariant.py: all comparisons of a real pair, exchanged 4.34% 0.97% 5.73% 5.10% inside the limit of 6.0%
+  TestRealData fails. Cells above the limit: C1 exchanged 0, C1 moved 21, C2 38.
+    C1, the versions exchanged: 84 cells, highest rate 5.62% (Terminus2__GLM-4.7 -> Terminus2__Kimi-k2.5, 400 tasks)
+    C1, the differences moved: 84 cells, highest rate 8.81% (Terminus2__Claude-Opus-4.6 -> Terminus2__DeepSeek-V3.2, 400 tasks)
+    C2, draws of the real pair: 63 cells, highest rate 9.41% (Terminus2__GLM-4.7 -> Terminus2__GPT-5.3-Codex, 400 tasks)
+    C5: 17 pairs with a difference of 5 points or more. The change is found in 87.44% to 94.32%. Below 70%: 0 pairs. Above 90%: 15 pairs (information: the number is careful).
+
+nopairing (no pairing by task), tau2-bench
+  pairs.py: 65 of 65 pairs have a number or a verdict that is different from second.py
+  invariant.py: all comparisons of a version against itself 0.05% 0.04% 0.05% 5.41% inside the limit of 6.0%
+  invariant.py: all comparisons of a real pair, exchanged 0.50% 0.34% 0.50% 5.29% inside the limit of 6.0%
+  TestRealData fails. Cells above the limit: C1 exchanged 0, C1 moved 54, C2 0.
+    C1, the versions exchanged: 260 cells, highest rate 2.54% (inkling_sierra_2026-08-04 -> qwen3-8-max_sierra_2026-08-04, 400 tasks)
+    C1, the differences moved: 260 cells, highest rate 9.67% (inkling_sierra_2026-08-04 -> qwen3-8-max_sierra_2026-08-04, 400 tasks)
+    C2, draws of the real pair: 195 cells, highest rate 1.12% (inkling_sierra_2026-08-04 -> qwen3-8-max_sierra_2026-08-04, 400 tasks)
+    C5: 39 pairs with a difference of 5 points or more. The change is found in 86.73% to 96.78%. Below 70%: 0 pairs. Above 90%: 34 pairs (information: the number is careful).
+
+nopairing (no pairing by task), terminal-bench-2
+  pairs.py: 21 of 21 pairs have a number or a verdict that is different from second.py
+  invariant.py: all comparisons of a version against itself 0.00% 0.00% 0.00% 5.09% inside the limit of 6.0%
+  invariant.py: all comparisons of a real pair, exchanged 0.30% 0.08% 0.30% 5.10% inside the limit of 6.0%
+  TestRealData fails. Cells above the limit: C1 exchanged 0, C1 moved 18, C2 0.
+    C1, the versions exchanged: 84 cells, highest rate 1.88% (Terminus2__Claude-Opus-4.6 -> Terminus2__GLM-4.7, 400 tasks)
+    C1, the differences moved: 84 cells, highest rate 9.43% (Terminus2__Claude-Opus-4.6 -> Terminus2__GLM-4.7, 400 tasks)
+    C2, draws of the real pair: 63 cells, highest rate 0.55% (Terminus2__Claude-Opus-4.6 -> Terminus2__GLM-4.7, 50 tasks)
+    C5: 17 pairs with a difference of 5 points or more. The change is found in 87.54% to 97.96%. Below 70%: 0 pairs. Above 90%: 15 pairs (information: the number is careful).
+
+noexact (no exact test), tau2-bench
+  pairs.py: 0 of 65 pairs have a number or a verdict that is different from second.py
+  invariant.py: all comparisons of a version against itself 1.94% 1.52% 1.94% 5.41% inside the limit of 6.0%
+  invariant.py: all comparisons of a real pair, exchanged 2.38% 1.54% 2.38% 5.29% inside the limit of 6.0%
+  TestRealData passes. Cells above the limit: C1 exchanged 0, C1 moved 0, C2 0.
+    C1, the versions exchanged: 260 cells, highest rate 5.10% (claude-opus-5_sierra_2026-08-04 -> inkling_sierra_2026-08-04, 400 tasks)
+    C1, the differences moved: 260 cells, highest rate 5.13% (claude-fable-5_sierra_2026-08-04 -> inkling_sierra_2026-08-04, 400 tasks)
+    C2, draws of the real pair: 195 cells, highest rate 4.86% (grok-4-5_sierra_2026-08-04 -> inkling_sierra_2026-08-04, 400 tasks)
+    C5: 39 pairs with a difference of 5 points or more. The change is found in 81.87% to 87.18%. Below 70%: 0 pairs. Above 90%: 0 pairs (information: the number is careful).
+
+noexact (no exact test), terminal-bench-2
+  pairs.py: 0 of 21 pairs have a number or a verdict that is different from second.py
+  invariant.py: all comparisons of a version against itself 1.30% 0.10% 1.30% 5.09% inside the limit of 6.0%
+  invariant.py: all comparisons of a real pair, exchanged 2.41% 0.58% 2.41% 5.10% inside the limit of 6.0%
+  TestRealData passes. Cells above the limit: C1 exchanged 0, C1 moved 0, C2 0.
+    C1, the versions exchanged: 84 cells, highest rate 5.01% (Terminus2__GPT-5.3-Codex -> Terminus2__Kimi-k2.5, 400 tasks)
+    C1, the differences moved: 84 cells, highest rate 4.35% (Terminus2__GLM-4.7 -> Terminus2__Minimax-m2.5, 400 tasks)
+    C2, draws of the real pair: 63 cells, highest rate 4.79% (Terminus2__Claude-Opus-4.6 -> Terminus2__DeepSeek-V3.2, 400 tasks)
+    C5: 17 pairs with a difference of 5 points or more. The change is found in 82.94% to 86.80%. Below 70%: 0 pairs. Above 90%: 0 pairs (information: the number is careful).
+
+Part 3: the grid of the simulation with the narrower interval
+
+The full grid. The run was stopped by hand when the first 1018 of the 2,277 cells were complete (the cells 0 to 1017).
+These are the 700 main cells of C1 (the cells 0 to 699), and 318 cells with a shift of 0.025, where C3 is not checked.
+  C1 is above the limit also in the second run: 0 cells
+  C2 is above the limit also in the second run: 62 cells, 5.96% to 9.77% of 100000 comparisons (limit 5.5%)
+
+The 70 cells with 100 tasks and a shift of 0.05, which is the margin of the simulation. The test of the copy
+selects these cells. Each cell has the seed of its place in the full grid.
+  C2 is above the limit also in the second run: 26 cells, 5.84% to 9.13% of 100000 comparisons (limit 5.5%)
+  C3 is above the limit also in the second run: 0 cells
+  The highest rate of not different in the first run (10000 comparisons): 0.00% (limit 3.2%)
+
+The 70 cells with 400 tasks and a shift of 0.05, which is the margin of the simulation. The test of the copy
+selects these cells. Each cell has the seed of its place in the full grid.
+  C2 is above the limit also in the second run: 66 cells, 6.33% to 9.98% of 100000 comparisons (limit 5.5%)
+  C3 is above the limit also in the second run: 1 cells, 3.28% to 3.28% of 100000 comparisons (limit 2.9%)
+  The highest rate of not different in the first run (10000 comparisons): 3.50% (limit 3.2%)
