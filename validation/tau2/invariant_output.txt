@@ -1,0 +1,95 @@
+The invariant on real results: tau2-bench. The mean difference is 0 by construction. 5000 comparisons in each line.
+Columns: agentab says better or worse before the rule for lost runs (the limit is for this number), the final
+verdict of agentab is better or worse, the interval does not hold 0, and a normal multiplier reports a difference.
+
+A version against itself
+                                                                                        tasks  runs    lost    before   verdict  interval    normal
+  claude-fable-5_sierra_2026-08-04                                                         97     4      53     1.16%     0.00%     1.16%     5.34%
+  claude-opus-4-6_sierra_2026-05-05                                                        97     4       0     1.84%     1.84%     1.84%     4.58%
+  claude-opus-4-7_sierra_2026-05-05                                                        97     4       0     1.86%     1.86%     1.86%     5.42%
+  claude-opus-4-8_sierra_2026-08-04                                                        97     4       0     1.68%     1.68%     1.68%     5.98%
+  claude-opus-5_sierra_2026-08-04                                                          97     4       0     2.46%     2.46%     2.46%     5.30%
+  gemini-2-5-pro_sierra_2026-05-05                                                         97     4       4     1.64%     0.38%     1.64%     5.40%
+  gemini-3-1-pro-preview_sierra_2026-05-05                                                 97     4       2     2.12%     1.54%     2.12%     5.16%
+  glm-5-2_sierra_2026-08-04                                                                97     4       0     2.32%     2.32%     2.32%     5.48%
+  gpt-5-5_sierra_2026-05-05                                                                97     4       2     1.34%     0.76%     1.34%     5.08%
+  gpt-5-6-sol_sierra_2026-08-04                                                            97     4      41     2.66%     0.00%     2.66%     5.84%
+  grok-4-1-fast_sierra_2026-05-05                                                          97     4       1     0.70%     0.48%     0.70%     4.64%
+  grok-4-2_sierra_2026-05-05                                                               97     4       1     1.24%     0.90%     1.24%     5.10%
+  grok-4-5_sierra_2026-08-04                                                               97     4       0     1.70%     1.70%     1.70%     5.68%
+  grok-4-fast_sierra_2026-05-05                                                            97     4       0     1.18%     1.18%     1.18%     4.72%
+  inkling_sierra_2026-08-04                                                                97     4       0     1.44%     1.44%     1.44%     6.04%
+  kimi-k3_sierra_2026-08-04                                                                97     4       0     2.72%     2.72%     2.72%     5.86%
+  qwen3-8-max_sierra_2026-08-04                                                            97     4       0     2.44%     2.44%     2.44%     5.36%
+  all comparisons of a version against itself                                                                   1.79%     1.39%     1.79%     5.35%  inside the limit of 6.0%
+  (17 lines, 85000 comparisons. The exact test did not confirm 0 of the 1525 intervals that do not hold 0.)
+
+A real pair, exchanged
+                                                                                        tasks  runs    lost    before   verdict  interval    normal
+  claude-fable-5_sierra_2026-08-04 and claude-opus-4-7_sierra_2026-05-05                   97   4/4    53/0     1.82%     0.00%     1.82%     4.94%
+  claude-fable-5_sierra_2026-08-04 and claude-opus-4-8_sierra_2026-08-04                   97   4/4    53/0     2.00%     0.00%     2.00%     5.20%
+  claude-fable-5_sierra_2026-08-04 and claude-opus-5_sierra_2026-08-04                     97   4/4    53/0     2.54%     0.02%     2.54%     5.14%
+  claude-fable-5_sierra_2026-08-04 and glm-5-2_sierra_2026-08-04                           97   4/4    53/0     1.48%     0.00%     1.48%     3.82%
+  claude-fable-5_sierra_2026-08-04 and gpt-5-5_sierra_2026-05-05                           97   4/4    53/2     2.40%     0.00%     2.40%     5.38%
+  claude-fable-5_sierra_2026-08-04 and gpt-5-6-sol_sierra_2026-08-04                       97   4/4   53/41     2.56%     0.00%     2.56%     5.48%
+  claude-fable-5_sierra_2026-08-04 and grok-4-5_sierra_2026-08-04                          97   4/4    53/0     2.78%     0.00%     2.78%     5.42%
+  claude-fable-5_sierra_2026-08-04 and inkling_sierra_2026-08-04                           97   4/4    53/0     3.20%     0.02%     3.20%     4.62%
+  claude-fable-5_sierra_2026-08-04 and kimi-k3_sierra_2026-08-04                           97   4/4    53/0     2.40%     0.00%     2.40%     4.98%
+  claude-fable-5_sierra_2026-08-04 and qwen3-8-max_sierra_2026-08-04                       97   4/4    53/0     2.90%     0.00%     2.90%     5.38%
+  claude-opus-4-7_sierra_2026-05-05 and claude-opus-4-8_sierra_2026-08-04                  97   4/4     0/0     1.00%     1.00%     1.00%     6.66%
+  claude-opus-4-7_sierra_2026-05-05 and claude-opus-5_sierra_2026-08-04                    97   4/4     0/0     3.28%     3.28%     3.28%     4.38%
+  claude-opus-4-7_sierra_2026-05-05 and glm-5-2_sierra_2026-08-04                          97   4/4     0/0     0.64%     0.64%     0.64%     4.86%
+  claude-opus-4-7_sierra_2026-05-05 and gpt-5-5_sierra_2026-05-05                          97   4/4     0/2     2.40%     1.74%     2.40%     5.16%
+  claude-opus-4-7_sierra_2026-05-05 and gpt-5-6-sol_sierra_2026-08-04                      97   4/4    0/41     2.80%     0.00%     2.80%     5.06%
+  claude-opus-4-7_sierra_2026-05-05 and grok-4-5_sierra_2026-08-04                         97   4/4     0/0     2.42%     2.42%     2.42%     5.28%
+  claude-opus-4-7_sierra_2026-05-05 and inkling_sierra_2026-08-04                          97   4/4     0/0     2.94%     2.94%     2.94%     5.50%
+  claude-opus-4-7_sierra_2026-05-05 and kimi-k3_sierra_2026-08-04                          97   4/4     0/0     2.12%     2.12%     2.12%     4.36%
+  claude-opus-4-7_sierra_2026-05-05 and qwen3-8-max_sierra_2026-08-04                      97   4/4     0/0     2.84%     2.84%     2.84%     5.70%
+  claude-opus-4-8_sierra_2026-08-04 and claude-opus-5_sierra_2026-08-04                    97   4/4     0/0     3.04%     3.04%     3.04%     5.64%
+  claude-opus-4-8_sierra_2026-08-04 and glm-5-2_sierra_2026-08-04                          97   4/4     0/0     1.70%     1.70%     1.70%     4.72%
+  claude-opus-4-8_sierra_2026-08-04 and gpt-5-5_sierra_2026-05-05                          97   4/4     0/2     2.38%     2.06%     2.38%     4.76%
+  claude-opus-4-8_sierra_2026-08-04 and gpt-5-6-sol_sierra_2026-08-04                      97   4/4    0/41     3.32%     0.00%     3.32%     5.14%
+  claude-opus-4-8_sierra_2026-08-04 and grok-4-5_sierra_2026-08-04                         97   4/4     0/0     2.10%     2.10%     2.10%     4.48%
+  claude-opus-4-8_sierra_2026-08-04 and inkling_sierra_2026-08-04                          97   4/4     0/0     3.38%     3.38%     3.38%     6.18%
+  claude-opus-4-8_sierra_2026-08-04 and kimi-k3_sierra_2026-08-04                          97   4/4     0/0     1.94%     1.94%     1.94%     4.54%
+  claude-opus-4-8_sierra_2026-08-04 and qwen3-8-max_sierra_2026-08-04                      97   4/4     0/0     3.22%     3.22%     3.22%     6.12%
+  claude-opus-5_sierra_2026-08-04 and glm-5-2_sierra_2026-08-04                            97   4/4     0/0     2.74%     2.74%     2.74%     4.82%
+  claude-opus-5_sierra_2026-08-04 and gpt-5-5_sierra_2026-05-05                            97   4/4     0/2     2.86%     2.18%     2.86%     5.86%
+  claude-opus-5_sierra_2026-08-04 and gpt-5-6-sol_sierra_2026-08-04                        97   4/4    0/41     2.54%     0.02%     2.54%     5.06%
+  claude-opus-5_sierra_2026-08-04 and grok-4-5_sierra_2026-08-04                           97   4/4     0/0     2.32%     2.32%     2.32%     4.78%
+  claude-opus-5_sierra_2026-08-04 and inkling_sierra_2026-08-04                            97   4/4     0/0     4.12%     4.12%     4.12%     5.14%
+  claude-opus-5_sierra_2026-08-04 and kimi-k3_sierra_2026-08-04                            97   4/4     0/0     3.36%     3.36%     3.36%     6.22%
+  claude-opus-5_sierra_2026-08-04 and qwen3-8-max_sierra_2026-08-04                        97   4/4     0/0     2.12%     2.12%     2.12%     4.94%
+  glm-5-2_sierra_2026-08-04 and gpt-5-5_sierra_2026-05-05                                  97   4/4     0/2     2.20%     1.74%     2.20%     4.58%
+  glm-5-2_sierra_2026-08-04 and gpt-5-6-sol_sierra_2026-08-04                              97   4/4    0/41     3.68%     0.00%     3.68%     5.78%
+  glm-5-2_sierra_2026-08-04 and grok-4-5_sierra_2026-08-04                                 97   4/4     0/0     3.48%     3.48%     3.48%     6.12%
+  glm-5-2_sierra_2026-08-04 and inkling_sierra_2026-08-04                                  97   4/4     0/0     2.34%     2.34%     2.34%     5.18%
+  glm-5-2_sierra_2026-08-04 and kimi-k3_sierra_2026-08-04                                  97   4/4     0/0     2.58%     2.58%     2.58%     5.38%
+  glm-5-2_sierra_2026-08-04 and qwen3-8-max_sierra_2026-08-04                              97   4/4     0/0     2.74%     2.74%     2.74%     5.16%
+  gpt-5-5_sierra_2026-05-05 and gpt-5-6-sol_sierra_2026-08-04                              97   4/4    2/41     1.48%     0.02%     1.48%     5.54%
+  gpt-5-5_sierra_2026-05-05 and grok-4-5_sierra_2026-08-04                                 97   4/4     2/0     1.46%     1.18%     1.46%     5.06%
+  gpt-5-5_sierra_2026-05-05 and inkling_sierra_2026-08-04                                  97   4/4     2/0     3.22%     2.78%     3.22%     5.24%
+  gpt-5-5_sierra_2026-05-05 and kimi-k3_sierra_2026-08-04                                  97   4/4     2/0     2.04%     1.54%     2.04%     4.74%
+  gpt-5-5_sierra_2026-05-05 and qwen3-8-max_sierra_2026-08-04                              97   4/4     2/0     2.24%     1.84%     2.24%     5.44%
+  gpt-5-6-sol_sierra_2026-08-04 and grok-4-5_sierra_2026-08-04                             97   4/4    41/0     2.16%     0.00%     2.16%     6.06%
+  gpt-5-6-sol_sierra_2026-08-04 and inkling_sierra_2026-08-04                              97   4/4    41/0     3.66%     0.08%     3.66%     4.88%
+  gpt-5-6-sol_sierra_2026-08-04 and kimi-k3_sierra_2026-08-04                              97   4/4    41/0     2.56%     0.00%     2.56%     5.60%
+  gpt-5-6-sol_sierra_2026-08-04 and qwen3-8-max_sierra_2026-08-04                          97   4/4    41/0     1.88%     0.00%     1.88%     4.88%
+  grok-4-5_sierra_2026-08-04 and inkling_sierra_2026-08-04                                 97   4/4     0/0     3.68%     3.68%     3.68%     5.06%
+  grok-4-5_sierra_2026-08-04 and kimi-k3_sierra_2026-08-04                                 97   4/4     0/0     2.32%     2.32%     2.32%     5.42%
+  grok-4-5_sierra_2026-08-04 and qwen3-8-max_sierra_2026-08-04                             97   4/4     0/0     2.56%     2.56%     2.56%     5.34%
+  inkling_sierra_2026-08-04 and kimi-k3_sierra_2026-08-04                                  97   4/4     0/0     2.42%     2.42%     2.42%     5.16%
+  inkling_sierra_2026-08-04 and qwen3-8-max_sierra_2026-08-04                              97   4/4     0/0     3.20%     3.20%     3.20%     4.48%
+  kimi-k3_sierra_2026-08-04 and qwen3-8-max_sierra_2026-08-04                              97   4/4     0/0     2.82%     2.82%     2.82%     5.74%
+  gemini-2-5-pro_sierra_2026-05-05 and gemini-3-1-pro-preview_sierra_2026-05-05            97   4/4     4/2     2.16%     0.86%     2.16%     5.50%
+  gemini-2-5-pro_sierra_2026-05-05 and grok-4-1-fast_sierra_2026-05-05                     97   4/4     4/1     0.70%     0.16%     0.70%     5.36%
+  gemini-2-5-pro_sierra_2026-05-05 and grok-4-2_sierra_2026-05-05                          97   4/4     4/1     0.64%     0.16%     0.64%     5.80%
+  gemini-2-5-pro_sierra_2026-05-05 and grok-4-fast_sierra_2026-05-05                       97   4/4     4/0     0.46%     0.22%     0.46%     5.40%
+  gemini-3-1-pro-preview_sierra_2026-05-05 and grok-4-1-fast_sierra_2026-05-05             97   4/4     2/1     2.28%     1.36%     2.28%     5.42%
+  gemini-3-1-pro-preview_sierra_2026-05-05 and grok-4-2_sierra_2026-05-05                  97   4/4     2/1     1.64%     1.46%     1.64%     6.16%
+  gemini-3-1-pro-preview_sierra_2026-05-05 and grok-4-fast_sierra_2026-05-05               97   4/4     2/0     2.40%     1.72%     2.40%     5.58%
+  grok-4-1-fast_sierra_2026-05-05 and grok-4-2_sierra_2026-05-05                           97   4/4     1/1     1.08%     0.64%     1.08%     6.78%
+  grok-4-1-fast_sierra_2026-05-05 and grok-4-fast_sierra_2026-05-05                        97   4/4     1/0     0.66%     0.66%     0.66%     5.38%
+  grok-4-2_sierra_2026-05-05 and grok-4-fast_sierra_2026-05-05                             97   4/4     1/0     1.08%     0.64%     1.08%     4.54%
+  all comparisons of a real pair, exchanged                                                                     2.36%     1.48%     2.36%     5.27%  inside the limit of 6.0%
+  (65 lines, 325000 comparisons. The exact test did not confirm 0 of the 7674 intervals that do not hold 0.)

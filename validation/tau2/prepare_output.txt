@@ -1,0 +1,2 @@
+Versions: 17. Tasks of the data set: 97. Groups of versions that ran in the same conditions: 11, 5, 1.
+  Each version has an entry for each task.

@@ -1,0 +1,108 @@
+Part 1. tau2-bench: `agentab compare` against the second implementation (second.py), 65 pairs
+  Each pair as a user gives it: all tasks, all runs, lost runs included. Differences and intervals in points.
+  baseline -> candidate                                                        tasks    diff  st.err 95% interval     verdict (cause)                margin 5      against second.py
+  claude-fable-5_sierra_2026-08-04 -> claude-opus-4-7_sierra_2026-05-05           88    -4.3    3.21 -11.4 to +3.2    not known (interval_holds_0)   not known     the same
+  claude-fable-5_sierra_2026-08-04 -> claude-opus-4-8_sierra_2026-08-04           88    -4.3    3.24 -11.4 to +3.3    not known (interval_holds_0)   not known     the same
+  claude-fable-5_sierra_2026-08-04 -> claude-opus-5_sierra_2026-08-04             88    +4.8    4.12 -4.1 to +13.4    not known (interval_holds_0)   not known     the same
+  claude-fable-5_sierra_2026-08-04 -> glm-5-2_sierra_2026-08-04                   88    -6.5    3.06 -13.4 to +0.8    not known (interval_holds_0)   not known     the same
+  claude-fable-5_sierra_2026-08-04 -> gpt-5-5_sierra_2026-05-05                   88    +1.0    4.07 -7.7 to +9.7     not known (interval_holds_0)   not known     the same
+  claude-fable-5_sierra_2026-08-04 -> gpt-5-6-sol_sierra_2026-08-04               87    +2.3    4.14 -6.6 to +11.0    not known (interval_holds_0)   not known     the same
+  claude-fable-5_sierra_2026-08-04 -> grok-4-5_sierra_2026-08-04                  88    +2.6    4.12 -6.3 to +11.2    not known (interval_holds_0)   not known     the same
+  claude-fable-5_sierra_2026-08-04 -> inkling_sierra_2026-08-04                   88   -17.9    4.24 -26.1 to -8.2    worse                          worse         the same
+  claude-fable-5_sierra_2026-08-04 -> kimi-k3_sierra_2026-08-04                   88    -7.7    4.05 -16.0 to +1.3    not known (interval_holds_0)   not known     the same
+  claude-fable-5_sierra_2026-08-04 -> qwen3-8-max_sierra_2026-08-04               88   +11.4    3.79 +2.7 to +19.1    not known (lost_runs)          not known     the same
+  claude-opus-4-7_sierra_2026-05-05 -> claude-opus-4-8_sierra_2026-08-04          97    -0.5    2.10 -6.0 to +5.0     not known (interval_holds_0)   not known     the same
+  claude-opus-4-7_sierra_2026-05-05 -> claude-opus-5_sierra_2026-08-04            97    +8.5    4.13 -0.5 to +16.8    not known (interval_holds_0)   not known     the same
+  claude-opus-4-7_sierra_2026-05-05 -> glm-5-2_sierra_2026-08-04                  97    -3.1    2.21 -8.6 to +2.7     not known (interval_holds_0)   not known     the same
+  claude-opus-4-7_sierra_2026-05-05 -> gpt-5-5_sierra_2026-05-05                  97    +4.3    3.34 -3.2 to +11.5    not known (interval_holds_0)   not known     the same
+  claude-opus-4-7_sierra_2026-05-05 -> gpt-5-6-sol_sierra_2026-08-04              96    +6.4    3.78 -1.9 to +14.3    not known (interval_holds_0)   not known     the same
+  claude-opus-4-7_sierra_2026-05-05 -> grok-4-5_sierra_2026-08-04                 97    +7.7    3.28 +0.2 to +14.7    better                         better        the same
+  claude-opus-4-7_sierra_2026-05-05 -> inkling_sierra_2026-08-04                  97   -15.2    3.75 -22.6 to -6.6    worse                          worse         the same
+  claude-opus-4-7_sierra_2026-05-05 -> kimi-k3_sierra_2026-08-04                  97    -3.1    3.30 -10.2 to +4.3    not known (interval_holds_0)   not known     the same
+  claude-opus-4-7_sierra_2026-05-05 -> qwen3-8-max_sierra_2026-08-04              97   +14.9    3.33 +7.0 to +21.7    better                         better        the same
+  claude-opus-4-8_sierra_2026-08-04 -> claude-opus-5_sierra_2026-08-04            97    +9.0    4.03 +0.2 to +17.2    better                         better        the same
+  claude-opus-4-8_sierra_2026-08-04 -> glm-5-2_sierra_2026-08-04                  97    -2.6    2.73 -8.9 to +3.9     not known (interval_holds_0)   not known     the same
+  claude-opus-4-8_sierra_2026-08-04 -> gpt-5-5_sierra_2026-05-05                  97    +4.8    3.64 -3.2 to +12.4    not known (interval_holds_0)   not known     the same
+  claude-opus-4-8_sierra_2026-08-04 -> gpt-5-6-sol_sierra_2026-08-04              96    +6.9    3.91 -1.6 to +15.0    not known (interval_holds_0)   not known     the same
+  claude-opus-4-8_sierra_2026-08-04 -> grok-4-5_sierra_2026-08-04                 97    +8.2    3.47 +0.4 to +15.5    better                         better        the same
+  claude-opus-4-8_sierra_2026-08-04 -> inkling_sierra_2026-08-04                  97   -14.7    3.57 -21.8 to -6.4    worse                          worse         the same
+  claude-opus-4-8_sierra_2026-08-04 -> kimi-k3_sierra_2026-08-04                  97    -2.6    3.50 -10.1 to +5.1    not known (interval_holds_0)   not known     the same
+  claude-opus-4-8_sierra_2026-08-04 -> qwen3-8-max_sierra_2026-08-04              97   +15.5    3.94 +6.5 to +23.2    better                         better        the same
+  claude-opus-5_sierra_2026-08-04 -> glm-5-2_sierra_2026-08-04                    97   -11.6    4.10 -19.7 to -2.6    worse                          worse         the same
+  claude-opus-5_sierra_2026-08-04 -> gpt-5-5_sierra_2026-05-05                    97    -4.2    3.68 -11.9 to +3.8    not known (interval_holds_0)   not known     the same
+  claude-opus-5_sierra_2026-08-04 -> gpt-5-6-sol_sierra_2026-08-04                96    -2.2    3.91 -10.4 to +6.2    not known (interval_holds_0)   not known     the same
+  claude-opus-5_sierra_2026-08-04 -> grok-4-5_sierra_2026-08-04                   97    -0.8    3.45 -8.2 to +6.8     not known (interval_holds_0)   not known     the same
+  claude-opus-5_sierra_2026-08-04 -> inkling_sierra_2026-08-04                    97   -23.7    4.31 -31.8 to -13.8   worse                          worse         the same
+  claude-opus-5_sierra_2026-08-04 -> kimi-k3_sierra_2026-08-04                    97   -11.6    3.70 -19.1 to -3.2    worse                          worse         the same
+  claude-opus-5_sierra_2026-08-04 -> qwen3-8-max_sierra_2026-08-04                97    +6.4    3.60 -1.6 to +13.9    not known (interval_holds_0)   not known     the same
+  glm-5-2_sierra_2026-08-04 -> gpt-5-5_sierra_2026-05-05                          97    +7.4    3.60 -0.6 to +14.9    not known (interval_holds_0)   not known     the same
+  glm-5-2_sierra_2026-08-04 -> gpt-5-6-sol_sierra_2026-08-04                      96    +9.5    4.02 +0.7 to +17.6    not known (lost_runs)          not known     the same
+  glm-5-2_sierra_2026-08-04 -> grok-4-5_sierra_2026-08-04                         97   +10.8    3.51 +2.8 to +18.0    better                         better        the same
+  glm-5-2_sierra_2026-08-04 -> inkling_sierra_2026-08-04                          97   -12.1    3.54 -19.3 to -4.0    worse                          worse         the same
+  glm-5-2_sierra_2026-08-04 -> kimi-k3_sierra_2026-08-04                          97    +0.0    3.46 -7.5 to +7.5     not known (interval_holds_0)   not known     the same
+  glm-5-2_sierra_2026-08-04 -> qwen3-8-max_sierra_2026-08-04                      97   +18.0    3.71 +9.4 to +25.3    better                         better        the same
+  gpt-5-5_sierra_2026-05-05 -> gpt-5-6-sol_sierra_2026-08-04                      96    +2.1    2.75 -4.4 to +8.4     not known (interval_holds_0)   not known     the same
+  gpt-5-5_sierra_2026-05-05 -> grok-4-5_sierra_2026-08-04                         97    +3.4    2.63 -2.9 to +9.5     not known (interval_holds_0)   not known     the same
+  gpt-5-5_sierra_2026-05-05 -> inkling_sierra_2026-08-04                          97   -19.5    3.76 -26.8 to -10.7   worse                          worse         the same
+  gpt-5-5_sierra_2026-05-05 -> kimi-k3_sierra_2026-08-04                          97    -7.4    3.09 -14.1 to -0.2    not known (lost_runs)          not known     the same
+  gpt-5-5_sierra_2026-05-05 -> qwen3-8-max_sierra_2026-08-04                      97   +10.7    3.15 +3.2 to +17.3    better                         better        the same
+  gpt-5-6-sol_sierra_2026-08-04 -> grok-4-5_sierra_2026-08-04                     96    +1.4    3.03 -5.5 to +8.2     not known (interval_holds_0)   not known     the same
+  gpt-5-6-sol_sierra_2026-08-04 -> inkling_sierra_2026-08-04                      96   -21.8    4.32 -30.0 to -11.9   worse                          worse         the same
+  gpt-5-6-sol_sierra_2026-08-04 -> kimi-k3_sierra_2026-08-04                      96    -9.5    3.23 -16.4 to -2.0    not known (lost_runs)          not known     the same
+  gpt-5-6-sol_sierra_2026-08-04 -> qwen3-8-max_sierra_2026-08-04                  96    +8.7    3.33 +1.0 to +15.7    not known (lost_runs)          not known     the same
+  grok-4-5_sierra_2026-08-04 -> inkling_sierra_2026-08-04                         97   -22.9    4.19 -30.8 to -13.3   worse                          worse         the same
+  grok-4-5_sierra_2026-08-04 -> kimi-k3_sierra_2026-08-04                         97   -10.8    2.91 -17.1 to -3.8    worse                          worse         the same
+  grok-4-5_sierra_2026-08-04 -> qwen3-8-max_sierra_2026-08-04                     97    +7.2    3.30 -0.3 to +14.2    not known (interval_holds_0)   not known     the same
+  inkling_sierra_2026-08-04 -> kimi-k3_sierra_2026-08-04                          97   +12.1    3.50 +4.1 to +19.3    better                         better        the same
+  inkling_sierra_2026-08-04 -> qwen3-8-max_sierra_2026-08-04                      97   +30.2    4.29 +20.0 to +38.0   better                         better        the same
+  kimi-k3_sierra_2026-08-04 -> qwen3-8-max_sierra_2026-08-04                      97   +18.0    3.21 +10.2 to +24.5   better                         better        the same
+  gemini-2-5-pro_sierra_2026-05-05 -> gemini-3-1-pro-preview_sierra_2026-05-05    97    +9.6    3.04 +2.4 to +16.1    better                         better        the same
+  gemini-2-5-pro_sierra_2026-05-05 -> grok-4-1-fast_sierra_2026-05-05             97    -0.4    2.28 -6.1 to +5.3     not known (interval_holds_0)   not known     the same
+  gemini-2-5-pro_sierra_2026-05-05 -> grok-4-2_sierra_2026-05-05                  97    +4.7    2.11 -1.0 to +10.0    not known (interval_holds_0)   not known     the same
+  gemini-2-5-pro_sierra_2026-05-05 -> grok-4-fast_sierra_2026-05-05               97    +1.4    1.88 -3.9 to +6.5     not known (interval_holds_0)   not known     the same
+  gemini-3-1-pro-preview_sierra_2026-05-05 -> grok-4-1-fast_sierra_2026-05-05     97   -10.1    3.08 -16.6 to -2.7    worse                          worse         the same
+  gemini-3-1-pro-preview_sierra_2026-05-05 -> grok-4-2_sierra_2026-05-05          97    -4.9    2.99 -11.5 to +2.1    not known (interval_holds_0)   not known     the same
+  gemini-3-1-pro-preview_sierra_2026-05-05 -> grok-4-fast_sierra_2026-05-05       97    -8.2    2.99 -14.7 to -1.1    worse                          worse         the same
+  grok-4-1-fast_sierra_2026-05-05 -> grok-4-2_sierra_2026-05-05                   97    +5.2    2.32 -0.8 to +10.7    not known (interval_holds_0)   not known     the same
+  grok-4-1-fast_sierra_2026-05-05 -> grok-4-fast_sierra_2026-05-05                97    +1.8    2.11 -3.8 to +7.2     not known (interval_holds_0)   not known     the same
+  grok-4-2_sierra_2026-05-05 -> grok-4-fast_sierra_2026-05-05                     97    -3.4    2.31 -9.0 to +2.5     not known (interval_holds_0)   not known     the same
+  Pairs: 65. Pairs with a number or a verdict that is different from second.py: 0.
+
+Part 2. Is the tool of use: the verdicts by the size of the measured difference
+  measured difference    pairs | no margin              | with a margin of 5 points
+                               | better or worse        | better or worse  not different  not known (causes)
+  below 5 points            26 | 0                      | 0                0              26 (interval_holds_0 26)
+  5 to 10 points            18 | 5                      | 5                0              13 (interval_holds_0 9, lost_runs 4)
+  10 points or more         21 | 20                     | 20               0              1 (lost_runs 1)
+  The line: 20 of the 21 pairs with 10 points or more get better or worse (95%). The line does not apply to this data set: a pair uses fewer than 100 tasks (the smallest number is 87). The number is given as information.
+  All pairs: better or worse for 25 of 65 with no margin.
+
+Part 3. Lost runs
+  Pairs with a lost run in a shared task: 37 of 65.
+  The verdict before the rule for lost runs is better or worse in 12 of them.
+  The rule changed the verdict to not known in 5 of these 12.
+    claude-fable-5_sierra_2026-08-04 -> qwen3-8-max_sierra_2026-08-04: better before the rule, 53 and 0 lost runs, the difference is +2.8 to +16.5 points with the lost runs counted
+    glm-5-2_sierra_2026-08-04 -> gpt-5-6-sol_sierra_2026-08-04: better before the rule, 0 and 41 lost runs, the difference is +5.4 to +16.0 points with the lost runs counted
+    gpt-5-5_sierra_2026-05-05 -> kimi-k3_sierra_2026-08-04: worse before the rule, 2 and 0 lost runs, the difference is -7.7 to -7.2 points with the lost runs counted
+    gpt-5-6-sol_sierra_2026-08-04 -> kimi-k3_sierra_2026-08-04: worse before the rule, 41 and 0 lost runs, the difference is -16.0 to -5.4 points with the lost runs counted
+    gpt-5-6-sol_sierra_2026-08-04 -> qwen3-8-max_sierra_2026-08-04: better before the rule, 41 and 0 lost runs, the difference is +2.1 to +12.6 points with the lost runs counted
+
+Part 4. Tasks that are not used
+  Pairs with a task that only one version has: 0 of 65.
+  Pairs with a shared task that has no run with a score in one version: 19 of 65 (the most in one pair: 10 tasks).
+
+Part 5. What is missing, for the pairs with the verdict not known (no margin)
+  The smallest change that the data can show, in points: 9.8 to 16.5 (median 13.2), 40 pairs.
+  The tasks necessary to show a change of 3 points (a margin of 3): 432 to 1457 (median 948), 40 pairs.
+
+Part 6. Each version against itself, with the same files on the two sides
+  The verdict is not known with the cause same_runs for 17 of 17 versions.
+
+Part 7. A pair with tasks that only one version has: a version with no line for its lost runs
+  claude-opus-4-7_sierra_2026-05-05 -> claude-fable-5_sierra_2026-08-04: 88 tasks used, 9 tasks only in the baseline, a warning for absent tasks, the same as second.py
+  claude-fable-5_sierra_2026-08-04 -> gpt-5-5_sierra_2026-05-05: 88 tasks used, 0 tasks only in the baseline, no warning for absent tasks, the same as second.py
+  claude-fable-5_sierra_2026-08-04 -> gpt-5-6-sol_sierra_2026-08-04: 87 tasks used, 1 tasks only in the baseline, no warning for absent tasks, the same as second.py
+  gemini-3-1-pro-preview_sierra_2026-05-05 -> gemini-2-5-pro_sierra_2026-05-05: 97 tasks used, 0 tasks only in the baseline, no warning for absent tasks, the same as second.py
+  gemini-2-5-pro_sierra_2026-05-05 -> gemini-3-1-pro-preview_sierra_2026-05-05: 97 tasks used, 0 tasks only in the baseline, no warning for absent tasks, the same as second.py
+  gemini-2-5-pro_sierra_2026-05-05 -> grok-4-1-fast_sierra_2026-05-05: 97 tasks used, 0 tasks only in the baseline, no warning for absent tasks, the same as second.py
+  gemini-2-5-pro_sierra_2026-05-05 -> grok-4-2_sierra_2026-05-05: 97 tasks used, 0 tasks only in the baseline, no warning for absent tasks, the same as second.py
