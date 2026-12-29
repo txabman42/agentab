@@ -79,7 +79,7 @@ The order of the commits shows steps 1 and 2 for a reader: the commit of the scr
 
 ### One command
 
-`make validate` runs `validation/validate.sh`: the three scripts of the first reference, and `checks.sh` of each data set. Each script compares its outputs with the recorded outputs. The command fails when an output is different, and when a check gives an exit code that is not 0. It is not a part of `make check`, because it needs the network for the first run and it takes about 45 minutes.
+`make validate` runs `validation/validate.sh`: the three scripts of the first reference, and `checks.sh` of each data set. Each script compares its outputs with the recorded outputs. The command fails when an output is different. It also fails when a check of `validation/checks/`, or `compare_check.py` of the first reference, gives an exit code that is not 0. The exit code of `noise_check.py` is not used: it is 1 today, because 3 versions are outside its limit against the reference script, and the recorded output has the reason. It is not a part of `make check`, because it needs the network for the first run and it takes about 45 minutes.
 
 ## Consequences
 

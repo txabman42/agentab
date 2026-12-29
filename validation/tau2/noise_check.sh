@@ -13,8 +13,9 @@ out="$here/out"
 mkdir -p "$data" "$out"
 sh "$here/fetch.sh" "$data"
 (cd "$root" && go build -trimpath -o "$out/agentab" ./cmd/agentab)
-# noise_check.py gives exit code 1 when a number is outside its limit. The recorded output shows
-# these numbers and the reason, so this script compares the outputs and does not stop here.
+# noise_check.py gives exit code 1 when a number is outside its limit. That is so today: 3 versions
+# are outside the limit against one_run_trap.py, and the recorded output shows these numbers and
+# the reason. So this script compares the outputs and does not use the exit code.
 python3 -I "$here/noise_check.py" "$data" "$out/agentab" "$out/plain" > "$out/noise_check_output.txt" || true
 if diff -q "$here/noise_check_output.txt" "$out/noise_check_output.txt" > /dev/null; then
   echo "same as the recorded output: noise_check_output.txt"

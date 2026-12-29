@@ -27,7 +27,7 @@ than 6.0%. The column "normal multiplier" is the rule of unit_check.py (the diff
 is more than 1.96 standard errors from 0) on the same data.
 
 The exit code is 1 if a number is outside its limit. compare_check.sh compares the
-output of this script with the recorded output.
+output of this script with the recorded output, and fails if the exit code is not 0.
 
 Usage: python3 -I compare_check.py FOLDER AGENTAB_BINARY WORK_FOLDER
 """

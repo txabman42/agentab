@@ -90,7 +90,7 @@ The limit is 6.0% over all comparisons of one type ([`docs/testing.md`](../docs/
 make validate
 ```
 
-It runs the three scripts above, and then `checks.sh` of each of the three data sets below. Each script compares its outputs with the recorded outputs. The command fails when an output is different, and when a check of `checks/` gives an exit code that is not 0 (a number is outside its limit). It needs Go, Python 3, and `curl`, and no other package. The first run needs the network and downloads about 9 MB. It takes about 45 minutes. It is not a part of `make check`.
+It runs the three scripts above, and then `checks.sh` of each of the three data sets below. Each script compares its outputs with the recorded outputs. The command fails when an output is different, and when a check of `checks/` or `tau2/compare_check.py` gives an exit code that is not 0 (a number is outside its limit). The exit code of `tau2/noise_check.py` is not used: it is 1 today, because 3 versions are outside its limit against the reference script, and the recorded output has the reason. It needs Go, Python 3, and `curl`, and no other package. The first run needs the network and downloads about 9 MB. It takes about 45 minutes. It is not a part of `make check`.
 
 ## `checks/`: all versions and all pairs of a data set
 
