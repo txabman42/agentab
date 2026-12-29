@@ -1,0 +1,29 @@
+terminal-bench-2: 21 pairs, 10000 comparisons in each cell. Rates in percent. A rate with * is from 100000 comparisons, after a first rate above the limit.
+exchanged and moved: better or worse with no difference on average, with [20 50 100 400] tasks (C1, limit 6.0%)
+misses: the interval does not hold the true difference, with [50 100 400] tasks (C2, limit 6.0%)
+necessary: the tasks that agentab gives for a change of the size of the difference, and how frequently the change is found with them (C5, 70% or more)
+Terminus2__Claude-Opus-4.6 -> Terminus2__DeepSeek-V3.2 | tasks 89 difference -23.4 | exchanged  1.03   2.62   3.52   4.54  | moved  0.27   1.16   2.38   4.09  | misses  3.35   3.84   4.79  | necessary    37 tasks, found  84.99
+Terminus2__Claude-Opus-4.6 -> Terminus2__GLM-4.7 | tasks 89 difference -29.5 | exchanged  1.27   2.92   3.78   4.69  | moved  0.08   1.03   2.24   3.83  | misses  2.97   3.63   4.48  | necessary    26 tasks, found  82.94
+Terminus2__Claude-Opus-4.6 -> Terminus2__GLM-5 | tasks 89 difference  -9.2 | exchanged  0.12   1.39   2.41   4.37  | moved  0.03   0.91   2.35   3.81  | misses  1.17   2.61   3.94  | necessary   132 tasks, found  83.13
+Terminus2__Claude-Opus-4.6 -> Terminus2__GPT-5.3-Codex | tasks 89 difference  +1.8 | exchanged  0.01   0.55   1.74   3.68  | moved  0.02   0.49   1.45   3.76  | misses  0.58   1.62   3.46  | necessary not checked: the difference is below 5 points
+Terminus2__Claude-Opus-4.6 -> Terminus2__Kimi-k2.5 | tasks 89 difference -19.6 | exchanged  0.46   2.20   3.23   4.65  | moved  0.13   0.90   2.17   3.87  | misses  2.23   3.45   4.45  | necessary    44 tasks, found  84.12
+Terminus2__Claude-Opus-4.6 -> Terminus2__Minimax-m2.5 | tasks 89 difference -20.3 | exchanged  0.64   1.93   3.69   4.26  | moved  0.04   1.25   2.34   4.10  | misses  2.64   3.42   4.14  | necessary    43 tasks, found  84.19
+Terminus2__DeepSeek-V3.2 -> Terminus2__GLM-4.7 | tasks 89 difference  -6.2 | exchanged  0.03   0.45   1.48   3.45  | moved  0.01   0.37   1.30   3.47  | misses  0.50   1.84   3.95  | necessary   194 tasks, found  85.47
+Terminus2__DeepSeek-V3.2 -> Terminus2__GLM-5 | tasks 89 difference +14.2 | exchanged  0.21   1.49   2.75   4.54  | moved  0.03   0.78   1.95   3.94  | misses  1.80   3.16   4.54  | necessary    64 tasks, found  86.80
+Terminus2__DeepSeek-V3.2 -> Terminus2__GPT-5.3-Codex | tasks 89 difference +25.2 | exchanged  0.70   2.50   3.72   4.43  | moved  0.04   0.98   2.25   3.95  | misses  2.82   3.53   4.77  | necessary    30 tasks, found  85.00
+Terminus2__DeepSeek-V3.2 -> Terminus2__Kimi-k2.5 | tasks 89 difference  +3.8 | exchanged  0.08   0.79   2.42   4.07  | moved  0.03   0.78   1.94   4.01  | misses  0.84   2.20   4.32  | necessary not checked: the difference is below 5 points
+Terminus2__DeepSeek-V3.2 -> Terminus2__Minimax-m2.5 | tasks 89 difference  +3.0 | exchanged  0.06   0.75   2.41   3.98  | moved  0.03   0.68   2.14   4.17  | misses  0.87   2.25   3.94  | necessary not checked: the difference is below 5 points
+Terminus2__GLM-4.7 -> Terminus2__GLM-5 | tasks 89 difference +20.4 | exchanged  0.33   1.82   2.72   4.42  | moved  0.02   0.66   1.84   3.84  | misses  1.90   3.30   3.97  | necessary    36 tasks, found  85.04
+Terminus2__GLM-4.7 -> Terminus2__GPT-5.3-Codex | tasks 89 difference +31.3 | exchanged  0.86   3.01   3.98   4.81  | moved  0.03   0.58   1.48   3.92  | misses  2.94   3.72   4.40  | necessary    22 tasks, found  85.68
+Terminus2__GLM-4.7 -> Terminus2__Kimi-k2.5 | tasks 89 difference  +9.9 | exchanged  0.03   0.72   1.98   4.26  | moved  0.02   0.49   1.64   3.73  | misses  0.92   2.10   3.96  | necessary    96 tasks, found  86.58
+Terminus2__GLM-4.7 -> Terminus2__Minimax-m2.5 | tasks 89 difference  +9.2 | exchanged  0.21   1.47   2.85   4.06  | moved  0.08   1.01   2.25   4.35  | misses  1.50   2.84   4.26  | necessary   143 tasks, found  84.83
+Terminus2__GLM-5 -> Terminus2__GPT-5.3-Codex | tasks 89 difference +11.0 | exchanged  0.13   0.91   2.45   4.22  | moved  0.01   0.69   1.97   4.18  | misses  1.19   2.91   4.51  | necessary    91 tasks, found  85.50
+Terminus2__GLM-5 -> Terminus2__Kimi-k2.5 | tasks 89 difference -10.4 | exchanged  0.05   0.73   1.52   4.05  | moved  0.00   0.22   1.19   3.90  | misses  0.62   1.63   4.21  | necessary    78 tasks, found  85.84
+Terminus2__GLM-5 -> Terminus2__Minimax-m2.5 | tasks 89 difference -11.2 | exchanged  0.06   0.98   2.31   3.90  | moved  0.02   0.60   1.67   3.70  | misses  1.17   2.59   4.11  | necessary    87 tasks, found  85.56
+Terminus2__GPT-5.3-Codex -> Terminus2__Kimi-k2.5 | tasks 89 difference -21.4 | exchanged  0.36   1.92   3.22   5.01  | moved  0.03   0.68   1.77   3.94  | misses  2.15   3.44   4.30  | necessary    36 tasks, found  84.86
+Terminus2__GPT-5.3-Codex -> Terminus2__Minimax-m2.5 | tasks 89 difference -22.1 | exchanged  0.65   2.21   3.14   4.26  | moved  0.08   1.19   2.21   4.24  | misses  2.51   3.42   4.62  | necessary    36 tasks, found  84.40
+Terminus2__Kimi-k2.5 -> Terminus2__Minimax-m2.5 | tasks 89 difference  -0.7 | exchanged  0.03   0.73   1.83   4.15  | moved  0.04   0.59   1.77   4.07  | misses  0.73   1.96   3.98  | necessary not checked: the difference is below 5 points
+C1, the versions exchanged: 84 cells, highest rate 5.01% (Terminus2__GPT-5.3-Codex -> Terminus2__Kimi-k2.5, 400 tasks)
+C1, the differences moved: 84 cells, highest rate 4.35% (Terminus2__GLM-4.7 -> Terminus2__Minimax-m2.5, 400 tasks)
+C2, draws of the real pair: 63 cells, highest rate 4.79% (Terminus2__Claude-Opus-4.6 -> Terminus2__DeepSeek-V3.2, 400 tasks)
+C5: 17 pairs with a difference of 5 points or more. The change is found in 82.94% to 86.80%. Below 70%: 0 pairs. Above 90%: 0 pairs (information: the number is careful).

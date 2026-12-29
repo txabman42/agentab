@@ -1,0 +1,12 @@
+Terminus2__Claude-Opus-4.6         89 tasks, 5 runs, 445 trials in the lists
+Terminus2__DeepSeek-V3.2           89 tasks, 5 runs, 445 trials in the lists
+Terminus2__GLM-4.7                 89 tasks, 5 runs, 445 trials in the lists
+Terminus2__GLM-5                   89 tasks, 5 runs, 445 trials in the lists
+Terminus2__GPT-5.3-Codex           89 tasks, 5 runs, 445 trials in the lists
+Terminus2__Kimi-k2.5               89 tasks, 5 runs, 445 trials in the lists
+Terminus2__Minimax-m2.5            89 tasks, 5 runs, 445 trials in the lists
+Versions: 7. Tasks of the data set: 89.
+  Each version has an entry for each task.
+  trials with a reward               3043
+  lost: trials with no reward          72
+  lost: no trial for a run number       0

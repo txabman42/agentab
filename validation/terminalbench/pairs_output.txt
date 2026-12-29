@@ -1,0 +1,63 @@
+Part 1. terminal-bench-2: `agentab compare` against the second implementation (second.py), 21 pairs
+  Each pair as a user gives it: all tasks, all runs, lost runs included. Differences and intervals in points.
+  baseline -> candidate                                  tasks    diff  st.err 95% interval     verdict (cause)                margin 5      against second.py
+  Terminus2__Claude-Opus-4.6 -> Terminus2__DeepSeek-V3.2    89   -23.4    4.37 -31.6 to -13.2   worse                          worse         the same
+  Terminus2__Claude-Opus-4.6 -> Terminus2__GLM-4.7          89   -29.5    4.37 -37.5 to -19.1   worse                          worse         the same
+  Terminus2__Claude-Opus-4.6 -> Terminus2__GLM-5            89    -9.2    3.56 -16.6 to -0.9    not known (lost_runs)          not known     the same
+  Terminus2__Claude-Opus-4.6 -> Terminus2__GPT-5.3-Codex    89    +1.8    2.97 -5.2 to +8.7     not known (interval_holds_0)   not known     the same
+  Terminus2__Claude-Opus-4.6 -> Terminus2__Kimi-k2.5        89   -19.6    3.98 -27.3 to -10.2   worse                          worse         the same
+  Terminus2__Claude-Opus-4.6 -> Terminus2__Minimax-m2.5     89   -20.3    4.16 -28.3 to -10.7   worse                          worse         the same
+  Terminus2__DeepSeek-V3.2 -> Terminus2__GLM-4.7            89    -6.2    2.83 -12.6 to +0.8    not known (interval_holds_0)   not known     the same
+  Terminus2__DeepSeek-V3.2 -> Terminus2__GLM-5              89   +14.2    3.52 +5.8 to +21.4    better                         better        the same
+  Terminus2__DeepSeek-V3.2 -> Terminus2__GPT-5.3-Codex      89   +25.2    4.00 +15.5 to +32.7   better                         better        the same
+  Terminus2__DeepSeek-V3.2 -> Terminus2__Kimi-k2.5          89    +3.8    3.27 -3.8 to +11.0    not known (interval_holds_0)   not known     the same
+  Terminus2__DeepSeek-V3.2 -> Terminus2__Minimax-m2.5       89    +3.0    3.32 -4.5 to +10.4    not known (interval_holds_0)   not known     the same
+  Terminus2__GLM-4.7 -> Terminus2__GLM-5                    89   +20.4    3.49 +11.8 to +27.3   better                         better        the same
+  Terminus2__GLM-4.7 -> Terminus2__GPT-5.3-Codex            89   +31.3    3.91 +21.5 to +38.5   better                         better        the same
+  Terminus2__GLM-4.7 -> Terminus2__Kimi-k2.5                89    +9.9    3.04 +2.5 to +16.6    not known (lost_runs)          not known     the same
+  Terminus2__GLM-4.7 -> Terminus2__Minimax-m2.5             89    +9.2    3.73 +0.7 to +16.9    not known (lost_runs)          not known     the same
+  Terminus2__GLM-5 -> Terminus2__GPT-5.3-Codex              89   +11.0    3.35 +3.0 to +18.0    better                         better        the same
+  Terminus2__GLM-5 -> Terminus2__Kimi-k2.5                  89   -10.4    2.73 -16.6 to -3.4    not known (lost_runs)          not known     the same
+  Terminus2__GLM-5 -> Terminus2__Minimax-m2.5               89   -11.2    3.32 -18.2 to -3.3    worse                          worse         the same
+  Terminus2__GPT-5.3-Codex -> Terminus2__Kimi-k2.5          89   -21.4    3.76 -28.7 to -12.3   worse                          worse         the same
+  Terminus2__GPT-5.3-Codex -> Terminus2__Minimax-m2.5       89   -22.1    3.99 -29.8 to -12.7   worse                          worse         the same
+  Terminus2__Kimi-k2.5 -> Terminus2__Minimax-m2.5           89    -0.7    3.23 -8.0 to +6.6     not known (interval_holds_0)   not known     the same
+  Pairs: 21. Pairs with a number or a verdict that is different from second.py: 0.
+
+Part 2. Is the tool of use: the verdicts by the size of the measured difference
+  measured difference    pairs | no margin              | with a margin of 5 points
+                               | better or worse        | better or worse  not different  not known (causes)
+  below 5 points             4 | 0                      | 0                0              4 (interval_holds_0 4)
+  5 to 10 points             4 | 0                      | 0                0              4 (interval_holds_0 1, lost_runs 3)
+  10 points or more         13 | 12                     | 12               0              1 (lost_runs 1)
+  The line: 12 of the 13 pairs with 10 points or more get better or worse (92%). The line does not apply to this data set: a pair uses fewer than 100 tasks (the smallest number is 89). The number is given as information.
+  All pairs: better or worse for 12 of 21 with no margin.
+
+Part 3. Lost runs
+  Pairs with a lost run in a shared task: 21 of 21.
+  The verdict before the rule for lost runs is better or worse in 16 of them.
+  The rule changed the verdict to not known in 4 of these 16.
+    Terminus2__Claude-Opus-4.6 -> Terminus2__GLM-5: worse before the rule, 4 and 17 lost runs, the difference is -11.9 to -7.2 points with the lost runs counted
+    Terminus2__GLM-4.7 -> Terminus2__Kimi-k2.5: better before the rule, 22 and 14 lost runs, the difference is +4.5 to +12.6 points with the lost runs counted
+    Terminus2__GLM-4.7 -> Terminus2__Minimax-m2.5: better before the rule, 22 and 7 lost runs, the difference is +4.3 to +10.8 points with the lost runs counted
+    Terminus2__GLM-5 -> Terminus2__Kimi-k2.5: worse before the rule, 17 and 14 lost runs, the difference is -13.3 to -6.3 points with the lost runs counted
+
+Part 4. Tasks that are not used
+  Pairs with a task that only one version has: 0 of 21.
+  Pairs with a shared task that has no run with a score in one version: 0 of 21 (the most in one pair: 0 tasks).
+
+Part 5. What is missing, for the pairs with the verdict not known (no margin)
+  The smallest change that the data can show, in points: 9.2 to 14.6 (median 12.9), 9 pairs.
+  The tasks necessary to show a change of 3 points (a margin of 3): 617 to 1103 (median 857), 9 pairs.
+
+Part 6. Each version against itself, with the same files on the two sides
+  The verdict is not known with the cause same_runs for 7 of 7 versions.
+
+Part 7. A pair with tasks that only one version has: a version with no line for its lost runs
+  Terminus2__DeepSeek-V3.2 -> Terminus2__Claude-Opus-4.6: 89 tasks used, 0 tasks only in the baseline, no warning for absent tasks, the same as second.py
+  Terminus2__Claude-Opus-4.6 -> Terminus2__DeepSeek-V3.2: 89 tasks used, 0 tasks only in the baseline, no warning for absent tasks, the same as second.py
+  Terminus2__Claude-Opus-4.6 -> Terminus2__GLM-4.7: 89 tasks used, 0 tasks only in the baseline, no warning for absent tasks, the same as second.py
+  Terminus2__Claude-Opus-4.6 -> Terminus2__GLM-5: 89 tasks used, 0 tasks only in the baseline, no warning for absent tasks, the same as second.py
+  Terminus2__Claude-Opus-4.6 -> Terminus2__GPT-5.3-Codex: 89 tasks used, 0 tasks only in the baseline, no warning for absent tasks, the same as second.py
+  Terminus2__Claude-Opus-4.6 -> Terminus2__Kimi-k2.5: 89 tasks used, 0 tasks only in the baseline, no warning for absent tasks, the same as second.py
+  Terminus2__Claude-Opus-4.6 -> Terminus2__Minimax-m2.5: 89 tasks used, 0 tasks only in the baseline, no warning for absent tasks, the same as second.py

@@ -1,0 +1,41 @@
+The invariant on real results: terminal-bench-2. The mean difference is 0 by construction. 5000 comparisons in each line.
+Columns: agentab says better or worse before the rule for lost runs (the limit is for this number), the final
+verdict of agentab is better or worse, the interval does not hold 0, and a normal multiplier reports a difference.
+
+A version against itself
+                                                            tasks  runs    lost    before   verdict  interval    normal
+  Terminus2__Claude-Opus-4.6                                   89     5       4     1.38%     0.36%     1.38%     5.30%
+  Terminus2__DeepSeek-V3.2                                     89     5       3     1.08%     0.60%     1.08%     4.66%
+  Terminus2__GLM-4.7                                           89     5      22     1.30%     0.00%     1.30%     5.34%
+  Terminus2__GLM-5                                             89     5      17     1.20%     0.02%     1.20%     5.78%
+  Terminus2__GPT-5.3-Codex                                     89     5       5     1.32%     0.34%     1.32%     4.88%
+  Terminus2__Kimi-k2.5                                         89     5      14     1.46%     0.04%     1.46%     4.68%
+  Terminus2__Minimax-m2.5                                      89     5       7     1.28%     0.08%     1.28%     5.34%
+  all comparisons of a version against itself                                       1.29%     0.21%     1.29%     5.14%  inside the limit of 6.0%
+  (7 lines, 35000 comparisons. The exact test did not confirm 0 of the 451 intervals that do not hold 0.)
+
+A real pair, exchanged
+                                                            tasks  runs    lost    before   verdict  interval    normal
+  Terminus2__Claude-Opus-4.6 and Terminus2__DeepSeek-V3.2      89   5/5     4/3     2.92%     1.88%     2.92%     4.80%
+  Terminus2__Claude-Opus-4.6 and Terminus2__GLM-4.7            89   5/5    4/22     4.10%     0.84%     4.10%     5.74%
+  Terminus2__Claude-Opus-4.6 and Terminus2__GLM-5              89   5/5    4/17     2.70%     0.30%     2.70%     5.92%
+  Terminus2__Claude-Opus-4.6 and Terminus2__GPT-5.3-Codex      89   5/5     4/5     1.70%     0.36%     1.70%     5.88%
+  Terminus2__Claude-Opus-4.6 and Terminus2__Kimi-k2.5          89   5/5    4/14     3.72%     1.08%     3.72%     5.76%
+  Terminus2__Claude-Opus-4.6 and Terminus2__Minimax-m2.5       89   5/5     4/7     3.24%     1.26%     3.24%     5.08%
+  Terminus2__DeepSeek-V3.2 and Terminus2__GLM-4.7              89   5/5    3/22     1.64%     0.04%     1.64%     5.02%
+  Terminus2__DeepSeek-V3.2 and Terminus2__GLM-5                89   5/5    3/17     2.72%     0.32%     2.72%     5.22%
+  Terminus2__DeepSeek-V3.2 and Terminus2__GPT-5.3-Codex        89   5/5     3/5     2.90%     1.78%     2.90%     5.20%
+  Terminus2__DeepSeek-V3.2 and Terminus2__Kimi-k2.5            89   5/5    3/14     2.10%     0.42%     2.10%     5.30%
+  Terminus2__DeepSeek-V3.2 and Terminus2__Minimax-m2.5         89   5/5     3/7     1.82%     0.44%     1.82%     5.62%
+  Terminus2__GLM-4.7 and Terminus2__GLM-5                      89   5/5   22/17     2.24%     0.02%     2.24%     4.66%
+  Terminus2__GLM-4.7 and Terminus2__GPT-5.3-Codex              89   5/5    22/5     3.26%     0.62%     3.26%     5.30%
+  Terminus2__GLM-4.7 and Terminus2__Kimi-k2.5                  89   5/5   22/14     1.82%     0.00%     1.82%     5.48%
+  Terminus2__GLM-4.7 and Terminus2__Minimax-m2.5               89   5/5    22/7     2.56%     0.16%     2.56%     5.12%
+  Terminus2__GLM-5 and Terminus2__GPT-5.3-Codex                89   5/5    17/5     1.94%     0.10%     1.94%     4.74%
+  Terminus2__GLM-5 and Terminus2__Kimi-k2.5                    89   5/5   17/14     1.34%     0.02%     1.34%     5.08%
+  Terminus2__GLM-5 and Terminus2__Minimax-m2.5                 89   5/5    17/7     1.90%     0.08%     1.90%     5.10%
+  Terminus2__GPT-5.3-Codex and Terminus2__Kimi-k2.5            89   5/5    5/14     3.02%     0.70%     3.02%     5.26%
+  Terminus2__GPT-5.3-Codex and Terminus2__Minimax-m2.5         89   5/5     5/7     3.00%     1.38%     3.00%     4.78%
+  Terminus2__Kimi-k2.5 and Terminus2__Minimax-m2.5             89   5/5    14/7     1.48%     0.18%     1.48%     4.50%
+  all comparisons of a real pair, exchanged                                         2.48%     0.57%     2.48%     5.22%  inside the limit of 6.0%
+  (21 lines, 105000 comparisons. The exact test did not confirm 0 of the 2606 intervals that do not hold 0.)
