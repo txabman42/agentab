@@ -12,15 +12,18 @@ out="$here/out"
 mkdir -p "$data" "$out"
 sh "$here/fetch.sh" "$data"
 python3 -I "$here/to_plain.py" "$data" "$out" > "$out/to_plain_output.txt"
+python3 -I "$here/lost_runs.py" "$data" > "$out/lost_runs_output.txt"
 status=0
-if [ ! -f "$here/to_plain_output.txt" ]; then
-  echo "NO recorded output: to_plain_output.txt (the output of this run is $out/to_plain_output.txt)"
-  status=1
-elif diff -q "$here/to_plain_output.txt" "$out/to_plain_output.txt" > /dev/null; then
-  echo "same as the recorded output: to_plain_output.txt"
-else
-  echo "DIFFERENT from the recorded output: to_plain_output.txt (compare $here/to_plain_output.txt with $out/to_plain_output.txt)"
-  status=1
-fi
+for f in to_plain_output.txt lost_runs_output.txt; do
+  if [ ! -f "$here/$f" ]; then
+    echo "NO recorded output: $f (the output of this run is $out/$f)"
+    status=1
+  elif diff -q "$here/$f" "$out/$f" > /dev/null; then
+    echo "same as the recorded output: $f"
+  else
+    echo "DIFFERENT from the recorded output: $f (compare $here/$f with $out/$f)"
+    status=1
+  fi
+done
 sh "$here/../checks/run.sh" terminal-bench-2 "$out/plain" "$out/groups.txt" "$out" "$here" || status=1
 exit $status

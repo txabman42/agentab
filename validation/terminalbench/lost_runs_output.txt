@@ -1,0 +1,16 @@
+Terminus2__Claude-Opus-4.6         the jobs ran from 2026-02-05T16:08 to 2026-02-05T23:43
+Terminus2__DeepSeek-V3.2           the jobs ran from 2026-02-07T07:47 to 2026-02-08T07:33
+Terminus2__GLM-4.7                 the jobs ran from 2026-01-27T08:38 to 2026-01-27T13:15
+Terminus2__GLM-5                   the jobs ran from 2026-02-14T13:57 to 2026-02-14T18:52
+Terminus2__GPT-5.3-Codex           the jobs ran from 2026-02-04T21:18 to 2026-02-05T01:12
+Terminus2__Kimi-k2.5               the jobs ran from 2026-01-27T22:25 to 2026-01-27T23:56
+Terminus2__Minimax-m2.5            the jobs ran from 2026-02-17T21:51 to 2026-02-17T22:06
+Trials with an exception and no reward (lost runs): 72
+  AgentTimeoutError               38
+  DaytonaError                    26
+  AddTestsDirError                 4
+  RewardFileNotFoundError          2
+  DownloadVerifierDirError         1
+  VerifierTimeoutError             1
+Trials with an exception and a reward (runs with a score): 746
+  AgentTimeoutError              746
