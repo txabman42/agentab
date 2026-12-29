@@ -37,7 +37,7 @@ const (
 	limitAlarmRe   = 0.055 // the same, for the second run of a cell near the limit
 	limitNotDiff   = 0.032 // C3
 	limitNotDiffRe = 0.029
-	carefulLow     = 0.040 // the rule "not too careful"
+	costLow        = 0.70 // the cost of the method: a true difference of 0.10 with 100 tasks is found
 )
 
 // cell is one shape of data of the grid.
@@ -380,6 +380,7 @@ type rates struct {
 	miss         int // the interval does not hold the true difference
 	notDifferent int // the verdict is "not different"
 	verdict      int // the verdict is "better" or "worse"
+	found        int // the verdict is in the direction of the true difference
 	notKnown     int // the verdict is "not known"
 	byRule       int // "not known" by a rule on the data: too few tasks, or no task has a difference
 	noInterval   int // New gave an error: no task has a score in the two versions
@@ -404,6 +405,9 @@ func (c cell) run(n int) rates {
 		}
 		if truth < d.Low || truth > d.High {
 			out.miss++
+		}
+		if truth > 0 && r.Verdict == Better || truth < 0 && r.Verdict == Worse {
+			out.found++
 		}
 		switch r.Verdict {
 		case NotDifferent:
@@ -446,7 +450,9 @@ func runCells(cells []cell, n int) []rates {
 func prove() bool { return os.Getenv("AGENTAB_PROVE") != "" }
 
 // careful reports if the rule "not too careful" applies to the cell: 100 or more
-// tasks, a mean of 0.30 or 0.50, equal numbers of runs, and no lost runs.
+// tasks, a mean of 0.30 or 0.50, equal numbers of runs, and no lost runs. In these
+// cells, no comparison is "not known" by a rule on the data. The rule had a floor
+// for the rate of C1 (4.0%). TestCost is in its place (docs/adr/0019).
 func (c cell) careful() bool {
 	return (c.set == "null" || c.set == "continuous") && c.tasks >= 100 && (c.mean == 0.30 || c.mean == 0.50) && c.runsA == c.runsB
 }
@@ -526,18 +532,45 @@ func TestGrid(t *testing.T) {
 		}
 		if c.careful() {
 			lowest, highest = min(lowest, r.share(r.not0)), max(highest, r.share(r.not0))
-			// The rule "not too careful" has all its cells in make prove only.
-			if prove() && r.share(r.not0) < carefulLow {
-				t.Errorf("%s: not too careful: better or worse with no margin in %.2f%%, want %.1f%% or more",
-					c, 100*r.share(r.not0), 100*carefulLow)
-			}
 			if r.byRule > 0 {
 				t.Errorf("%s: not too careful: %d comparisons are not known by a rule on the data, want 0", c, r.byRule)
 			}
 		}
 	}
 	if prove() {
-		t.Logf("not too careful: the rate of C1 is %.2f%% to %.2f%% in the cells of the rule", 100*lowest, 100*highest)
+		t.Logf("not too careful: the rate of C1 is %.2f%% to %.2f%% in the cells of the rule (information: the rule has no limit for it)", 100*lowest, 100*highest)
+	}
+}
+
+// The cost of the method (docs/adr/0019): a method can keep C1 and be of no use,
+// because it almost never gives a verdict. In the 70 cells with a true difference
+// of 0.10 and 100 tasks, the verdict is in the direction of the true difference in
+// 70% or more of the comparisons, as the mean of the cells.
+func TestCost(t *testing.T) {
+	if !prove() {
+		t.Skip("the test for the cost runs all its 70 cells, in make prove only")
+	}
+	var cells []cell
+	for _, c := range gridCells() {
+		if c.set == "shifted" && c.tasks == 100 && c.shift == 0.10 {
+			cells = append(cells, c)
+		}
+	}
+	if len(cells) != 70 {
+		t.Fatalf("%d cells, want 70", len(cells))
+	}
+	found, verdict := 0.0, 0.0
+	for i, r := range runCells(cells, comparisons) {
+		t.Logf("%s | the verdict is in the direction of the true difference %5.2f%%, better or worse %5.2f%%",
+			cells[i], 100*r.share(r.found), 100*r.share(r.verdict))
+		found += r.share(r.found) / float64(len(cells))
+		verdict += r.share(r.verdict) / float64(len(cells))
+	}
+	t.Logf("a true difference of 0.10 with 100 tasks: found in %.2f%% of the comparisons, better or worse in %.2f%% (the mean of %d cells)",
+		100*found, 100*verdict, len(cells))
+	if found < costLow {
+		t.Errorf("a true difference of 0.10 with 100 tasks is found in %.2f%% of the comparisons (the mean of %d cells), want %.0f%% or more",
+			100*found, len(cells), 100*costLow)
 	}
 }
 

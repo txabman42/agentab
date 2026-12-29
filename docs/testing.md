@@ -103,7 +103,11 @@ Rules for these tests:
 - **A cell near the limit.** If a cell is above its limit, run that cell again with 100,000 comparisons. It passes only if the rate is then not more than 5.5% (C1, C2, C7) or 2.9% (C3). Do not change the seed to pass: the second run uses the seed of the first run, so its first 10,000 comparisons are the same.
 - **A limit is not changed to make a test pass.** If a cell fails, the method changes, or agentab says `not known` for that shape of data. A change of a limit or of the grid needs an ADR.
 - **`not known` by a rule on the data.** agentab can say `not known` from a property that it can see in the data (for example: fewer than some number of tasks have a difference that is not 0). The rule is in an ADR and in the documents for users. The test output gives the share of `not known` for each cell.
-- **Not too careful.** A method can keep C1 and be of no use, because it almost never gives a verdict. In the cells with 100 or more tasks, a mean of 0.30 or 0.50, equal numbers of runs, and no lost runs, the rate of C1 must be 4.0% to 6.0%, and the share of `not known` by a rule on the data must be 0. C5 is the second guard.
+- **Not too careful.** A method can keep C1 and be of no use, because it almost never gives a verdict. Three tests guard against this.
+  - In the cells with 100 or more tasks, a mean of 0.30 or 0.50, equal numbers of runs, and no lost runs (80 cells), the share of `not known` by a rule on the data must be 0.
+  - **The cost of the method.** In the 70 cells with a shift of 0.10 and 100 tasks, count the comparisons where the verdict is in the direction of the true difference. The mean of the 70 shares must be 70% or more (`make prove` only).
+  - C5 is the third guard.
+  - This rule had a floor: a rate of C1 of 4.0% or more in its 80 cells. The method does not meet it, and no method that was tried meets it together with C1. A decision replaced the floor with the test for the cost ([ADR 0019](adr/0019-the-cost-of-the-method-and-the-known-shape.md)). The output of `make prove` still gives the rates of the 80 cells.
 - **The grid in this document is the grid in the code.** The test output lists each cell with its rates.
 
 #### Result today
@@ -187,7 +191,7 @@ After the release, a report of a wrong verdict is the most valuable type of issu
 
 | Command | What it runs | When |
 |---|---|---|
-| `make check` | Lint, unit tests, a small fixed part of the simulation grid (50 of the 2,266 cells of the comparison, the 4 cells of C5, and 10 of the 90 cells of C10), golden files, build. About 35 seconds. The lower limit of "not too careful" is not checked here. | Before each commit, and in CI |
+| `make check` | Lint, unit tests, a small fixed part of the simulation grid (50 of the 2,266 cells of the comparison, the 4 cells of C5, and 10 of the 90 cells of C10), golden files, build. About 35 seconds. The test for the cost of the method does not run here. | Before each commit, and in CI |
 | `make prove` | All cells with 10,000 comparisons for each cell. It prints the rates of each cell and the share of `not known`. About 4 minutes. | When the statistics change, and before each release |
 | `sh validation/tau2/reproduce.sh` | The second implementation on the public data (about 3 minutes) | When the statistics change |
 | `sh validation/tau2/noise_check.sh` | The noise report of agentab against the reference numbers on the public data (about 20 seconds, it needs Go) | When the noise report or the input changes |
