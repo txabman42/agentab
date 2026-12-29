@@ -47,7 +47,7 @@ func ExchangeTest(pairs []Pair) (p float64, ok bool) {
 	}
 	var ds []float64
 	for _, pair := range pairs {
-		if d := Mean(pair.Candidate) - Mean(pair.Baseline); d != 0 {
+		if d := taskDifference(pair); d != 0 {
 			ds = append(ds, d)
 		}
 	}

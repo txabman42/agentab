@@ -672,3 +672,28 @@ func TestInsideMargin(t *testing.T) {
 		t.Errorf("Inside(0.25) = true with 10 tasks, want false")
 	}
 }
+
+// The mean of 0.1, 0.2, and 0.3 and the mean of 0.3, 0.2, and 0.1 are not the same
+// number in a computer. That is a rounding error and not a difference of a task.
+// Without this rule, 200 such tasks and a margin gave "not different".
+func TestARoundingErrorIsNotADifference(t *testing.T) {
+	up, down := []float64{0.1, 0.2, 0.3}, []float64{0.3, 0.2, 0.1}
+	if Mean(up) == Mean(down) {
+		t.Fatal("the two means are the same number, so this test shows nothing")
+	}
+	tasks := make([]Pair, 200)
+	for i := range tasks {
+		tasks[i] = Pair{Baseline: up, Candidate: down}
+	}
+	if d := NewDifference(tasks); d.Different != 0 || d.Mean != 0 || d.SD != 0 {
+		t.Errorf("Different, Mean, SD = %d, %g, %g, want 0, 0, 0", d.Different, d.Mean, d.SD)
+	}
+	if p, ok := ExchangeTest(tasks); p != 1 || !ok {
+		t.Errorf("ExchangeTest = %v, %v, want 1: no task has a difference", p, ok)
+	}
+	// A small difference in the scores is a difference.
+	tasks[0] = Pair{Baseline: []float64{0.5}, Candidate: []float64{0.500001}}
+	if d := NewDifference(tasks); d.Different != 1 {
+		t.Errorf("Different = %d, want 1", d.Different)
+	}
+}

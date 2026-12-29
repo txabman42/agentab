@@ -103,7 +103,7 @@ def difference(pairs):
     var = max((squares + weight) / (n + weight) - centre ** 2, 0)
     half = Z * math.sqrt(var / (n + weight))
     low, high = max(centre - half, -1), min(centre + half, 1)
-    out = {"tasks": n, "different": sum(1 for x in d if x != 0), "mean": total / n, "low": low, "high": high,
+    out = {"tasks": n, "different": sum(1 for x in d if abs(x) > 1e-9), "mean": total / n, "low": low, "high": high,
            "first": mean([mean(a) for a, _ in pairs]), "second": mean([mean(b) for _, b in pairs])}
     out["not_confirmed"] = False
     if low > 0 or high < 0:

@@ -54,6 +54,21 @@ const addedWeight = z975 * z975
 // that does not hold 0 is confirmed.
 const exchangeLimit = 0.05
 
+// sameScore is the largest difference of two mean scores that counts as no difference.
+// The same scores in a different order can give two means that differ by a rounding
+// error of the computer (about 1e-17 for few runs).
+const sameScore = 1e-9
+
+// taskDifference returns the difference of one task: the mean score of the candidate
+// minus the mean score of the baseline. It is exactly 0 when only a rounding error is left.
+func taskDifference(p Pair) float64 {
+	d := Mean(p.Candidate) - Mean(p.Baseline)
+	if math.Abs(d) <= sameScore {
+		return 0
+	}
+	return d
+}
+
 // NewDifference calculates the numbers of a comparison from the scores of each task.
 // It returns the zero value when pairs is empty.
 //
@@ -74,11 +89,10 @@ func NewDifference(pairs []Pair) Difference {
 	)
 	differences := make([]float64, len(pairs))
 	for i, p := range pairs {
-		base, cand := Mean(p.Baseline), Mean(p.Candidate)
-		d := cand - base
+		d := taskDifference(p)
 		differences[i] = d
-		sumBase += base
-		sumCand += cand
+		sumBase += Mean(p.Baseline)
+		sumCand += Mean(p.Candidate)
 		if d != 0 {
 			out.Different++
 		}
