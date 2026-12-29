@@ -31,6 +31,10 @@ type Difference struct {
 	// when each version has a task with two runs or more.
 	NoiseVariance float64
 	NoiseKnown    bool
+	// NoiseOnEachTask is true when each task has two runs or more in each version.
+	// If it is false, NoiseVariance is the mean of the tasks with two runs or more
+	// only, and the noise of the other tasks can be far from it.
+	NoiseOnEachTask bool
 	// NotConfirmed is true when the interval does not hold 0, but the exact test that
 	// exchanges the two versions on each task (ExchangeTest) gives a probability
 	// above 0.05. The data are then not sufficient for "better" or "worse".
@@ -95,6 +99,7 @@ func NewDifference(pairs []Pair) Difference {
 	}
 	if manyBase > 0 && manyCand > 0 {
 		out.NoiseKnown = true
+		out.NoiseOnEachTask = manyBase == len(pairs) && manyCand == len(pairs)
 		out.NoiseVariance = noiseBase/float64(manyBase) + noiseCand/float64(manyCand)
 	}
 	out.Low, out.High = interval(out.sum, out.squares, out.Tasks, addedWeight)
@@ -248,11 +253,15 @@ func (d Difference) TasksFor(change float64) int {
 // RunsFor returns by how much the number of runs for each task must be multiplied,
 // with the same tasks, so that a comparison finds a true difference of the size
 // change in 80% of the cases or more. More runs make only the noise between runs
-// smaller. ok is false when the noise is not known, or when the variation between
-// the tasks alone can be too large: more runs cannot make the data sufficient then.
-// change is above 0 and not above 1.
+// smaller. ok is false when the noise is not measured on each task, or when the
+// variation between the tasks alone can be too large: more runs cannot make the
+// data sufficient then. change is above 0 and not above 1.
 func (d Difference) RunsFor(change float64) (factor float64, ok bool) {
-	if !d.NoiseKnown || d.NoiseVariance <= 0 {
+	// The calculation takes NoiseVariance as the noise of all tasks. With one run
+	// for some tasks it is the noise of the other tasks only. When these are the
+	// tasks with much noise, all variation looks like noise, and the number of runs
+	// is much too small.
+	if !d.NoiseOnEachTask || d.NoiseVariance <= 0 {
 		return 0, false
 	}
 	// The largest sum of squares s^2 with which the change is found (see shows):

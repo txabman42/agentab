@@ -30,6 +30,7 @@ CASES = {
     "not-known-no-margin": (FOUR, None),
     "more-tasks": (FOUR, 5),
     "more-runs": (FOUR, 10),
+    "one-run-task": (FOUR, 10),
     "few-tasks": (TWO, None),
     "not-confirmed": (TWO, None),
     "no-difference": (TWO, 5),
@@ -112,6 +113,8 @@ def difference(pairs):
     many_a = [variance(a) / len(a) for a, _ in pairs if len(a) > 1]
     many_b = [variance(b) / len(b) for _, b in pairs if len(b) > 1]
     out["noise"] = mean(many_a) + mean(many_b) if many_a and many_b else None
+    # The noise is measured on each task when each task has two runs or more in each version.
+    out["noise_each"] = len(many_a) == len(pairs) and len(many_b) == len(pairs)
     return out
 
 
@@ -162,7 +165,7 @@ def tasks_for(d, change):
 
 def runs_for(d, change):
     """The smallest factor above 1 for the runs with which these tasks show the change. None if there is none."""
-    if not d["noise"] or change * d["tasks"] <= Z * Z:
+    if not d["noise"] or not d["noise_each"] or change * d["tasks"] <= Z * Z:
         return None
     if shows(d, change, d["tasks"], 1.0) or not shows(d, change, d["tasks"], 1e12):
         return None

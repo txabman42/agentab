@@ -82,6 +82,14 @@ write("more-runs", "base2.jsonl", passes(t, span(31, 60, 3) + span(61, 92, 3) + 
 write("more-runs", "cand1.jsonl", passes(t, span(31, 60, 3) + span(61, 92, 3) + span(93, 98, 3)))
 write("more-runs", "cand2.jsonl", passes(t, span(1, 30, 3) + span(61, 92, 3) + span(93, 98, 3)))
 
+# one-run-task: the case more-runs, but the last task has one run of the baseline. The
+# noise is then not measured on each task, and there is no number of runs. Margin 10 points.
+t = ids(100, 3)
+write("one-run-task", "base1.jsonl", passes(t, span(1, 30, 3) + span(61, 92, 3) + span(99, 100, 3)))
+write("one-run-task", "base2.jsonl", passes(t[:-1], span(31, 60, 3) + span(61, 92, 3) + span(99, 99, 3)))
+write("one-run-task", "cand1.jsonl", passes(t, span(31, 60, 3) + span(61, 92, 3) + span(93, 98, 3)))
+write("one-run-task", "cand2.jsonl", passes(t, span(1, 30, 3) + span(61, 92, 3) + span(93, 98, 3)))
+
 # few-tasks: 5 tasks.
 t = ids(5)
 write("few-tasks", "base.jsonl", passes(t, []))

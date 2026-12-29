@@ -790,7 +790,7 @@ type runsShape struct {
 	index       uint64
 	tasks, runs int
 	margin      float64
-	kind        string // spread, carry, half, rare
+	kind        string // spread, carry, half, rare, single
 }
 
 func (s runsShape) String() string {
@@ -818,6 +818,16 @@ func (s runsShape) probabilities(rng *rand.Rand, task int) (base, candidate floa
 			return 0.9, 0
 		}
 		return 0.9, 0.9
+	case "single":
+		// 0.7 of the tasks always fail, and they have one run (see compare). 0.2 go
+		// from 0.3 to 0.8, and 0.1 go from 0.7 to 0.2. The mean difference is 0.05.
+		switch x := rng.Float64(); {
+		case x < 0.7:
+			return 0, 0
+		case x < 0.9:
+			return 0.3, 0.8
+		}
+		return 0.7, 0.2
 	}
 	// spread: each task goes up by the margin.
 	return 0.5, 0.5 + s.margin
@@ -836,6 +846,11 @@ func (s runsShape) variances() (between, noise float64) {
 	case "rare":
 		share := m / 0.9
 		return share * (1 - share) * 0.81, 0.09 + (1-share)*0.09
+	case "single":
+		// The differences are 0, +0.5, and -0.5 for 0.7, 0.2, and 0.1 of the tasks:
+		// 0.3 x 0.25 - 0.05^2. Only 0.3 of the tasks have noise: 0.3 x 0.7 + 0.8 x 0.2
+		// for each of them, so the number of runs of the other tasks has no effect.
+		return 0.3*0.25 - 0.05*0.05, 0.3 * (0.3*0.7 + 0.8*0.2)
 	}
 	return 0, 0.25 + (0.5+m)*(0.5-m)
 }
@@ -853,13 +868,16 @@ func (s runsShape) sufficient(runs float64) bool {
 }
 
 // compare makes one simulated comparison of the shape with this number of runs.
+// In the kind single, the tasks that always fail have one run in the files of
+// the shape. Their runs are multiplied by the same number as the runs of the
+// other tasks.
 func (s runsShape) compare(rng *rand.Rand, runs int) (Report, error) {
 	baseline := input.Results{Tasks: make([]input.Task, s.tasks)}
 	candidate := input.Results{Tasks: make([]input.Task, s.tasks)}
 	scores := make([]float64, 2*s.tasks*runs)
-	draw := func(p float64) []float64 {
-		out := scores[:runs:runs]
-		scores = scores[runs:]
+	draw := func(p float64, n int) []float64 {
+		out := scores[:n:n]
+		scores = scores[n:]
 		for i := range out {
 			if rng.Float64() < p {
 				out[i] = 1
@@ -869,8 +887,12 @@ func (s runsShape) compare(rng *rand.Rand, runs int) (Report, error) {
 	}
 	for i := range s.tasks {
 		pa, pb := s.probabilities(rng, i)
-		baseline.Tasks[i] = input.Task{ID: simIDs[i], Files: 1, Scores: draw(pa)}
-		candidate.Tasks[i] = input.Task{ID: simIDs[i], Files: 1, Scores: draw(pb)}
+		n := runs
+		if s.kind == "single" && pa == 0 {
+			n = max(runs/s.runs, 1)
+		}
+		baseline.Tasks[i] = input.Task{ID: simIDs[i], Files: 1, Scores: draw(pa, n)}
+		candidate.Tasks[i] = input.Task{ID: simIDs[i], Files: 1, Scores: draw(pb, n)}
 	}
 	return New(baseline, candidate, nil, Options{Margin: s.margin})
 }
@@ -900,7 +922,19 @@ func TestRunsNecessary(t *testing.T) {
 			}
 		}
 	}
-	if want := map[bool]int{false: 8, true: 120}[prove()]; len(shapes) != want {
+	// Shapes where the tasks that always fail have a single run (finding R5-01 of the
+	// second review of M3). The noise is then measured on the tasks with noise only,
+	// and it is not the noise of all tasks. No number of runs is sufficient in these
+	// shapes. make check runs the shape with 100 tasks and 2 runs.
+	for _, tasks := range []int{100, 200} {
+		for _, runs := range []int{2, 4} {
+			if prove() || (tasks == 100 && runs == 2) {
+				shapes = append(shapes, runsShape{index, tasks, runs, 0.05, "single"})
+			}
+			index++
+		}
+	}
+	if want := map[bool]int{false: 9, true: 124}[prove()]; len(shapes) != want {
 		t.Fatalf("%d shapes, want %d", len(shapes), want)
 	}
 	// More runs than this change the noise by an amount that has no effect.

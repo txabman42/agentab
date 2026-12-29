@@ -539,8 +539,8 @@ func TestRunsFor(t *testing.T) {
 		candidate = append(candidate, []float64{1, 1}, []float64{0, 1})
 	}
 	d := NewDifference(pairs(baseline, candidate))
-	if !d.NoiseKnown || !within(d.NoiseVariance, 0.25, 2e-6) {
-		t.Errorf("NoiseVariance = %.6f, known %v, want 0.25 and true", d.NoiseVariance, d.NoiseKnown)
+	if !d.NoiseKnown || !d.NoiseOnEachTask || !within(d.NoiseVariance, 0.25, 2e-6) {
+		t.Errorf("NoiseVariance = %.6f, known %v, on each task %v, want 0.25, true, and true", d.NoiseVariance, d.NoiseKnown, d.NoiseOnEachTask)
 	}
 	for _, change := range []float64{0.09, 0.1, 0.2} {
 		if factor, ok := d.RunsFor(change); ok {
@@ -565,6 +565,18 @@ func TestRunsFor(t *testing.T) {
 	}
 	if _, ok := d.RunsFor(0.5); ok {
 		t.Errorf("RunsFor = possible with a noise that is not known, want not possible")
+	}
+	// The 40 tasks of the first case, but one task has one run of the baseline. The
+	// noise is known from the other tasks, and it is not measured on each task. The
+	// noise of a task with one run can be far from the mean of the others, so there
+	// is no number of runs. With two runs for that task, RunsFor(0.35) gives 1.588.
+	baseline[39] = []float64{1}
+	d = NewDifference(pairs(baseline, candidate))
+	if !d.NoiseKnown || d.NoiseOnEachTask {
+		t.Errorf("NoiseKnown = %v, NoiseOnEachTask = %v with one run for one task, want true and false", d.NoiseKnown, d.NoiseOnEachTask)
+	}
+	if factor, ok := d.RunsFor(0.35); ok {
+		t.Errorf("RunsFor(0.35) = %v with one run for one task, want not possible", factor)
 	}
 }
 
