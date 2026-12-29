@@ -123,11 +123,16 @@ def part(job):
             raise RuntimeError("agentab stopped with exit code %d: %s" % (done.returncode, done.stderr))
         got = json.loads(done.stdout)
         verdict = got["verdict"] in ("better", "worse")
-        clear = got["interval"]["low"] > 0 or got["interval"]["high"] < 0
+        low, high = got["interval"]["low"], got["interval"]["high"]
+        clear = low > 0 or high < 0
         # With no margin, the rule for lost runs changes only a verdict of better or worse.
         before = verdict or got["cause"] == "lost_runs"
         if before and not clear:
-            raise RuntimeError("a verdict with an interval that holds 0: %s" % done.stdout)
+            # The output gives the ends of the interval to 6 decimal places. An end that
+            # is nearer to 0 than 0.0000005 reads as 0, and the interval does not hold 0.
+            if low != 0 and high != 0:
+                raise RuntimeError("a verdict with an interval that holds 0: %s" % done.stdout)
+            clear = True
         out["verdict"] += verdict
         out["before"] += before
         out["interval"] += clear
