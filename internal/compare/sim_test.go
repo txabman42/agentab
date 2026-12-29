@@ -790,7 +790,7 @@ type runsShape struct {
 	index       uint64
 	tasks, runs int
 	margin      float64
-	kind        string // spread, carry, half, rare, single
+	kind        string // spread, carry, half, rare, single, few
 }
 
 func (s runsShape) String() string {
@@ -818,6 +818,13 @@ func (s runsShape) probabilities(rng *rand.Rand, task int) (base, candidate floa
 			return 0.9, 0
 		}
 		return 0.9, 0.9
+	case "few":
+		// A quarter of the tasks goes from 0.45 up by 4 times the margin. The others
+		// always fail.
+		if rng.Float64() < 0.25 {
+			return 0.45, 0.45 + 4*s.margin
+		}
+		return 0, 0
 	case "single":
 		// 0.7 of the tasks always fail, and they have one run (see compare). 0.2 go
 		// from 0.3 to 0.8, and 0.1 go from 0.7 to 0.2. The mean difference is 0.05.
@@ -846,6 +853,11 @@ func (s runsShape) variances() (between, noise float64) {
 	case "rare":
 		share := m / 0.9
 		return share * (1 - share) * 0.81, 0.09 + (1-share)*0.09
+	case "few":
+		// The differences are 4m for a quarter of the tasks and 0 for the others:
+		// 0.25 x (4m)^2 - m^2. Only a quarter of the tasks has noise.
+		p := 0.45 + 4*m
+		return 3 * m * m, 0.25 * (0.45*0.55 + p*(1-p))
 	case "single":
 		// The differences are 0, +0.5, and -0.5 for 0.7, 0.2, and 0.1 of the tasks:
 		// 0.3 x 0.25 - 0.05^2. Only 0.3 of the tasks have noise: 0.3 x 0.7 + 0.8 x 0.2
@@ -934,7 +946,22 @@ func TestRunsNecessary(t *testing.T) {
 			index++
 		}
 	}
-	if want := map[bool]int{false: 9, true: 124}[prove()]; len(shapes) != want {
+	// Shapes where few tasks have noise, and all tasks have the same runs (finding
+	// R5-02 of the second review of M3). Most task differences are then exactly 0,
+	// and the variance of the differences changes more between two comparisons than
+	// with a normal distribution. make check runs the shape with 100 tasks and 2 runs.
+	for _, size := range []struct {
+		tasks  int
+		margin float64
+	}{{100, 0.05}, {200, 0.05}, {200, 0.03}, {400, 0.03}} {
+		for _, runs := range []int{2, 4} {
+			if prove() || (size.tasks == 100 && runs == 2) {
+				shapes = append(shapes, runsShape{index, size.tasks, runs, size.margin, "few"})
+			}
+			index++
+		}
+	}
+	if want := map[bool]int{false: 10, true: 132}[prove()]; len(shapes) != want {
 		t.Fatalf("%d shapes, want %d", len(shapes), want)
 	}
 	// More runs than this change the noise by an amount that has no effect.

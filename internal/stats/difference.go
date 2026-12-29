@@ -43,6 +43,8 @@ type Difference struct {
 	// The sums that the interval uses: the sum of the task differences and the sum
 	// of their squares.
 	sum, squares float64
+	// fourth is the sum of the fourth powers of the task differences minus their mean.
+	fourth float64
 }
 
 // addedWeight is the weight of the tasks that the interval adds to the data.
@@ -70,9 +72,11 @@ func NewDifference(pairs []Pair) Difference {
 		noiseBase, noiseCand float64
 		manyBase, manyCand   int // the tasks with two runs or more
 	)
-	for _, p := range pairs {
+	differences := make([]float64, len(pairs))
+	for i, p := range pairs {
 		base, cand := Mean(p.Baseline), Mean(p.Candidate)
 		d := cand - base
+		differences[i] = d
 		sumBase += base
 		sumCand += cand
 		if d != 0 {
@@ -96,6 +100,10 @@ func NewDifference(pairs []Pair) Difference {
 		// The sum of the squares of (d - mean) is the sum of the squares minus n x mean^2.
 		// A small negative result can come from rounding when all differences are equal.
 		out.SD = math.Sqrt(max(out.squares-n*out.Mean*out.Mean, 0) / (n - 1))
+	}
+	for _, d := range differences {
+		d -= out.Mean
+		out.fourth += d * d * d * d
 	}
 	if manyBase > 0 && manyCand > 0 {
 		out.NoiseKnown = true
@@ -277,13 +285,29 @@ func (d Difference) RunsFor(change float64) (factor float64, ok bool) {
 	// The variation between the tasks is the variance of the task differences minus
 	// the noise. The variance comes from these tasks only, so it can be too small by
 	// chance, and the number of runs is then too small. The calculation uses the
-	// upper limit of the variance: the true variance is above it in 2.5% of the
-	// cases, for differences with a normal distribution. The limit is
-	// SD^2 x (n - 1) / c, where c is the 2.5% point of the chi-square distribution
-	// with n - 1 degrees of freedom. The formula of Wilson and Hilferty gives
-	// c / (n - 1) as the third power of 1 - k - z x root(k), with k = 2 / (9 (n - 1)).
-	// total is above 3.84 here, so there are 4 tasks or more, and the power is above 0.
-	k := 2 / (9 * float64(d.Tasks-1))
+	// upper limit of the variance: the true variance is above it in about 2.5% of
+	// the cases. The limit is SD^2 x f / c, where c is the 2.5% point of the
+	// chi-square distribution with f degrees of freedom. The formula of Wilson and
+	// Hilferty gives c / f as the third power of 1 - k - z x root(k), with
+	// k = 2 / (9 f).
+	//
+	// For differences with a normal distribution, f is n - 1. When few tasks have a
+	// difference, the variance changes more between two comparisons than that. The
+	// variance of a sample variance is (m4 / SD^4 - (n - 3) / (n - 1)) x SD^4 / n,
+	// where m4 is the mean of the fourth powers of the differences minus their mean.
+	// The chi-square distribution gives 2 x SD^4 / f. So f is 2n divided by the
+	// first factor, and not above n - 1. For all data it is above 2, so the power
+	// is above 0. Rounding can make it smaller when all differences are almost equal.
+	// total is above 3.84 here, so there are 4 tasks or more.
+	n := float64(d.Tasks)
+	free := n - 1
+	if d.SD > 0 {
+		spread := d.fourth/(n*d.SD*d.SD*d.SD*d.SD) - (n-3)/(n-1)
+		if spread > 2*n/(n-1) {
+			free = max(2*n/spread, 2)
+		}
+	}
+	k := 2 / (9 * free)
 	c := 1 - k - z975*math.Sqrt(k)
 	upper := d.SD * d.SD / (c * c * c)
 	// The variance that the change can add is between the tasks (see varianceWith),

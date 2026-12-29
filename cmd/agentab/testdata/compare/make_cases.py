@@ -73,22 +73,25 @@ write("more-tasks", "base2.jsonl", passes(t, span(1, 19) + span(21, 21)))
 write("more-tasks", "cand1.jsonl", passes(t, span(8, 29)))
 write("more-tasks", "cand2.jsonl", passes(t, span(8, 28)))
 
-# more-runs: 100 tasks, 2 runs. 6 tasks get better and 2 get worse in the two runs.
-# 60 tasks pass in one run of two in each version, and 32 tasks always pass. So the
-# runs have much noise and the tasks differ little: more runs can help. Margin 10 points.
+# more-runs: 100 tasks, 2 runs. 14 tasks pass one run of two of the baseline and the two runs
+# of the candidate. 6 tasks pass the two runs of the baseline and one run of two of the candidate.
+# 80 tasks always pass. So few tasks have a difference, all of the variation can be noise, and
+# more runs can help. Margin 10 points. The number of runs depends on the upper limit of the
+# variance (docs/adr/0015): 1.1 times with no upper limit, 1.7 times with the upper limit for a
+# normal distribution, and 2.5 times with the upper limit that agentab uses.
 t = ids(100, 3)
-write("more-runs", "base1.jsonl", passes(t, span(1, 30, 3) + span(61, 92, 3) + span(99, 100, 3)))
-write("more-runs", "base2.jsonl", passes(t, span(31, 60, 3) + span(61, 92, 3) + span(99, 100, 3)))
-write("more-runs", "cand1.jsonl", passes(t, span(31, 60, 3) + span(61, 92, 3) + span(93, 98, 3)))
-write("more-runs", "cand2.jsonl", passes(t, span(1, 30, 3) + span(61, 92, 3) + span(93, 98, 3)))
+always = span(21, 100, 3)
+write("more-runs", "base1.jsonl", passes(t, span(1, 7, 3) + span(15, 20, 3) + always))
+write("more-runs", "base2.jsonl", passes(t, span(8, 14, 3) + span(15, 20, 3) + always))
+write("more-runs", "cand1.jsonl", passes(t, span(1, 14, 3) + span(15, 17, 3) + always))
+write("more-runs", "cand2.jsonl", passes(t, span(1, 14, 3) + span(18, 20, 3) + always))
 
 # one-run-task: the case more-runs, but the last task has one run of the baseline. The
 # noise is then not measured on each task, and there is no number of runs. Margin 10 points.
-t = ids(100, 3)
-write("one-run-task", "base1.jsonl", passes(t, span(1, 30, 3) + span(61, 92, 3) + span(99, 100, 3)))
-write("one-run-task", "base2.jsonl", passes(t[:-1], span(31, 60, 3) + span(61, 92, 3) + span(99, 99, 3)))
-write("one-run-task", "cand1.jsonl", passes(t, span(31, 60, 3) + span(61, 92, 3) + span(93, 98, 3)))
-write("one-run-task", "cand2.jsonl", passes(t, span(1, 30, 3) + span(61, 92, 3) + span(93, 98, 3)))
+write("one-run-task", "base1.jsonl", passes(t, span(1, 7, 3) + span(15, 20, 3) + always))
+write("one-run-task", "base2.jsonl", passes(t[:-1], span(8, 14, 3) + span(15, 20, 3) + always[:-1]))
+write("one-run-task", "cand1.jsonl", passes(t, span(1, 14, 3) + span(15, 17, 3) + always))
+write("one-run-task", "cand2.jsonl", passes(t, span(1, 14, 3) + span(18, 20, 3) + always))
 
 # few-tasks: 5 tasks.
 t = ids(5)

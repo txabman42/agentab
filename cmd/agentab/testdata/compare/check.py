@@ -110,6 +110,7 @@ def difference(pairs):
         p = exchange(pairs)
         out["not_confirmed"] = p is not None and p > 0.05
     out["sd"] = math.sqrt(variance(d)) if n > 1 else 0.0
+    out["fourth"] = mean([(x - total / n) ** 4 for x in d])
     many_a = [variance(a) / len(a) for a, _ in pairs if len(a) > 1]
     many_b = [variance(b) / len(b) for _, b in pairs if len(b) > 1]
     out["noise"] = mean(many_a) + mean(many_b) if many_a and many_b else None
@@ -125,9 +126,16 @@ def added(d, change):
 
 
 def upper(d):
-    """The upper limit (97.5%) of the variance of the task differences: the variance multiplied by n - 1 and
-    divided by the 2.5% point of the chi-square distribution, with the formula of Wilson and Hilferty."""
-    k = 2 / (9 * (d["tasks"] - 1))
+    """The upper limit (97.5%) of the variance of the task differences: the variance multiplied by the
+    degrees of freedom and divided by the 2.5% point of the chi-square distribution, with the formula of
+    Wilson and Hilferty. The degrees of freedom are n - 1, or fewer when few tasks have a difference:
+    2 n / (m4 / variance^2 - (n - 3) / (n - 1)), where m4 is the mean of the fourth powers of the
+    differences minus their mean."""
+    n = d["tasks"]
+    free = n - 1
+    if d["sd"] > 0:
+        free = min(free, 2 * n / (d["fourth"] / d["sd"] ** 4 - (n - 3) / (n - 1)))
+    k = 2 / (9 * free)
     return d["sd"] ** 2 / (1 - k - Z * math.sqrt(k)) ** 3
 
 

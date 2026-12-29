@@ -2,17 +2,17 @@
   verdict      not known
   cause        The interval holds 0 and it is not inside the margin. With these data,
                the candidate can be better, worse, or not different.
-  difference   +4.0 points   (95% interval: -2.6 to +10.3)
-  pass rate    64.0% -> 68.0%
+  difference   +4.0 points   (95% interval: -1.7 to +9.4)
+  pass rate    93.0% -> 97.0%
   margin       10.0 points
   tasks        100 shared by the baseline and the candidate, 2 runs for each task
-  noise        two runs of one version differ on 60% (baseline) and 60% (candidate) of
+  noise        two runs of one version differ on 14% (baseline) and 6% (candidate) of
                the tasks
   quality      same tasks, repeated runs, no control. Strong: the noise is measured.
                agentab cannot see if the environment changed.
-  missing      The smallest change that these data can show: 11.8 points.
-               To show a change of 10.0 points (the margin): about 124 tasks with the
-               runs of these files, or these 100 tasks with about 6.7 times the runs
+  missing      The smallest change that these data can show: 10.2 points.
+               To show a change of 10.0 points (the margin): about 103 tasks with the
+               runs of these files, or these 100 tasks with about 2.5 times the runs
                for each task.
   note         The verdict and the interval are for the kind of work that the tasks are
                a sample of, not only for the tasks in the files.

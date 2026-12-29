@@ -532,6 +532,10 @@ func TestSmallestChangeAndTasksFor(t *testing.T) {
 // 0.172941 + 0.2 x 0.8 = 0.332941, which is more: more runs cannot make the data sufficient.
 // For a change of 0.1: the largest sum of squares is 0.0293, for each task 0.000731. Not possible.
 // For a change of 0.09: change x n = 3.6, below 1.959964 x root(3.8415) = 3.8415. Not possible.
+//
+// In these 40 tasks the differences are 0.5 and -0.5 only. The mean of their fourth powers is 0.0625, and
+// 0.0625 / 0.256410^2 = 0.9506. This is below 3, the value of a normal distribution, so the degrees of
+// freedom stay 39.
 func TestRunsFor(t *testing.T) {
 	var baseline, candidate [][]float64
 	for range 20 {
@@ -577,6 +581,61 @@ func TestRunsFor(t *testing.T) {
 	}
 	if factor, ok := d.RunsFor(0.35); ok {
 		t.Errorf("RunsFor(0.35) = %v with one run for one task, want not possible", factor)
+	}
+}
+
+// Few tasks have a difference. The variance of the differences then changes more between two comparisons
+// than the chi-square distribution with n - 1 degrees of freedom says, and the upper limit uses fewer
+// degrees of freedom. By hand, 100 tasks with 2 runs for each version:
+//
+//	10 tasks: baseline 1 0, candidate 1 1: d = 0.5, noise 0.25
+//	10 tasks: baseline 1 1, candidate 0 1: d = -0.5, noise 0.25
+//	80 tasks: baseline 1 1, candidate 1 1: d = 0, noise 0
+//
+// Variance of d: mean 0, squares 20 x 0.25 = 5, divided by 99 = 0.050505. Noise: 0.025 + 0.025 = 0.05.
+// The mean of the fourth powers of d: 20 x 0.0625 / 100 = 0.0125. Divided by the square of the variance:
+// 0.0125 / 0.050505^2 = 4.9005. A normal distribution has 3.
+//
+// The variance of a sample variance is (m4 / variance^2 - (n - 3) / (n - 1)) x variance^2 / n, where m4 is
+// the mean of the fourth powers. A chi-square distribution with f degrees of freedom gives
+// 2 x variance^2 / f. So f = 2 n / (m4 / variance^2 - (n - 3) / (n - 1)) = 200 / (4.9005 - 0.9798) = 51.011.
+// With a normal distribution this is n - 1 = 99.
+//
+// Wilson and Hilferty with 51.011: 2 / (9 x 51.011) = 0.0043563, and
+// (1 - 0.0043563 - 1.959964 x root(0.0043563))^3 = 0.866281^3 = 0.650094. The upper limit is
+// 0.050505 / 0.650094 = 0.077689, and the part between the tasks is 0.077689 - 0.05 = 0.027689.
+// With 99 degrees of freedom: 0.904896^3 = 0.740963, upper limit 0.068161, between the tasks 0.018161.
+//
+// For a change of 0.12: change x n = 12, the largest sum of squares is 15.7032 (see TestRunsFor), for each
+// task 0.157032. Between the tasks: 0.027689 + 0.12 x 0.88 = 0.133289. The noise can be 0.023743. The runs
+// must be 0.05 / 0.023743 = 2.106 times as many. With 99 degrees of freedom the number is 1.503.
+//
+// For a change of 0.105: change x n = 10.5. The largest sum of squares is 11.4176 (1.959964 x root(11.4176 +
+// 3.8415) + 0.841621 x root(11.4176) = 7.6562 + 2.8438 = 10.5000), for each task 0.114176. Between the tasks:
+// 0.027689 + 0.105 x 0.895 = 0.121664, which is more: no number. With 99 degrees of freedom, between the
+// tasks is 0.112136, and the number is 24.5.
+func TestRunsForWhenFewTasksHaveADifference(t *testing.T) {
+	var baseline, candidate [][]float64
+	for i := range 100 {
+		switch {
+		case i < 10:
+			baseline, candidate = append(baseline, []float64{1, 0}), append(candidate, []float64{1, 1})
+		case i < 20:
+			baseline, candidate = append(baseline, []float64{1, 1}), append(candidate, []float64{0, 1})
+		default:
+			baseline, candidate = append(baseline, []float64{1, 1}), append(candidate, []float64{1, 1})
+		}
+	}
+	d := NewDifference(pairs(baseline, candidate))
+	if !d.NoiseOnEachTask || !within(d.NoiseVariance, 0.05, 2e-6) || !within(d.SD*d.SD, 0.050505, 2e-6) {
+		t.Fatalf("NoiseVariance = %.6f, on each task %v, variance %.6f, want 0.05, true, and 0.050505", d.NoiseVariance, d.NoiseOnEachTask, d.SD*d.SD)
+	}
+	factor, ok := d.RunsFor(0.12)
+	if !ok || !within(factor, 2.106, 0.002) {
+		t.Errorf("RunsFor(0.12) = %v, %v, want 2.106 and true", factor, ok)
+	}
+	if factor, ok := d.RunsFor(0.105); ok {
+		t.Errorf("RunsFor(0.105) = %v, want not possible", factor)
 	}
 }
 
