@@ -204,7 +204,7 @@ def noise(version):
     if not out["enough"]:
         return out
     mean_var = sum(2 * variance(s) / len(s) for s in used)
-    out["smallest_change"] = (Z + POWER) * math.sqrt(mean_var) / n
+    out["smallest_change"] = (Z * math.sqrt(mean_var + Z * Z) + POWER * math.sqrt(mean_var)) / n
     if out["pass_fail"]:
         # One run against one more run of each task, exactly. With scores of 0 and 1,
         # the difference of a task is -1 or +1 with the same probability, and it is

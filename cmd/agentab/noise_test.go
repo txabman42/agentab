@@ -98,9 +98,10 @@ func enterCase(t *testing.T, command, name string, logs []string) string {
 // P(S = 0) = 0.25, P(|S| = 1) = 0.416667, P(|S| = 2) = 0.236111, P(|S| = 3) = 0.083333,
 // P(|S| = 4) = 0.013889. One task is 10 points, so 3 points or more is |S| of 1 or more: 75%.
 // P(|S| <= 2) = 0.902778 and P(|S| <= 3) = 0.986111, so the 95% size is 3 tasks = 30.0 points.
-// Smallest change: the variances are 0.25, 0.333333, 0.25, 0.333333. The sum of
-// 2 x variance / 4 is 0.583333, the square root is 0.763763.
-// 2.801585 x 0.763763 / 10 = 21.4 points. Divided by the square root of 2: 15.1 points.
+// Smallest change: the variances are 0.25, 0.333333, 0.25, 0.333333. The sum S of
+// 2 x variance / 4 is 0.583333. With the condition of the comparison (docs/adr/0021):
+// (1.959964 x root(S + 3.841459) + 0.841621 x root(S)) / 10 = (4.122821 + 0.642799) / 10 = 47.7 points.
+// With two times the runs, S is 0.291667: (3.984625 + 0.454528) / 10 = 44.4 points.
 //
 // The golden text of the case "inspect-and-plain" was also written by hand first.
 // The tables of make_logs.py and the plain file give three runs for each task:
@@ -111,8 +112,9 @@ func enterCase(t *testing.T, command, name string, logs []string) string {
 // One run against one run: the difference of each task is -1, 0, or +1 with a probability of 1/3 each.
 // Of the 81 cases for four tasks, the sum is 0 in 19, so 62 / 81 = 77% have 3 points or more.
 // |S| is 3 or less in 79 of 81 cases (97.5%) and 2 or less in 71 (87.7%): the 95% size is 3 tasks = 75.0 points.
-// Smallest change: each variance is 1/3. The sum of 2 x variance / 3 is 8/9, the square root is 0.942809.
-// 2.801585 x 0.942809 / 4 = 66.0 points. Divided by the square root of 2: 46.7 points.
+// Smallest change: each variance is 1/3. The sum S of 2 x variance / 3 is 8/9:
+// (1.959964 x root(8/9 + 3.841459) + 0.841621 x root(8/9)) / 4 = (4.262796 + 0.793488) / 4 = 1.264. With two
+// times the runs, S is 4/9: (4.057600 + 0.561081) / 4 = 1.155. The two are more than 100 points.
 //
 // The three other cases with logs of Inspect AI have too little variation for a size:
 // "inspect" (t01: 1 1, t02: 1 0, t03: 0 0, t04: 1 0) has a pass rate of 50.0% and 2 of 4 tasks differ;

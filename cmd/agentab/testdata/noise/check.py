@@ -63,9 +63,10 @@ def numbers(folder, names):
     }
     if len(mixed) < 3:
         return out
-    se = math.sqrt(sum(2 * variance(s) / len(s) for s in used)) / n
-    out["smallest"] = 2.801585 * se
-    out["smallest2"] = 2.801585 * se / math.sqrt(2)
+    # The smallest change that a comparison finds in 80% of the cases (docs/adr/0021).
+    noise = float(sum(2 * variance(s) / len(s) for s in used))
+    for name, total in (("smallest", noise), ("smallest2", noise / 2)):
+        out[name] = (1.959964 * math.sqrt(total + 1.959964 ** 2) + 0.841621 * math.sqrt(total)) / n
     if all(x in (0, 1) for s in used for x in s):
         dist = {}
         for combo in itertools.product(*[pairs(s) for s in mixed]):

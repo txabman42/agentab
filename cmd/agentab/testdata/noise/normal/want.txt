@@ -7,6 +7,6 @@
                a difference of 3 points or more in 75% of the cases
                95% of the differences are 30.0 points or less
   the smallest change that a comparison on these tasks could show, in the best case
-               21.4 points with the runs in these files
-               15.1 points with two times the runs
+               47.7 points with the runs in these files
+               44.4 points with two times the runs
 

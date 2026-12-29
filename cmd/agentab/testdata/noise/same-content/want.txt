@@ -7,8 +7,8 @@
                a difference of 3 points or more in 74% of the cases
                95% of the differences are 75.0 points or less
   the smallest change that a comparison on these tasks could show, in the best case
-               57.2 points with the runs in these files
-               40.4 points with two times the runs
+               more than 100 points (no change is that large) with the runs in these files
+               more than 100 points (no change is that large) with two times the runs
   warning      run1.jsonl and copy.jsonl have the same runs with the same results, in
                the same order. agentab counts them as different runs. If one file is a
                copy of the other, give it one time

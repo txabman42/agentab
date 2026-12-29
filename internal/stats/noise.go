@@ -56,7 +56,9 @@ type Noise struct {
 	// SmallestChange is the smallest change that a comparison on these tasks could
 	// show in 80% of the cases with a 95% interval, in the best case: the candidate
 	// has the same noise and the same number of runs, and it changes each task by
-	// the same amount. SmallestChange2x is the same with two times the runs.
+	// the same amount. SmallestChange2x is the same with two times the runs. The
+	// condition is the one of the comparison (shows). With few tasks, a value can be
+	// above 1: no change is that large.
 	SmallestChange   float64
 	SmallestChange2x float64
 }
@@ -98,8 +100,9 @@ func NewNoise(tasks [][]float64) Noise {
 		return out
 	}
 	out.Enough = true
-	out.SmallestChange = (z975 + z80) * math.Sqrt(meanVar) / n
-	out.SmallestChange2x = out.SmallestChange / math.Sqrt2
+	// The change is the same on each task, so the noise is all the variance of a task difference.
+	out.SmallestChange = smallestShown(n, meanVar/n)
+	out.SmallestChange2x = smallestShown(n, meanVar/n/2)
 
 	if out.PassFail && out.MixedTasks <= maxExactTasks {
 		// With scores of 0 and 1, the difference between two runs of a task is -1 or +1

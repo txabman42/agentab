@@ -21,11 +21,11 @@ func TestNewNoise(t *testing.T) {
 	//   3 points or more: 10/12.
 	//   95% size: 40 points or less has 10/12, which is below 95%. 60 points or less has 1. Size 0.6.
 	//
-	// Smallest change, best case: 2.801585 x square root of the sum of (2 x variance / runs), divided by 5.
-	//   A: 2 x 0.5 / 2 = 0.5.  B: 2 x (1/3) / 4 = 1/6.  E: 0.5.  Sum 7/6. Square root 1.0801234.
-	//   Divided by 5: 0.2160247. Multiplied by 2.801585: 0.6052115.
-	//   With two times the runs: 0.6052115 / 1.4142136 = 0.4279491.
-	//   2.801585 = 1.959964 + 0.841621 (the 97.5% point and the 80% point of the normal distribution).
+	// Smallest change, best case (the condition of a comparison, docs/adr/0021): with S as the sum of
+	// (2 x variance / runs), it is (1.959964 x root(S + 3.841459) + 0.841621 x root(S)) / 5.
+	//   A: 2 x 0.5 / 2 = 0.5.  B: 2 x (1/3) / 4 = 1/6.  E: 0.5.  S = 7/6.
+	//   Roots 2.237884 and 1.080123: (4.386172 + 0.909055) / 5 = 1.0590454.
+	//   With two times the runs, S = 7/12: roots 2.103519 and 0.763763: (4.122821 + 0.642799) / 5 = 0.9531240.
 	got := NewNoise([][]float64{{1, 0}, {1, 1, 0, 0}, {1, 1}, {0, 0, 0}, {0, 1}})
 	want := Noise{
 		MeanScore:        0.5,
@@ -36,8 +36,8 @@ func TestNewNoise(t *testing.T) {
 		Exact:            true,
 		Share3:           10.0 / 12,
 		Size95:           0.6,
-		SmallestChange:   0.6052115,
-		SmallestChange2x: 0.4279491,
+		SmallestChange:   1.0590454,
+		SmallestChange2x: 0.9531240,
 	}
 	checkNoise(t, got, want)
 }
@@ -56,8 +56,9 @@ func TestNewNoiseADifferenceOfExactly3Points(t *testing.T) {
 	//   The command for these four numbers:
 	//   python3 -c "from math import comb; p = lambda j: sum(comb(31, k) for k in range(32) if abs(2*k - 31) <= j) / 2**31; print(1 - p(1), 1 - p(3), p(9), p(11))"
 	//
-	// Smallest change: the sum of (2 x variance / runs) is 31 x 0.5 = 15.5. Square root 3.937004.
-	//   Divided by 100 and multiplied by 2.801585: 0.1102985. With two times the runs: 0.0779928.
+	// Smallest change: S is 31 x 0.5 = 15.5.
+	//   Roots 4.397893 and 3.937004: (8.619712 + 3.313465) / 100 = 0.1193318.
+	//   With two times the runs, S = 7.75: roots 3.404623 and 2.783882: (6.672938 + 2.342974) / 100 = 0.0901591.
 	var tasks [][]float64
 	for i := range 100 {
 		switch {
@@ -78,8 +79,8 @@ func TestNewNoiseADifferenceOfExactly3Points(t *testing.T) {
 		Exact:            true,
 		Share3:           0.720100,
 		Size95:           0.11,
-		SmallestChange:   0.1102985,
-		SmallestChange2x: 0.0779928,
+		SmallestChange:   0.1193318,
+		SmallestChange2x: 0.0901591,
 	}
 	checkNoise(t, NewNoise(tasks), want)
 }
@@ -97,8 +98,9 @@ func TestNewNoiseScoresBetween0And1(t *testing.T) {
 	//   95% size: 1.959964 x 0.124722 = 0.244450.
 	//   3 points or more: python3 -c "import math; print(math.erfc(0.03 / 0.124722 / math.sqrt(2)))" gives 0.8099156.
 	//
-	// Smallest change: sum of (2 x variance / runs) = 0.02 + 0.02 + 0.02 = 0.06. Square root 0.244949.
-	//   Divided by 3: 0.0816497. Multiplied by 2.801585: 0.2287485. With two times the runs: 0.1617496.
+	// Smallest change: S = 0.02 + 0.02 + 0.02 = 0.06. The result is above 1: 3 tasks cannot show a change.
+	//   Roots 1.975211 and 0.244949: (3.871343 + 0.206154) / 3 = 1.3591656.
+	//   With two times the runs, S = 0.03: roots 1.967602 and 0.173205: (3.856430 + 0.145773) / 3 = 1.3340676.
 	got := NewNoise([][]float64{{0.2, 0.4}, {0.5, 0.5, 0.8}, {0.9, 0.7}})
 	want := Noise{
 		MeanScore:        0.566667,
@@ -109,10 +111,31 @@ func TestNewNoiseScoresBetween0And1(t *testing.T) {
 		Exact:            false,
 		Share3:           0.8099156,
 		Size95:           0.244450,
-		SmallestChange:   0.2287485,
-		SmallestChange2x: 0.1617496,
+		SmallestChange:   1.3591656,
+		SmallestChange2x: 1.3340676,
 	}
 	checkNoise(t, got, want)
+}
+
+// The smallest change of the noise report is the limit of the condition that the
+// comparison uses for "found in 80% of the cases" (shows), with the variance of the
+// noise only. A formula with no added tasks fails here (docs/adr/0021): for 20 tasks with
+// 10 runs, a comparison found a change of the size that it gave in 5% of the cases.
+func TestNoiseSmallestChangeIsTheLimitOfTheComparison(t *testing.T) {
+	for _, tt := range []struct{ tasks, ones, runs int }{{20, 4, 10}, {50, 4, 10}, {100, 1, 10}, {97, 2, 4}, {400, 1, 2}} {
+		tasks := make([][]float64, tt.tasks)
+		for i := range tasks {
+			tasks[i] = append(repeat(tt.ones, 1), repeat(tt.runs-tt.ones, 0)...)
+		}
+		got := NewNoise(tasks)
+		n := float64(tt.tasks)
+		variance := 2 * Variance(tasks[0]) / float64(tt.runs)
+		for _, c := range []struct{ change, variance float64 }{{got.SmallestChange, variance}, {got.SmallestChange2x, variance / 2}} {
+			if !shows(c.change*1.0001, n, c.variance) || shows(c.change*0.9999, n, c.variance) {
+				t.Errorf("%+v: the smallest change %.5f is not the limit of the comparison", tt, c.change)
+			}
+		}
+	}
 }
 
 func TestNewNoiseTooLittleVariation(t *testing.T) {

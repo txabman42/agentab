@@ -221,6 +221,13 @@ func (d Difference) varianceWith(change float64) float64 {
 	return d.SD*d.SD + e*(1-e)
 }
 
+// smallestShown returns the smallest change for which shows is true with n tasks,
+// when the variance does not depend on the change.
+func smallestShown(n, variance float64) float64 {
+	squares := n * variance
+	return (z975*math.Sqrt(squares+addedWeight) + z80*math.Sqrt(squares)) / n
+}
+
 // SmallestChange returns the smallest true difference that a comparison with these
 // tasks and runs finds in 80% of the cases or more. It is 0 when these tasks cannot
 // show a difference of any size.
