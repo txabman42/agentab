@@ -2,7 +2,7 @@
 # Download the 120 report files of a public set of results on SWE-bench Verified:
 # 12 agent versions (2 scaffolds, 3 models, 2 temperatures), 500 tasks, 10 runs each.
 # Source: the Hugging Face dataset ASSERT-KTH/agentic-evals-artifacts, at one fixed revision.
-# License of the data: CC BY 4.0 (the card of the dataset). The README of this folder has the citation.
+# License of the data: CC BY 4.0 (the card of the dataset). validation/README.md has the citation.
 # Each file is about 49 KB of JSON: the lists of the task identifiers by outcome. It holds no patch and no log.
 # No credentials. A file that is already in the folder is not downloaded again.
 # Usage: sh fetch.sh FOLDER

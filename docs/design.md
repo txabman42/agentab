@@ -1,6 +1,6 @@
 # Design
 
-Status: the `noise` command, the `compare` command, and the input exist. The decisions for `noise` and the input are in [ADR 0002 to 0009](adr/). The owner accepted them on 2026-12-28. The decisions for `compare` are in [ADR 0010 to 0019](adr/). They were accepted at the gate of the milestone on 2026-12-29, without [ADR 0016](adr/0016-many-candidates.md) (many candidates), which stays a proposal and is not built for the first release. The scope is decided ([ADR 0001](adr/0001-scope-ends-at-the-verdict.md)). Each open point is in [Open questions](#open-questions).
+Status: the `noise` command, the `compare` command, and the input exist. The decisions for `noise` and the input are in [ADR 0002 to 0009](adr/). The owner accepted them on 2026-12-28. The decisions for `compare` are in [ADR 0010 to 0019](adr/). They were accepted at the gate of the milestone on 2026-12-29, without [ADR 0016](adr/0016-many-candidates.md) (many candidates), which stays a proposal and is not built for the first release. [ADR 0020](adr/0020-the-proof-on-real-data.md) (the proof on real data) is a proposal. The scope is decided ([ADR 0001](adr/0001-scope-ends-at-the-verdict.md)). Each open point is in [Open questions](#open-questions).
 
 The words in this document are defined in [`CONTEXT.md`](../CONTEXT.md).
 
@@ -197,7 +197,8 @@ State these limits in the documents for users. Do not hide them.
 - **The verdict is about the kind of work that the tasks are a sample of.** If the tasks are not like the real use of the agent, the verdict does not extend to the real use.
 - **The scores are taken as true.** If a judge model gave the scores, the errors of the judge are not in the interval.
 - **Lost runs are taken as lost by chance.** If a version loses runs more frequently on tasks that it would fail, the verdict is too good for that version.
-- **Small changes need many tasks.** In the public data, a change of 3 points needs about 400 to 1,500 tasks with 4 runs each. With fewer tasks the verdict is `not known`.
+- **Small changes need many tasks.** In the public data, a change of 3 points needs about 400 to 1,500 tasks with 4 runs each. With fewer tasks the verdict is `not known`. In three public data sets, agentab finds a measured difference of 10 points or more in 74 of 76 pairs of versions, and a difference below 5 points only with 500 tasks and 10 runs ([`validation/README.md`](../validation/README.md)).
+- **The evidence from real data is for scores of 0 and 1.** No public data set was found that has scores between 0 and 1, repeated runs, and a license, and no public data set has a control. For these two cases the evidence is the simulation.
 - **agentab is more careful than the planned rate.** The interval adds tasks that are not real for what the sample cannot show (few tasks that break), and an exact test must confirm it. In the simulation tests, a comparison of two versions with no difference gives `better` or `worse` in 1.9% of the cases with 100 tasks and in 3.4% with 400 tasks, on average. The first plan was 4.0% to 6.0% in the cells of the rule "not too careful", and 56 of these 80 cells are below it. A decision removed that floor, and a test for the cost of the method is in its place ([ADR 0019](adr/0019-the-cost-of-the-method-and-the-known-shape.md)). With 10 tasks it is 0.1% on average. A true difference is found less frequently than with a simple interval.
 - **Lost runs can take the verdict away.** A score of 0 or 1 for each lost run is the worst case. With many lost runs, the verdict is `not known` almost always ([ADR 0013](adr/0013-lost-runs-in-a-comparison.md)).
 - **One in twenty.** With a 95% interval, a comparison of two versions with no difference gives `better` or `worse` in about 5% of the cases. This is the planned false alarm rate.
@@ -234,5 +235,5 @@ Decide each of these before the first golden file that it affects, because the g
 
 ### Later
 
-15. **Other measures.** Cost and duration for each run are as important as the score for many decisions. The first version compares the score only.
+15. **Other measures.** Cost and duration for each run are as important as the score for many decisions. The first version compares the score only. What a comparison of cost needs: a field in the input, with a unit that the user gives (many runners give tokens, not money). A method of its own, because a cost has no upper limit and a long tail (one run can cost many times the median run), and the interval of [ADR 0011](adr/0011-the-interval-method.md) is for a score from 0 to 1. A rule for lost runs, which have no cost or a part of a cost. Two results and not one verdict, because "better and more expensive" is a decision of the user. And real data: of the three public data sets, one has a cost for most versions.
 16. **Tasks that are not shared.** Results from live traffic have different tasks for each version. That needs a method without pairs. It is not in the first version.

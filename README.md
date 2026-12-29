@@ -4,7 +4,7 @@ Compare two versions of an AI agent on the same tasks: the version that you have
 
 It separates a real change from the normal variation between runs. It says "not known" when the data are not sufficient.
 
-> **Status: the two commands work, and there is no release yet.** `agentab compare` gives the verdict, and `agentab noise` shows the noise of one version. The method of `compare` is tested on simulated data and on one public data set. It is more careful than the planned rate, one known shape of data gives verdicts a little too frequently (see [Limits of the comparison](#limits-of-the-comparison)), and the check on a second data set is not done. The numbers on this page are real, and you can reproduce them now (see [Reproduce the numbers](#reproduce-the-numbers)).
+> **Status: the two commands work, and there is no release yet.** `agentab compare` gives the verdict, and `agentab noise` shows the noise of one version. The method of `compare` is tested on simulated data and on three public data sets. It was developed with one of them. It is more careful than the planned rate, and one known shape of data gives verdicts a little too frequently (see [Limits of the comparison](#limits-of-the-comparison)). The numbers on this page are real, and you can reproduce them now (see [Reproduce the numbers](#reproduce-the-numbers)).
 
 ## The problem
 
@@ -89,15 +89,16 @@ $ agentab compare --baseline ... --candidate ... --margin 3
 ### Limits of the comparison
 
 - **The verdict is for the kind of work that the tasks are a sample of.** The interval is wider than the interval of a tool that answers only for the tasks in the files. If your tasks are not like the real use of the agent, the verdict does not extend to the real use.
-- **agentab is more careful than the planned 5%.** The interval adds to the data what a sample cannot show: a candidate that breaks few tasks and is a little better on many others. In the simulation tests with no true difference, agentab says `better` or `worse` in 1.9% of the comparisons with 100 tasks, and in 3.4% with 400 tasks (the mean of 140 shapes of data for each). On the public results it is 1.3% to 1.8%. The first plan of the tests had a floor against a method that is too careful (4.0% or more in 80 shapes). The method is below it in 56 of these shapes, and no method that was tried keeps the floor and the limit for false alarms together. A decision removed the floor and put a test for the cost in its place ([ADR 0019](docs/adr/0019-the-cost-of-the-method-and-the-known-shape.md)). So a true difference is found less frequently than with a simple interval. With 100 tasks and a true difference of 10 points, agentab says `better` or `worse` in about 73% of the comparisons (the mean of 70 shapes of data in the simulation). With 50 tasks: 33%. With 20 tasks: 2.5%.
+- **agentab is more careful than the planned 5%.** The interval adds to the data what a sample cannot show: a candidate that breaks few tasks and is a little better on many others. In the simulation tests with no true difference, agentab says `better` or `worse` in 1.9% of the comparisons with 100 tasks, and in 3.4% with 400 tasks (the mean of 140 shapes of data for each). On public results of three benchmarks it is 1.3% to 3.9%, before the rule for lost runs takes more verdicts away. The first plan of the tests had a floor against a method that is too careful (4.0% or more in 80 shapes). The method is below it in 56 of these shapes, and no method that was tried keeps the floor and the limit for false alarms together. A decision removed the floor and put a test for the cost in its place ([ADR 0019](docs/adr/0019-the-cost-of-the-method-and-the-known-shape.md)). So a true difference is found less frequently than with a simple interval. With 100 tasks and a true difference of 10 points, agentab says `better` or `worse` in about 73% of the comparisons (the mean of 70 shapes of data in the simulation). With 50 tasks: 33%. With 20 tasks: 2.5%.
 - **One known shape of data is above the planned rate.** A review found it, and the method did not change for it. The scores are between 0 and 1 with almost no noise, almost half of the tasks go from 1 to 0, and all others get better by the amount that keeps the mean the same. With 15 to 93 tasks of this shape, agentab says `better` or `worse` in 6.1% to 7.1% of the comparisons by an exact calculation. The limit of the tests is 6.0% for all other shapes, and 8.0% for this one. With some noise in the scores (a standard deviation of 0.05), or with scores of pass and fail, the rate is below 6.0% ([ADR 0019](docs/adr/0019-the-cost-of-the-method-and-the-known-shape.md)).
 - **"The smallest change" and the number of tasks are careful.** agentab calculates them for the case where few tasks carry all the change (they go from pass to fail in all runs). For a change that is spread over the tasks, the numbers are larger than necessary, above all with many runs for each task. More runs do not make these numbers much smaller ([ADR 0015](docs/adr/0015-what-is-missing.md)).
-- **Small changes need many tasks.** In the public results, 97 tasks with 4 runs each can show a change of 10 to 17 points (the number depends on the pair of versions). A smaller change gives `not known` in most comparisons.
+- **Small changes need many tasks.** In public results, 97 tasks with 4 runs each can show a change of 9.8 to 16.5 points (the number depends on the pair of versions), and 500 tasks with 10 runs each can show a change of 2.3 to 4.5 points. A smaller change gives `not known` in most comparisons. [What real results show](#what-real-results-show) has the numbers.
 - **It cannot see a change of the environment** unless you give a control.
 - **Many comparisons add false alarms.** If you compare 20 candidates and keep the best one, or you look many times and stop when the result is good, the rate of false alarms is higher than 5%. agentab has no protection against this today. Run the winner again against the baseline, with new runs.
 - **Lost runs are counted in the worst case.** With many lost runs the verdict is `not known` almost always.
 - **It takes the scores as true.** If a judge model gave the scores, its errors are not in the interval.
-- **It was developed with one public data set.** The check on a second data set is planned before the first release.
+- **It was developed with one public data set and checked on two more.** All three have scores of pass and fail. No public data set was found that has scores between 0 and 1, repeated runs, and a license. For such scores the evidence is the simulation, and real pairs whose differences the tests change to values between 0 and 1.
+- **It does not compare cost or duration.** It compares the score only.
 
 ## See the noise of one version
 
@@ -166,23 +167,44 @@ A tool that gives verdicts must prove them.
 
 - **The task is the unit.** Ten runs of one task do not count as ten tasks. This is important: in the public results, a method that counts runs as tasks reports a difference in up to 19% of the comparisons where there is none on average. You can reproduce this number.
 - **Each claim has a test before it is on this page as a fact.** The main one: when the candidate is not better and not worse on average, agentab says `better` or `worse` in not more than about 5% of the comparisons. A simulation with 2,277 shapes of data tests it (`make prove`, about 4 minutes): few and many tasks, one and many runs, scores near 0 and near 1, lost runs, a change of the environment, and a candidate that breaks few tasks and is a little better on many others. In each shape with no true difference, agentab says `better` or `worse` in not more than 5.0% of 10,000 comparisons. The exception is the known shape in [Limits of the comparison](#limits-of-the-comparison): 5.8% to 7.6% in its 11 shapes. [ADR 0011](docs/adr/0011-the-interval-method.md) has the results of the methods that were not selected.
-- **The same test on real results.** For four public versions, the runs of a version are divided into two parts and compared: agentab says `better` or `worse` in 1.3% of 20,000 comparisons. For four real pairs with the versions exchanged at random on each task: 1.8%.
+- **The same test on real results.** Three public data sets: 36 agent versions and 152 pairs of versions, on three benchmarks. The design did not see two of the data sets: their checks and limits were written before a script read a result, and the first output is the recorded output. The runs of a version are divided into two parts and compared: agentab says `better` or `worse` in 1.3% to 2.9% of the comparisons, by data set (180,000 comparisons in all). Real pairs with the versions exchanged at random on each task: 2.4% to 3.9% (760,000 comparisons). The limit is 6.0%. These rates are for the verdict before the rule for lost runs, which is the larger count. The shapes of the 152 real pairs are also shapes of the simulation, with the highest rate at 5.1% ([`validation/README.md`](validation/README.md)).
 - **An independent review looks for wrong verdicts.** A reviewer who did not write the code looks for data that give a confident wrong verdict. The review of the comparison found three such shapes of data. The method changed, and the shapes are now part of the simulation. A second review of the new method found two more. One is corrected, and one is the known shape in [Limits of the comparison](#limits-of-the-comparison) ([ADR 0018](docs/adr/0018-the-changes-after-the-review-of-m2.md)). The same review found that "the smallest change" was too small when few tasks carry the change. That number now has the careful form.
-- **A second implementation checks the numbers.** A small Python script in [`validation/`](validation/), written before the Go code and with no shared code, calculates the difference and its standard error. agentab gives the same numbers to 5 decimal places for five pairs of public versions. For the noise report, the numbers of agentab agree with the reference for the 17 public versions, with three differences that come from the random draws of the reference ([`validation/README.md`](validation/README.md)).
+- **A second implementation checks the numbers.** A Python script in [`validation/`](validation/), with no shared code, has the full method. For each of the 152 pairs, agentab gives the same difference, the same interval, the same verdict, and the same cause. For each of the 36 versions, it gives the same numbers of the noise report. An older script, written before the Go code, gives the difference and its standard error for five pairs, and agentab agrees to 5 decimal places ([`validation/README.md`](validation/README.md)).
 - **`not known` is a valid answer.** agentab does not give a verdict that the data cannot support.
-- **What is not proved yet:** the method on a second data set. And the planned rate does not hold in the known shape above the limit (see [Limits of the comparison](#limits-of-the-comparison)). The simulation has the shapes that people thought of. Two reviews found shapes that it did not have, so a third can find more.
+- **What is not proved:** the planned rate does not hold in the known shape above the limit (see [Limits of the comparison](#limits-of-the-comparison)). No real data with scores between 0 and 1, and no real data with a control, were tested. The simulation has the shapes that people thought of. Two reviews found shapes that it did not have, so a third can find more.
 
 [`docs/testing.md`](docs/testing.md) describes the full method. [`docs/design.md`](docs/design.md) describes the design and its limits.
 
+### What real results show
+
+The pairs of versions of the three public data sets, by the size of the measured difference, and how many of them get `better` or `worse`:
+
+| Measured difference | 97 tasks, 4 runs (65 pairs) | 89 tasks, 5 runs (21 pairs) | 500 tasks, 10 runs (66 pairs) |
+|---|---|---|---|
+| below 5 points | 0 of 26 | 0 of 4 | 10 of 18 |
+| 5 to 10 points | 5 of 18 | 0 of 4 | 6 of 6 |
+| 10 points or more | 20 of 21 | 12 of 13 | 42 of 42 |
+
+- With about 90 tasks and 4 or 5 runs, agentab finds a difference of 10 points or more almost always, and a difference below 5 points never. With a margin of 5 points it never says `not different`: the data cannot show that.
+- With 500 tasks and 10 runs, it says `not different` for 10 pairs with a margin of 5 points, and it gives a verdict for 65 of the 66 pairs.
+- These pairs are different models and scaffolds. The change that you test can be smaller. Use `agentab noise` to see what your tasks can show.
+- The rule for lost runs changes a verdict to `not known` in 11 of the 88 pairs that have a lost run and a verdict of `better` or `worse` before the rule.
+
 ## Reproduce the numbers
 
-The numbers on this page come from the scripts in [`validation/tau2/`](validation/tau2/). They need Python 3 and `curl`, and no other package.
+The numbers on this page come from the scripts in [`validation/`](validation/). The scripts of the first data set are in [`validation/tau2/`](validation/tau2/). They need Python 3 and `curl`, and no other package.
 
 ```sh
 sh validation/tau2/reproduce.sh
 ```
 
 The script downloads the public results (about 3 MB), runs the checks (about 3 minutes), and compares the outputs with the recorded outputs in the repository. [`validation/README.md`](validation/README.md) explains the data and the outputs.
+
+To run all checks on real results, on the three public data sets (it needs Go, it downloads about 9 MB, and it takes about 45 minutes):
+
+```sh
+make validate
+```
 
 To get the reports of agentab for the same data, you need Go 1.25 or later:
 
@@ -210,7 +232,7 @@ sh validation/tau2/compare_check.sh
 | Check of the existing tools | Done |
 | `agentab noise`, with a reader for the JSON log of Inspect AI | Works. Not released. |
 | `agentab compare` | Works. Not released. |
-| Proof on public data | Done for one data set. Planned for a second data set. |
+| Proof on public data | Done for three data sets |
 | First release | Planned |
 | More readers | After the release, by request |
 

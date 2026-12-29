@@ -29,6 +29,7 @@ Read these files before you change something:
 | `sh validation/tau2/reproduce.sh` | The second implementation on the public data. It needs the network for the first run and takes about 3 minutes. |
 | `sh validation/tau2/noise_check.sh` | The noise report of agentab against the reference numbers on the public data. About 20 seconds. |
 | `sh validation/tau2/compare_check.sh` | `agentab compare` against the second implementation, and the invariant on the public data. About 2 minutes. |
+| `make validate` | All checks on real data: the three scripts above, and all versions and all pairs of three public data sets. It compares each output with its recorded output. The first run needs the network. About 45 minutes. Run it when the statistics, the comparison, or the input changes. |
 
 ## Layout
 
