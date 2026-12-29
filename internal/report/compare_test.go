@@ -9,6 +9,7 @@ import (
 
 	"github.com/txabman42/agentab/internal/compare"
 	"github.com/txabman42/agentab/internal/input"
+	"github.com/txabman42/agentab/internal/stats"
 )
 
 // The text of a result file (the version, the agent, the name of a file) goes to the
@@ -95,5 +96,28 @@ func TestSignedShowsTheSideOfASmallNumber(t *testing.T) {
 				t.Errorf("signed(%v) = %q, want %q", tt.x, got, tt.want)
 			}
 		})
+	}
+}
+
+// When the lost runs are the cause, the difference in the data can be large and sure. The
+// report must not say that it is smaller than the margin and not sure.
+func TestLostRunsDoNotGiveAStatementAboutTheDifference(t *testing.T) {
+	report := compare.Report{
+		Verdict:    compare.NotKnown,
+		Cause:      compare.CauseLostRuns,
+		Margin:     0.06,
+		Difference: stats.Difference{Tasks: 400, Different: 100, Mean: 0.10, Low: 0.061, High: 0.136},
+		Next:       &compare.Next{Action: compare.ActionRepeatLostRuns, SmallestChange: 0.05, Tasks: 350},
+	}
+	var out bytes.Buffer
+	if err := CompareText(&out, report); err != nil {
+		t.Fatal(err)
+	}
+	text := strings.Join(strings.Fields(out.String()), " ")
+	if strings.Contains(text, "The difference in these data is smaller") {
+		t.Errorf("the difference is +10.0 points and the margin is 6.0 points, but the text says that it is smaller:\n%s", out.String())
+	}
+	if !strings.Contains(text, "Run the lost runs again") {
+		t.Errorf("the text does not say what to do about the lost runs:\n%s", out.String())
 	}
 }

@@ -172,6 +172,12 @@ t = ids(31)
 write("many-runs", "base.jsonl", passes(t[:30], t[:30]) + [("t31", 1)] * 50)
 write("many-runs", "cand.jsonl", passes(t[:30], t[:30]) + [("t31", 0)] * 50)
 
+# same-difference: 10 tasks, 4 runs. Each task passes 0 of 4 runs of the baseline and 1 of 4 runs
+# of the candidate, so the differences of the tasks have no variation.
+t = ids(10)
+write("same-difference", "base.jsonl", passes(t, []) * 4)
+write("same-difference", "cand.jsonl", passes(t, t) + passes(t, []) * 3)
+
 # Errors.
 t = ids(12)
 good = passes(t, span(1, 6))

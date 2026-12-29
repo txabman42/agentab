@@ -280,7 +280,8 @@ func nextLines(r compare.Report) []string {
 			text += "."
 		}
 		out = append(out, text)
-	case n.Tasks > 0:
+	case n.Tasks > 0 && r.Cause != compare.CauseLostRuns:
+		// With lost runs as the cause, the difference in the data can be large and sure.
 		out = append(out, fmt.Sprintf("These tasks can show a change of %s (the margin) in most cases. "+
 			"The difference in these data is smaller than that, and it is not sure. More tasks or more runs make the interval narrower.", points(r.Margin)))
 	}

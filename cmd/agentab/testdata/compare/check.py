@@ -43,6 +43,7 @@ CASES = {
     "same-version": (TWO, None),
     "two-agents": (TWO, None),
     "many-runs": (TWO, None),
+    "same-difference": (TWO, 5),
 }
 
 
@@ -279,12 +280,12 @@ for case, ((base_files, cand_files, control_files), points) in CASES.items():
         check(case, "next", got["next"], None)
     else:
         n = got["next"]
-        smallest = smallest_change(d) if d["sd"] > 0 else None
+        smallest = smallest_change(d) if d["different"] > 0 and cause != "few_tasks" else None
         check(case, "next.smallest_change", n["smallest_change"], smallest)
         tasks = runs = None
         if cause == "few_tasks":
             tasks = MIN_TASKS
-        elif margin and d["sd"] > 0:
+        elif margin and d["different"] > 0:
             tasks = tasks_for(d, margin)
             runs = runs_for(d, margin)
         check(case, "next.tasks", n["tasks"], tasks)

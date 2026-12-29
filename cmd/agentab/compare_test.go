@@ -62,6 +62,7 @@ func TestCompareReport(t *testing.T) {
 		{name: "same-version", args: two, code: exitNotKnown},
 		{name: "two-agents", args: two, code: exitOK},
 		{name: "many-runs", args: two, code: exitNotKnown},
+		{name: "same-difference", args: with(two, "--margin", "5"), code: exitNotKnown},
 		// Logs of Inspect AI. The tables in make_logs.py give the scores.
 		{
 			name: "inspect", logs: []string{"execution-1.json", "execution-2.json"}, code: exitNotKnown,

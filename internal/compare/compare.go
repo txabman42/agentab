@@ -493,7 +493,8 @@ func next(r Report) *Next {
 	}
 	d := r.Difference
 	n := &Next{Action: ActionTasks}
-	if d.SD > 0 {
+	// Fewer than MinTasks tasks cannot show a change of any size: they give no verdict.
+	if d.Different > 0 && r.Cause != CauseFewTasks {
 		// SmallestChange is 0 when these tasks cannot show a change of any size.
 		n.SmallestChange = d.SmallestChange()
 		if r.Margin > 0 {
@@ -509,7 +510,6 @@ func next(r Report) *Next {
 	case r.Cause == CauseFewTasks:
 		// The variation of so few tasks is not a base for a larger number.
 		n.Tasks = MinTasks
-		n.RunsFactor, n.RunsCanHelp = 0, false
 	case r.Cause == CauseLostRuns:
 		n.Action = ActionRepeatLostRuns
 	case (r.Cause == CauseInterval || r.Cause == CauseNotConfirmed) && r.Margin == 0:

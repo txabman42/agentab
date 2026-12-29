@@ -491,9 +491,24 @@ func TestNext(t *testing.T) {
 	if r.Next == nil || r.Next.Tasks != 0 || math.Abs(r.Next.SmallestChange-0.095218) > 2e-6 {
 		t.Errorf("Next = %+v, want the smallest change only", r.Next)
 	}
-	// Fewer tasks than the minimum.
-	r = mustNew(t, version(same(5, 0)), version(same(5, 1)), nil, Options{})
-	if r.Next == nil || r.Next.Tasks != MinTasks {
-		t.Errorf("Next = %+v, want the minimum number of tasks", r.Next)
+	// Fewer tasks than the minimum. They give no verdict, so they cannot show a change of any size.
+	r = mustNew(t, version(same(9, 0)), version(with(same(9, 1), []float64{0}, 0)), nil, Options{Margin: 0.5})
+	if r.Next == nil || r.Next.Tasks != MinTasks || r.Next.SmallestChange != 0 {
+		t.Errorf("Next = %+v, want the minimum number of tasks and no smallest change", r.Next)
+	}
+}
+
+// All tasks have the same difference that is not 0, so the variation of the differences is
+// 0. The report must still say what is missing. By hand: 10 tasks, 4 runs, 0 of 4 against
+// 1 of 4. The sum is 2.5, which is below 3.84, so the interval holds 0.
+// Tasks for a margin of 0.05: it is below the difference in the data, so the variance is 0,
+// and the condition is 0.05 x n >= 1.959964 x 1.959964 = 3.841459: 76.8, so 77.
+func TestNextWhenAllTasksHaveTheSameDifference(t *testing.T) {
+	r := mustNew(t, version(same(10, 0, 0, 0, 0)), version(same(10, 1, 0, 0, 0)), nil, Options{Margin: 0.05})
+	if r.Verdict != NotKnown || r.Cause != CauseInterval || r.Next == nil {
+		t.Fatalf("verdict = %q (%q), Next = %v, want not known because of the interval", r.Verdict, r.Cause, r.Next)
+	}
+	if r.Next.Tasks != 77 || r.Next.SmallestChange <= 0 {
+		t.Errorf("Next = %+v, want 77 tasks and a smallest change", r.Next)
 	}
 }
