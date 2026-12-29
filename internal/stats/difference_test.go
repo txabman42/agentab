@@ -255,6 +255,54 @@ func TestExchangeTestWithOneTaskThatHasManyRuns(t *testing.T) {
 	}
 }
 
+// Scores of 0 and 1, and one task with so many runs that the common step of all
+// tasks is too small for a whole number of 64 bits: 43 tasks change fully with one
+// run (28 up, 15 down), one task has 1,000 passes of 4,471 runs for the baseline
+// and 999 passes of 4,472 runs for the candidate, and one task has 1,000 passes of
+// 700,001 runs and 998 passes of 700,003 runs. The common step of the first 44
+// tasks is 1 / 19,994,312. With the last task it is 1 / (19,994,312 x 490,002,800,003),
+// and the number below the line is above 2^63. The test must then use a different
+// calculation. It must not stop the program.
+//
+//	The differences of the two last tasks are -5,471 / 19,994,312 = -0.000274 and
+//	-1,402,002 / 490,002,800,003 = -0.000003. sum = 12.999724.
+//	centre = 12.999724 / 48.841459 = 0.266162. variance = 46.841459 / 48.841459 - 0.266162^2 = 0.888209.
+//	half = 1.959964 x root(0.888209 / 48.841459) = 0.264309. Low = 0.001853.
+//	The test: the two small differences are below 0, so each sum of 13 or more, or
+//	of -13 or less, from the 43 tasks is as far from 0 as the data. That is 28 tasks
+//	or more of the 43 in one direction: 0.065994, as in the test above.
+func TestExchangeTestWithACommonStepThatIsTooSmall(t *testing.T) {
+	var pairs []Pair
+	for range 28 {
+		pairs = append(pairs, Pair{Baseline: []float64{0}, Candidate: []float64{1}})
+	}
+	for range 15 {
+		pairs = append(pairs, Pair{Baseline: []float64{1}, Candidate: []float64{0}})
+	}
+	many := func(runs, passes int) []float64 {
+		out := make([]float64, runs)
+		for i := range passes {
+			out[i] = 1
+		}
+		return out
+	}
+	pairs = append(pairs,
+		Pair{Baseline: many(4471, 1000), Candidate: many(4472, 999)},
+		Pair{Baseline: many(700001, 1000), Candidate: many(700003, 998)},
+	)
+
+	if _, _, binary := wholeDifferences(pairs); binary {
+		t.Errorf("wholeDifferences = whole numbers for a common step that is too small, want not possible")
+	}
+	d := NewDifference(pairs)
+	if !within(d.Low, 0.001853, 2e-6) || !d.NotConfirmed {
+		t.Errorf("Low = %.6f, NotConfirmed = %v, want 0.001853 and true", d.Low, d.NotConfirmed)
+	}
+	if p, ok := ExchangeTest(pairs); !ok || !within(p, 0.065994, 2e-6) {
+		t.Errorf("ExchangeTest = %.6f, %v, want 0.065994, true", p, ok)
+	}
+}
+
 func TestNewDifference(t *testing.T) {
 	// Four tasks. Candidate minus baseline, from the means of the runs:
 	//   t1: 0.75 - 0.25 = 0.5    t2: 1 - 1 = 0    t3: 0 - 0.5 = -0.5    t4: 0.5 - 0 = 0.5

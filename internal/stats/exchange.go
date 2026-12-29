@@ -114,10 +114,13 @@ func wholeDifferences(pairs []Pair) (steps []int64, sum int64, binary bool) {
 		}
 		g := gcd(max(num, -num), den)
 		num, den = num/g, den/g
-		common = common / gcd(common, den) * den
-		if common > exchangeSteps {
+		// The check comes before the multiplication: with very many runs for one
+		// task, the product is too large for a whole number of 64 bits.
+		part := common / gcd(common, den)
+		if part > exchangeSteps/den {
 			return nil, 0, false
 		}
+		common = part * den
 		fractions = append(fractions, fraction{num, den})
 	}
 	for _, f := range fractions {
