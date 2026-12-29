@@ -1,6 +1,6 @@
 # ADR 0015: What is missing when the verdict is `not known`
 
-Status: proposed
+Status: accepted (2026-12-29)
 
 ## Context
 

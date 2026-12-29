@@ -1,6 +1,6 @@
 # ADR 0010: The test grid of the comparison
 
-Status: proposed
+Status: accepted (2026-12-29)
 
 ## Context
 

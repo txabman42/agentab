@@ -1,6 +1,6 @@
 # ADR 0016: Many candidates and many looks
 
-Status: proposed
+Status: proposed. Not built for the first release (decided at the gate of the milestone, 2026-12-29). The question is decided again after the release, when a user asks for the option.
 
 ## Context
 
@@ -10,7 +10,7 @@ Programs and agents are callers of this tool, so this is a normal use. The owner
 
 ## Decision
 
-This record proposes the design. **It is not in the code.** The work order says to implement it only if the owner accepts it.
+This record proposes the design. **It is not in the code.** It is implemented only if the owner of the project accepts it. The decision of 2026-12-29: not for the first release. The README keeps the limit.
 
 1. **An option `--candidates N`.** The user, or the program that calls agentab, gives the number of candidates that are compared with the same baseline in one search. agentab then makes the interval for a level of `1 - 0.05 / N` in place of 95% (the Bonferroni correction). The output states the level and the number. The default is 1.
 2. **The same option is the answer for many looks:** a user who looks `N` times gives `N`.

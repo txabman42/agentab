@@ -1,6 +1,6 @@
 # ADR 0012: The verdict rule and the margin
 
-Status: proposed
+Status: accepted (2026-12-29)
 
 ## Context
 

@@ -1,6 +1,6 @@
 # ADR 0014: The checks between the baseline, the candidate, and the control
 
-Status: proposed
+Status: accepted (2026-12-29)
 
 ## Context
 

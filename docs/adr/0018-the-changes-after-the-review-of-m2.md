@@ -1,6 +1,6 @@
 # ADR 0018: The changes after the review of M2
 
-Status: proposed
+Status: accepted (2026-12-29)
 
 ## Context
 

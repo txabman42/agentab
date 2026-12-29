@@ -1,6 +1,6 @@
 # ADR 0011: The interval method
 
-Status: proposed
+Status: accepted (2026-12-29)
 
 ## Context
 

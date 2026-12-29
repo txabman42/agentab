@@ -1,6 +1,6 @@
 # ADR 0013: Lost runs in a comparison
 
-Status: proposed
+Status: accepted (2026-12-29)
 
 ## Context
 

@@ -1,6 +1,6 @@
 # ADR 0017: The interface of the compare command
 
-Status: proposed
+Status: accepted (2026-12-29)
 
 ## Context
 
