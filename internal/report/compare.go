@@ -276,7 +276,7 @@ func nextLines(r compare.Report) []string {
 		case n.RunsCanHelp:
 			text += fmt.Sprintf(", or these %d tasks with about %.1f times the runs for each task.", tasks, n.RunsFactor)
 		case r.Difference.NoiseKnown:
-			text += ". More runs for each task cannot make these tasks sufficient: more tasks are necessary."
+			text += ". It is not sure that more runs for each task make these tasks sufficient: use more tasks."
 		default:
 			text += "."
 		}

@@ -69,8 +69,8 @@ $ agentab compare --baseline ... --candidate ... --margin 3
   ...
   missing      The smallest change that these data can show: 11.7 points.
                To show a change of 3.0 points (the margin): about 624 tasks with the
-               runs of these files. More runs for each task cannot make these tasks
-               sufficient: more tasks are necessary.
+               runs of these files. It is not sure that more runs for each task make
+               these tasks sufficient: use more tasks.
 ```
 
 **The control.** The runs of the baseline are frequently older than the runs of the candidate, and the environment can change in that time (the model behind an API, a tool, the scoring). Run the baseline again together with the candidate, and give these new runs with `--control`. The verdict then comes from the candidate against the control, and the output shows the drift: the old runs of the baseline against the new runs.

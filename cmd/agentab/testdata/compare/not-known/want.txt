@@ -12,8 +12,8 @@
                agentab cannot see if the environment changed.
   missing      The smallest change that these data can show: 22.5 points.
                To show a change of 20.0 points (the margin): about 46 tasks with the
-               runs of these files, or these 40 tasks with about 4.2 times the runs for
-               each task.
+               runs of these files. It is not sure that more runs for each task make
+               these tasks sufficient: use more tasks.
   note         The verdict and the interval are for the kind of work that the tasks are
                a sample of, not only for the tasks in the files.
 

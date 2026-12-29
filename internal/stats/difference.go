@@ -246,7 +246,8 @@ func (d Difference) TasksFor(change float64) int {
 // with the same tasks, so that a comparison finds a true difference of the size
 // change in 80% of the cases or more. More runs make only the noise between runs
 // smaller. ok is false when the noise is not known, or when the variation between
-// the tasks alone is too large: more runs cannot make the data sufficient then.
+// the tasks alone can be too large: more runs cannot make the data sufficient then.
+// change is above 0 and not above 1.
 func (d Difference) RunsFor(change float64) (factor float64, ok bool) {
 	if !d.NoiseKnown || d.NoiseVariance <= 0 {
 		return 0, false
@@ -261,9 +262,21 @@ func (d Difference) RunsFor(change float64) (factor float64, ok bool) {
 	a := z975*z975 - z80*z80
 	s := (-total*z80 + math.Sqrt(total*total*z80*z80+a*(total*total-z975*z975*addedWeight))) / a
 	target := s * s / float64(d.Tasks)
+	// The variation between the tasks is the variance of the task differences minus
+	// the noise. The variance comes from these tasks only, so it can be too small by
+	// chance, and the number of runs is then too small. The calculation uses the
+	// upper limit of the variance: the true variance is above it in 2.5% of the
+	// cases, for differences with a normal distribution. The limit is
+	// SD^2 x (n - 1) / c, where c is the 2.5% point of the chi-square distribution
+	// with n - 1 degrees of freedom. The formula of Wilson and Hilferty gives
+	// c / (n - 1) as the third power of 1 - k - z x root(k), with k = 2 / (9 (n - 1)).
+	// total is above 3.84 here, so there are 4 tasks or more, and the power is above 0.
+	k := 2 / (9 * float64(d.Tasks-1))
+	c := 1 - k - z975*math.Sqrt(k)
+	upper := d.SD * d.SD / (c * c * c)
 	// The variance that the change can add is between the tasks (see varianceWith),
 	// so more runs do not make it smaller.
-	between := max(d.SD*d.SD-d.NoiseVariance, 0) + d.varianceWith(change) - d.SD*d.SD
+	between := max(upper-d.NoiseVariance, 0) + d.varianceWith(change) - d.SD*d.SD
 	if between >= target {
 		return 0, false
 	}

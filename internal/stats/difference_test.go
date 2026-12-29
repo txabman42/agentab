@@ -510,14 +510,26 @@ func TestSmallestChangeAndTasksFor(t *testing.T) {
 // does the variance that a change can add between the tasks: e x (1 - e), where e
 // is the change (the mean is 0).
 //
-// For a change of 0.3: change x n = 12. The largest sum of squares with which the change is found is 15.7032:
-// 1.959964 x root(15.7032 + 3.8415) + 0.841621 x root(15.7032) = 8.6649 + 3.3351 = 12.0000.
-// For each task: 15.7032 / 40 = 0.392581. Between the tasks: 0.006410 + 0.3 x 0.7 = 0.216410.
-// The noise can be 0.392581 - 0.216410 = 0.176171. The runs must be 0.25 / 0.176171 = 1.419 times as many.
+// The variance of 0.256410 comes from 40 tasks, so the part between the tasks uses its upper limit
+// (97.5%): 0.256410 x 39 / c, where c is the 2.5% point of the chi-square distribution with 39 degrees
+// of freedom. The formula of Wilson and Hilferty: 2 / (9 x 39) = 0.005698, and
+// c / 39 = (1 - 0.005698 - 1.959964 x root(0.005698))^3 = 0.846354^3 = 0.606256. So c = 23.644 (a table
+// of the distribution gives 23.654). The upper limit is 0.256410 / 0.606256 = 0.422941, and the part
+// between the tasks is 0.422941 - 0.25 = 0.172941.
+//
+// For a change of 0.35: change x n = 14. The largest sum of squares with which the change is found is 22.3163:
+// 1.959964 x root(22.3163 + 3.8415) + 0.841621 x root(22.3163) = 10.0242 + 3.9758 = 14.0000.
+// For each task: 22.3163 / 40 = 0.557908. Between the tasks: 0.172941 + 0.35 x 0.65 = 0.400441.
+// The noise can be 0.557908 - 0.400441 = 0.157467. The runs must be 0.25 / 0.157467 = 1.588 times as many.
+//
+// For a change of 0.3: change x n = 12. The largest sum of squares is 15.7032 (1.959964 x root(15.7032 + 3.8415) +
+// 0.841621 x root(15.7032) = 8.6649 + 3.3351 = 12.0000), for each task 0.392581. Between the tasks:
+// 0.172941 + 0.3 x 0.7 = 0.382941. The noise can be 0.009640. The runs must be 0.25 / 0.009640 = 25.93 times
+// as many. With the variance of the data and no upper limit, the number is 1.419.
 //
 // For a change of 0.2: change x n = 8. The largest sum of squares is 5.5718 (1.959964 x root(5.5718 + 3.8415) +
 // 0.841621 x root(5.5718) = 6.0134 + 1.9866 = 8.0000), for each task 0.139295. Between the tasks:
-// 0.006410 + 0.2 x 0.8 = 0.166410, which is more: more runs cannot make the data sufficient.
+// 0.172941 + 0.2 x 0.8 = 0.332941, which is more: more runs cannot make the data sufficient.
 // For a change of 0.1: the largest sum of squares is 0.0293, for each task 0.000731. Not possible.
 // For a change of 0.09: change x n = 3.6, below 1.959964 x root(3.8415) = 3.8415. Not possible.
 func TestRunsFor(t *testing.T) {
@@ -535,9 +547,13 @@ func TestRunsFor(t *testing.T) {
 			t.Errorf("RunsFor(%v) = %v, want not possible", change, factor)
 		}
 	}
-	factor, ok := d.RunsFor(0.3)
-	if !ok || !within(factor, 1.419, 0.002) {
-		t.Errorf("RunsFor(0.3) = %v, %v, want 1.419 and true", factor, ok)
+	factor, ok := d.RunsFor(0.35)
+	if !ok || !within(factor, 1.588, 0.002) {
+		t.Errorf("RunsFor(0.35) = %v, %v, want 1.588 and true", factor, ok)
+	}
+	factor, ok = d.RunsFor(0.3)
+	if !ok || !within(factor, 25.93, 0.05) {
+		t.Errorf("RunsFor(0.3) = %v, %v, want 25.93 and true", factor, ok)
 	}
 	// One run for each task of the candidate: the noise of the candidate is not known.
 	d = NewDifference(pairs(

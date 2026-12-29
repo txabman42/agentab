@@ -1,6 +1,6 @@
 # ADR 0015: What is missing when the verdict is `not known`
 
-Status: accepted (2026-12-29)
+Status: accepted (2026-12-29). The upper limit of the variance in item 4 is a change after the review of M3 (2026-12-29). It is a proposal until the owner accepts it.
 
 ## Context
 
@@ -30,7 +30,9 @@ The first form of this record divided the addition by the number of runs. The se
 1. **The smallest change that these data can show** is the smallest `change` for which the condition holds with the `n` tasks of the comparison. It uses the variation that the comparison measured, so it has the variation of the difference between the tasks in it. The number of the noise report is the best case, and this number is not. When the condition does not hold for a change of 100 points, agentab gives no number.
 2. **The number of tasks that is necessary** refers to the margin: the smallest `n` for which the condition holds with `change = margin`. With that number of tasks and the same runs for each task, a comparison finds a true difference of the size of the margin in 80% of the cases or more.
 3. **With no margin, agentab gives no number of tasks** (open question 8). A number needs a size of change, and the user did not give one. The difference in the data is not that size: a number of tasks from it would be a number from noise. The output gives the smallest change, and the next step is "set a margin".
-4. **More runs.** The variance of a task difference has two parts: the noise between runs, and the variation of the true difference between the tasks. The noise part is the mean, over the tasks, of the variance of the runs divided by their number, for the two versions together. It is known only when each version has a task with two runs or more. More runs make only the noise part smaller. agentab gives the number to multiply the runs by: `noise / (target - between - e x (1 - e))`. `target` is the largest variance of a task difference for which the condition holds with these `n` tasks and `change = margin`, and `between` is `SD^2 - noise`. The variance that the change can add is between the tasks, so more runs do not make it smaller. When `between + e x (1 - e)` is not below `target`, or when `margin x n` is not above 3.84, more runs cannot make the data sufficient, and the output says so.
+4. **More runs.** The variance of a task difference has two parts: the noise between runs, and the variation of the true difference between the tasks. The noise part is the mean, over the tasks, of the variance of the runs divided by their number, for the two versions together. It is known only when each version has a task with two runs or more. More runs make only the noise part smaller. agentab gives the number to multiply the runs by: `noise / (target - between - e x (1 - e))`. `target` is the largest variance of a task difference for which the condition holds with these `n` tasks and `change = margin`. `between` is `upper - noise`, and not below 0. `upper` is the upper limit of `SD^2`: the true variance is above it in 2.5% of the cases, for differences with a normal distribution. It is `SD^2 x (n - 1) / c`, where `c` is the 2.5% point of the chi-square distribution with `n - 1` degrees of freedom. The formula of Wilson and Hilferty gives it: `c / (n - 1) = (1 - k - 1.959964 x root(k))^3`, with `k = 2 / (9 (n - 1))`. The variance that the change can add is between the tasks, so more runs do not make it smaller. When `between + e x (1 - e)` is not below `target`, or when `margin x n` is not above 3.84, agentab gives no number of runs. The output then says that it is not sure that more runs make these tasks sufficient.
+
+   The reason for the upper limit: `SD^2` comes from the tasks of one comparison, and with much noise `between` is the difference of two numbers that are almost equal. The first form of this item used `SD^2 - noise`. The review of M3 measured that form (finding R4-03). Its example: 60 tasks with 2 runs, a baseline that passes each run with a probability of 0.5, 20% of the tasks pass all runs of the candidate, and a margin of 10 points. No number of runs is sufficient for 60 tasks of this shape. The first form gave a number in 18% of the comparisons, and a comparison with that number of runs found the difference in 65% of the cases.
 5. **The next step** is one of five, and the JSON output has it as the field `next.action`:
 
    | Value | When |
@@ -54,7 +56,17 @@ Item 1 has no claim in `docs/testing.md`. The test of the review that found the 
 
 The first form of this decision was `2.80 x SD / root(n)` for item 1 and `2.80^2 x SD^2 / margin^2` for item 2. The review of M2 found that these numbers were too small when few tasks carry the difference. Examples from the review, with the method of that time: for a baseline that passes all of 400 tasks and a candidate that passes 99%, the output gave 586 tasks for a margin of 1 point, and the change was found in 53.1% of the cases with that number. In 4 of the 70 cells the change was found in fewer than 70% of the cases (down to 4.2%). The unit tests have the data of the review, with calculations by hand: `TestSmallestChangeAndTasksFor` in `internal/stats` and `TestNext` in `internal/compare`.
 
-Item 4 has unit tests with calculations by hand. It has no simulation test. The number of runs is an estimate, and the output says "about".
+Item 4 has a unit test with a calculation by hand (`TestRunsFor` in `internal/stats`), a golden case (`more-runs`), and a simulation test (`TestRunsNecessary`, all shapes in `make prove`). The test has 120 shapes: 40, 60, 100, 200, and 400 tasks, 2 and 4 runs, a margin of 10, 15, and 20 points, and four kinds of a true difference of the size of the margin. The kinds: each task changes by the margin. A share of the tasks goes from a pass probability of 0.5 to 1. Half of the tasks always pass, and the others change by two times the margin. A share of the tasks goes from 0.9 to 0. The test knows the true variances of each shape. A number of runs is too small when the tasks, with that number of runs and the true variances, do not meet the condition of item 2. In 14 of the shapes no number of runs is sufficient, and each number is then too small. Each shape has 10,000 comparisons.
+
+| | First form | With the upper limit | Limit |
+|---|---|---|---|
+| The number is too small: the highest rate of the 120 shapes | 18.16% of the comparisons | 1.66% | 3.2% (the planned rate is 2.5%) |
+| Shapes above the limit | 16 | 0 | 0 |
+| The 14 shapes where no number of runs is sufficient: agentab gives a number in | 0.01% to 18.16% | 0.00% to 1.66% | |
+| Shapes where a number is sufficient and agentab gives a number in 200 comparisons or more | 42 | 32 | |
+| In these shapes, a new comparison with that number of runs finds the difference in | 71.18% to 99.20% | 92.49% to 100.00% | 70% or more |
+
+The number of runs is an estimate, and the output says "about".
 
 ## Consequences
 
@@ -63,5 +75,7 @@ Item 4 has unit tests with calculations by hand. It has no simulation test. The 
 - The number of tasks can be smaller than the number that the files have. The data can then show a change of the size of the margin, and the difference in the data is smaller than that and not sure. The output says this in words.
 - For a change that is spread over the tasks, the numbers are careful: they are larger than necessary, above all with many runs for each task and a pass rate near 0 or 1. An example from the test of the review: 100 tasks with 10 runs, and a baseline that passes each run with a probability of 0.98. With no difference, agentab gives 9.4 points as the smallest change (the median). The first form gave 5.0 points, and a spread change of that size was found in 81% of the comparisons.
 - For scores between 0 and 1 with little noise, and for pass rates in the middle of the range, the true number of tasks can be lower than the number that agentab gives. In the 70 cells of the test, the change is found in up to 91% of the cases, not in 80%.
-- The output says "more runs" less frequently than with the first form: the variance that a change can add counts as variation between the tasks.
+- The output gives a number of runs less frequently than with the first forms: the variance that a change can add counts as variation between the tasks, and the variation between the tasks comes from the upper limit of the variance. In the 120 shapes of the test, agentab gives a number in 1% or more of the comparisons in 41 shapes (52 shapes with the first form of item 4), and in not more than 22.85% of the comparisons of a shape (47.36%).
+- When agentab gives no number of runs, more runs can be sufficient: the data do not show it. The output says "it is not sure". More tasks are always an answer.
+- The upper limit is for differences with a normal distribution. The test has four kinds of shapes with scores of 0 and 1. Other data can give a number that is too small more frequently.
 - The numbers do not include the exact test of ADR 0011. With fewer than about 20 tasks, that test can make a verdict less frequent than these numbers say.

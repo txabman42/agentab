@@ -2,6 +2,7 @@ package compare
 
 import (
 	"fmt"
+	"math"
 	"math/rand/v2"
 	"os"
 	"runtime"
@@ -683,6 +684,213 @@ func TestTasksNecessary(t *testing.T) {
 		}
 		if claim(c) && r.rate > 0.90 {
 			t.Errorf("%s: with %d tasks the change is found in %.2f%%, want 70%% to 90%%", c, r.median, 100*r.rate)
+		}
+	}
+}
+
+// The points of the normal distribution in the condition of docs/adr/0015.
+const (
+	simZ   = 1.959964 // 97.5% is below this point
+	simZ80 = 0.841621 // 80% is below this point
+)
+
+// runsShape is one shape of data for the test of the number of runs. The true
+// difference has the size of the margin.
+type runsShape struct {
+	index       uint64
+	tasks, runs int
+	margin      float64
+	kind        string // spread, carry, half, rare
+}
+
+func (s runsShape) String() string {
+	return fmt.Sprintf("%-6s tasks %3d runs %d margin %.2f", s.kind, s.tasks, s.runs, s.margin)
+}
+
+// probabilities draws the pass probability of one task for the baseline and for the candidate.
+func (s runsShape) probabilities(rng *rand.Rand, task int) (base, candidate float64) {
+	switch s.kind {
+	case "carry":
+		// A share of the tasks goes from 0.5 to 1. The others do not change.
+		if rng.Float64() < s.margin/0.5 {
+			return 0.5, 1
+		}
+		return 0.5, 0.5
+	case "half":
+		// Each second task always passes. The others go up by two times the margin.
+		if task%2 == 0 {
+			return 1, 1
+		}
+		return 0.4, 0.4 + 2*s.margin
+	case "rare":
+		// A share of the tasks goes from 0.9 to 0. The others do not change.
+		if rng.Float64() < s.margin/0.9 {
+			return 0.9, 0
+		}
+		return 0.9, 0.9
+	}
+	// spread: each task goes up by the margin.
+	return 0.5, 0.5 + s.margin
+}
+
+// variances returns the two parts of the true variance of a task difference: the
+// variation between the tasks, and the noise of the runs with one run for each task.
+func (s runsShape) variances() (between, noise float64) {
+	m := s.margin
+	switch s.kind {
+	case "carry":
+		share := m / 0.5
+		return share * (1 - share) * 0.25, 0.25 + (1-share)*0.25
+	case "half":
+		return m * m, (0.4*0.6 + (0.4+2*m)*(0.6-2*m)) / 2
+	case "rare":
+		share := m / 0.9
+		return share * (1 - share) * 0.81, 0.09 + (1-share)*0.09
+	}
+	return 0, 0.25 + (0.5+m)*(0.5-m)
+}
+
+// sufficient reports if the tasks of the shape find the true difference in 80% of
+// the cases with this number of runs for each task: the condition of
+// docs/adr/0015 with the true variances. runs = 0 is a number of runs with no limit.
+func (s runsShape) sufficient(runs float64) bool {
+	between, noise := s.variances()
+	squares := float64(s.tasks) * between
+	if runs > 0 {
+		squares += float64(s.tasks) * noise / runs
+	}
+	return s.margin*float64(s.tasks) >= simZ*math.Sqrt(squares+simZ*simZ)+simZ80*math.Sqrt(squares)
+}
+
+// compare makes one simulated comparison of the shape with this number of runs.
+func (s runsShape) compare(rng *rand.Rand, runs int) (Report, error) {
+	baseline := input.Results{Tasks: make([]input.Task, s.tasks)}
+	candidate := input.Results{Tasks: make([]input.Task, s.tasks)}
+	scores := make([]float64, 2*s.tasks*runs)
+	draw := func(p float64) []float64 {
+		out := scores[:runs:runs]
+		scores = scores[runs:]
+		for i := range out {
+			if rng.Float64() < p {
+				out[i] = 1
+			}
+		}
+		return out
+	}
+	for i := range s.tasks {
+		pa, pb := s.probabilities(rng, i)
+		baseline.Tasks[i] = input.Task{ID: simIDs[i], Files: 1, Scores: draw(pa)}
+		candidate.Tasks[i] = input.Task{ID: simIDs[i], Files: 1, Scores: draw(pb)}
+	}
+	return New(baseline, candidate, nil, Options{Margin: s.margin})
+}
+
+// C5 for the runs: the number by which agentab says to multiply the runs is not too
+// small. A number is too small when the tasks of the shape, with that number of
+// runs and the true variances, do not find the true difference in 80% of the cases.
+// That is also so for each number in a shape where no number of runs is sufficient.
+// The planned rate is 2.5%, and the limit is the limit of C3.
+//
+// The second check is the measurement of the review of M3: each time agentab gives
+// a number, one new comparison has that number of runs. In a shape where a number
+// of runs is sufficient, the new comparison finds the difference in 70% or more.
+func TestRunsNecessary(t *testing.T) {
+	var shapes []runsShape
+	var index uint64
+	for _, tasks := range []int{40, 60, 100, 200, 400} {
+		for _, runs := range []int{2, 4} {
+			for _, margin := range []float64{0.10, 0.15, 0.20} {
+				for _, kind := range []string{"spread", "carry", "half", "rare"} {
+					// make check runs the 8 shapes with 60 tasks and a margin of 0.10.
+					if prove() || (tasks == 60 && margin == 0.10) {
+						shapes = append(shapes, runsShape{index, tasks, runs, margin, kind})
+					}
+					index++
+				}
+			}
+		}
+	}
+	if want := map[bool]int{false: 8, true: 120}[prove()]; len(shapes) != want {
+		t.Fatalf("%d shapes, want %d", len(shapes), want)
+	}
+	// More runs than this change the noise by an amount that has no effect.
+	const mostRuns = 2000
+	// The second check needs this number of comparisons that give a number of runs.
+	const leastNumbers = 200
+	type result struct {
+		gave, small, found int
+		median             float64
+		err                error
+	}
+	results := make([]result, len(shapes))
+	var wg sync.WaitGroup
+	limit := make(chan struct{}, runtime.GOMAXPROCS(0))
+	for i, s := range shapes {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			limit <- struct{}{}
+			defer func() { <-limit }()
+			// The seeds of the grid use the indexes below 100,000.
+			rng := rand.New(rand.NewPCG(seedGrid, 100000+s.index)) //nolint:gosec // A simulation needs a fixed seed, not a secret.
+			found := Better
+			if s.kind == "rare" {
+				found = Worse
+			}
+			var factors []float64
+			res := &results[i]
+			for range comparisons {
+				r, err := s.compare(rng, s.runs)
+				if err != nil {
+					res.err = err
+					return
+				}
+				if r.Verdict != NotKnown || r.Next == nil || !r.Next.RunsCanHelp {
+					continue
+				}
+				res.gave++
+				factors = append(factors, r.Next.RunsFactor)
+				runs := r.Next.RunsFactor * float64(s.runs)
+				if !s.sufficient(runs) {
+					res.small++
+				}
+				again, err := s.compare(rng, int(min(math.Ceil(runs), mostRuns)))
+				if err != nil {
+					res.err = err
+					return
+				}
+				if again.Verdict == found {
+					res.found++
+				}
+			}
+			if len(factors) > 0 {
+				slices.Sort(factors)
+				res.median = factors[len(factors)/2]
+			}
+		}()
+	}
+	wg.Wait()
+	for i, s := range shapes {
+		r := results[i]
+		if r.err != nil {
+			t.Fatal(r.err)
+		}
+		possible := "a number of runs is sufficient"
+		if !s.sufficient(0) {
+			possible = "no number of runs is sufficient"
+		}
+		small := float64(r.small) / comparisons
+		line := fmt.Sprintf("%s | %s | a number in %5.2f%% of the comparisons, too small in %5.2f%%", s, possible, 100*float64(r.gave)/comparisons, 100*small)
+		if r.gave > 0 {
+			line += fmt.Sprintf(" | median %.1f, found with the number %.2f%% of %d", r.median, 100*float64(r.found)/float64(r.gave), r.gave)
+		}
+		t.Log(line)
+		if small > limitNotDiff {
+			t.Errorf("%s: the number of runs is too small in %.2f%% of the comparisons, want not more than %.1f%%", s, 100*small, 100*limitNotDiff)
+		}
+		if s.sufficient(0) && r.gave >= leastNumbers && float64(r.found) < costLow*float64(r.gave) {
+			t.Errorf("%s: with the number of runs the change is found in %.2f%% of %d comparisons, want %.0f%% or more",
+				s, 100*float64(r.found)/float64(r.gave), r.gave, 100*costLow)
 		}
 	}
 }

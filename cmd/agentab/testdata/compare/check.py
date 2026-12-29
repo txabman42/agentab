@@ -29,6 +29,7 @@ CASES = {
     "not-known": (FOUR, 20),
     "not-known-no-margin": (FOUR, None),
     "more-tasks": (FOUR, 5),
+    "more-runs": (FOUR, 10),
     "few-tasks": (TWO, None),
     "not-confirmed": (TWO, None),
     "no-difference": (TWO, 5),
@@ -120,12 +121,20 @@ def added(d, change):
     return e * (1 - e)
 
 
-def shows(d, change, n, noise_factor=1.0):
+def upper(d):
+    """The upper limit (97.5%) of the variance of the task differences: the variance multiplied by n - 1 and
+    divided by the 2.5% point of the chi-square distribution, with the formula of Wilson and Hilferty."""
+    k = 2 / (9 * (d["tasks"] - 1))
+    return d["sd"] ** 2 / (1 - k - Z * math.sqrt(k)) ** 3
+
+
+def shows(d, change, n, noise_factor=None):
     """If n tasks find a true difference of the size change in 80% of the cases.
-    noise_factor: by how much the number of runs for each task is multiplied."""
+    noise_factor: by how much the number of runs for each task is multiplied. The part between the
+    tasks then comes from the upper limit of the variance."""
     var = d["sd"] ** 2 + added(d, change)
-    if noise_factor != 1.0:
-        var = max(d["sd"] ** 2 - d["noise"], 0) + added(d, change) + d["noise"] / noise_factor
+    if noise_factor is not None:
+        var = max(upper(d) - d["noise"], 0) + added(d, change) + d["noise"] / noise_factor
     squares = n * var
     return change * n >= Z * math.sqrt(squares + Z * Z) + POWER * math.sqrt(squares)
 
@@ -153,7 +162,9 @@ def tasks_for(d, change):
 
 def runs_for(d, change):
     """The smallest factor above 1 for the runs with which these tasks show the change. None if there is none."""
-    if not d["noise"] or shows(d, change, d["tasks"]) or not shows(d, change, d["tasks"], 1e12):
+    if not d["noise"] or change * d["tasks"] <= Z * Z:
+        return None
+    if shows(d, change, d["tasks"], 1.0) or not shows(d, change, d["tasks"], 1e12):
         return None
     low, high = 1.0, 1e12
     for _ in range(200):

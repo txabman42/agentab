@@ -58,7 +58,7 @@ write("not-different", "base.jsonl", passes(t, span(1, 200, 3)))
 write("not-different", "cand.jsonl", passes(t, span(3, 202, 3)))
 
 # not-known and not-known-no-margin: 40 tasks, 2 runs for each version. With a margin
-# of 20 points, more tasks or more runs can make the data sufficient.
+# of 20 points, more tasks can make the data sufficient. For more runs, it is not sure.
 t = ids(40)
 for case in ("not-known", "not-known-no-margin"):
     write(case, "base1.jsonl", passes(t, span(1, 20)))
@@ -72,6 +72,15 @@ write("more-tasks", "base1.jsonl", passes(t, span(1, 20)))
 write("more-tasks", "base2.jsonl", passes(t, span(1, 19) + span(21, 21)))
 write("more-tasks", "cand1.jsonl", passes(t, span(8, 29)))
 write("more-tasks", "cand2.jsonl", passes(t, span(8, 28)))
+
+# more-runs: 100 tasks, 2 runs. 6 tasks get better and 2 get worse in the two runs.
+# 60 tasks pass in one run of two in each version, and 32 tasks always pass. So the
+# runs have much noise and the tasks differ little: more runs can help. Margin 10 points.
+t = ids(100, 3)
+write("more-runs", "base1.jsonl", passes(t, span(1, 30, 3) + span(61, 92, 3) + span(99, 100, 3)))
+write("more-runs", "base2.jsonl", passes(t, span(31, 60, 3) + span(61, 92, 3) + span(99, 100, 3)))
+write("more-runs", "cand1.jsonl", passes(t, span(31, 60, 3) + span(61, 92, 3) + span(93, 98, 3)))
+write("more-runs", "cand2.jsonl", passes(t, span(1, 30, 3) + span(61, 92, 3) + span(93, 98, 3)))
 
 # few-tasks: 5 tasks.
 t = ids(5)

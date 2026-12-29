@@ -38,6 +38,7 @@ func TestCompareReport(t *testing.T) {
 		{name: "not-known", args: with(four, "--margin", "20"), code: exitNotKnown},
 		{name: "not-known-no-margin", args: four, code: exitNotKnown},
 		{name: "more-tasks", args: with(four, "--margin", "5"), code: exitNotKnown},
+		{name: "more-runs", args: with(four, "--margin", "10"), code: exitNotKnown},
 		{name: "few-tasks", args: two, code: exitNotKnown},
 		{name: "not-confirmed", args: two, code: exitNotKnown},
 		{name: "no-difference", args: with(two, "--margin", "5"), code: exitNotKnown},
