@@ -35,6 +35,7 @@ CASES = {
     "not-confirmed": (TWO, None),
     "no-difference": (TWO, 5),
     "control": ((["old1.jsonl", "old2.jsonl"], ["cand1.jsonl", "cand2.jsonl"], ["new1.jsonl", "new2.jsonl"]), None),
+    "control-is-baseline": ((["old.jsonl"], ["cand.jsonl"], ["old.jsonl"]), None),
     "lost-runs": (FOUR, None),
     "lost-runs-same-verdict": (FOUR, None),
     "scores": (TWO, None),

@@ -116,10 +116,9 @@ func otherName(r compare.Report) string {
 
 // causeText says in words why the verdict is "not known".
 func causeText(r compare.Report) string {
-	other := otherName(r)
 	switch r.Cause {
 	case compare.CauseSameRuns:
-		return fmt.Sprintf("The %s and the candidate have the same runs. This is not a comparison of two versions.", other)
+		return fmt.Sprintf("The %s and the candidate have the same runs. This is not a comparison of two versions.", r.SameRunsAs)
 	case compare.CauseFewTasks:
 		tasks := "1 task is"
 		if r.Difference.Tasks != 1 {

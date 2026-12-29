@@ -40,7 +40,8 @@ type Cause string
 const (
 	// CauseNone is the cause of a verdict that is not "not known".
 	CauseNone Cause = ""
-	// CauseSameRuns: the two versions have the same file or the same runs.
+	// CauseSameRuns: the candidate has the same file or the same runs as the version
+	// that it is compared with, or as the baseline when a control is given.
 	CauseSameRuns Cause = "same_runs"
 	// CauseFewTasks: fewer than MinTasks tasks.
 	CauseFewTasks Cause = "few_tasks"
@@ -67,7 +68,7 @@ const (
 	// QualityRepeated: each version has two runs or more for more than half of the
 	// tasks. The noise is measured.
 	QualityRepeated
-	// QualityControl: repeated runs and a control.
+	// QualityControl: repeated runs and a control that is not the old runs of the baseline.
 	QualityControl
 )
 
@@ -157,6 +158,9 @@ type Report struct {
 	Verdict Verdict
 	// Cause says why the verdict is "not known". It is CauseNone for the other verdicts.
 	Cause Cause
+	// SameRunsAs is the name of the side that has the same runs as the candidate, when
+	// the cause is CauseSameRuns: "baseline" or "control".
+	SameRunsAs string
 	// Margin is the margin of the options. 0 means that no margin is set.
 	Margin float64
 
@@ -253,10 +257,26 @@ func New(baseline, candidate input.Results, control *input.Results, opts Options
 
 	// The same runs for the two versions are not a comparison.
 	common := input.Common(other, candidate)
-	if len(common.Files) > 0 || common.Runs > 0 {
-		r.Verdict, r.Cause = NotKnown, CauseSameRuns
+	if common.Same() {
+		r.SameRunsAs = otherName
 	}
 	r.Warnings = append(r.Warnings, commonWarnings(common, otherName, "candidate")...)
+	// The control must be new runs of the baseline, made together with the candidate. That
+	// is not so when the old runs of the baseline are given again as one of the two.
+	newControl := control != nil
+	if control != nil {
+		old := input.Common(baseline, candidate)
+		if old.Same() {
+			newControl = false
+			if r.SameRunsAs == "" {
+				r.SameRunsAs = "baseline"
+			}
+		}
+		r.Warnings = append(r.Warnings, commonWarnings(old, "baseline", "candidate")...)
+	}
+	if r.SameRunsAs != "" {
+		r.Verdict, r.Cause = NotKnown, CauseSameRuns
+	}
 
 	if j.lost > 0 {
 		r.Lost = &LostRuns{Against: bound(j.bounds, 1, 0, opts.Margin), For: bound(j.bounds, 0, 1, opts.Margin)}
@@ -275,10 +295,14 @@ func New(baseline, candidate input.Results, control *input.Results, opts Options
 		r.Drift = &d
 		r.Baseline.use(drift.pairs, false)
 		r.Baseline.MeanScore = d.BaselineMean
-		r.Warnings = append(r.Warnings, commonWarnings(input.Common(baseline, *control), "baseline", "control")...)
+		old := input.Common(baseline, *control)
+		if old.Same() {
+			newControl = false
+		}
+		r.Warnings = append(r.Warnings, commonWarnings(old, "baseline", "control")...)
 	}
 
-	r.Quality = quality(*otherSide, r.Candidate, r.Difference.Tasks, control != nil)
+	r.Quality = quality(*otherSide, r.Candidate, r.Difference.Tasks, newControl)
 	if r.Verdict == NotKnown {
 		r.Next = next(r)
 	}

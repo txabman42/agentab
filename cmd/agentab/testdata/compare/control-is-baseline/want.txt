@@ -1,0 +1,18 @@
+
+  verdict      better (the candidate against the control)
+  difference   +70.0 points   (95% interval: +33.2 to +84.2)
+  pass rate    10.0% -> 80.0% (the control -> the candidate)
+               10.0% for the baseline in its own runs
+  tasks        20 shared by the control and the candidate, 2 runs for each task
+  noise        two runs of one version differ on 0% (control) and 0% (candidate) of the
+               tasks
+  drift        0.0 points   (95% interval: -16.1 to +16.1)
+               the control against the baseline on 20 tasks: the same version at two
+               different times
+  quality      same tasks, repeated runs, no control. Strong: the noise is measured.
+               agentab cannot see if the environment changed.
+  note         The verdict and the interval are for the kind of work that the tasks are
+               a sample of, not only for the tasks in the files.
+  warning      old.jsonl is given for the baseline and for the control. The two must be
+               different runs
+

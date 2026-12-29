@@ -122,6 +122,15 @@ write("control", "new2.jsonl", passes(t, span(1, 11) + span(13, 13)))
 write("control", "cand1.jsonl", passes(t, span(1, 13)))
 write("control", "cand2.jsonl", passes(t, span(2, 12) + span(14, 14)))
 
+# candidate-is-baseline: the old runs of the baseline are given again as the candidate. The
+# control is different, so the numbers show only the drift.
+write("candidate-is-baseline", "old.jsonl", passes(t, span(1, 16)) * 2)
+write("candidate-is-baseline", "new.jsonl", passes(t, span(1, 2)) * 2)
+
+# control-is-baseline: the old runs of the baseline are given again as the control.
+write("control-is-baseline", "old.jsonl", passes(t, span(1, 2)) * 2)
+write("control-is-baseline", "cand.jsonl", passes(t, span(1, 16)) * 2)
+
 # lost-runs: 20 tasks, 2 runs. The candidate has 8 lost runs of 40 (20%), on tasks that pass in its other run.
 t = ids(20)
 write("lost-runs", "base1.jsonl", passes(t, span(1, 3)))

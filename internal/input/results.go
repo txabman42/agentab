@@ -48,6 +48,12 @@ func (o Overlap) Any() bool {
 	return len(o.Files) > 0 || o.Runs > 0 || len(o.Copies) > 0
 }
 
+// Same reports if the two sides have the same file or the same run. A copy does not
+// count: two different runs with no noise have the same content.
+func (o Overlap) Same() bool {
+	return len(o.Files) > 0 || o.Runs > 0
+}
+
 // Common finds the files and the runs that are in a and also in b.
 // The results must come from ReadFiles.
 func Common(a, b Results) Overlap {

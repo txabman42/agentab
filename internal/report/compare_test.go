@@ -20,12 +20,13 @@ func TestCompareOutputHasNoControlCharacters(t *testing.T) {
 	}
 	control := side("v1\r")
 	report := compare.Report{
-		Verdict:   compare.NotKnown,
-		Cause:     compare.CauseSameRuns,
-		Baseline:  side("v1\u009b31m\\"),
-		Candidate: side("v2\x07\nfake line"),
-		Control:   &control,
-		Warnings:  []string{"a note\u202e"},
+		Verdict:    compare.NotKnown,
+		Cause:      compare.CauseSameRuns,
+		SameRunsAs: "baseline",
+		Baseline:   side("v1\u009b31m\\"),
+		Candidate:  side("v2\x07\nfake line"),
+		Control:    &control,
+		Warnings:   []string{"a note\u202e"},
 	}
 	t.Run("text", func(t *testing.T) {
 		var out bytes.Buffer

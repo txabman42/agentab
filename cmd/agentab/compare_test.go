@@ -49,6 +49,10 @@ func TestCompareReport(t *testing.T) {
 			name: "control", code: exitNotKnown,
 			args: []string{"--baseline", "old1.jsonl", "old2.jsonl", "--candidate", "cand1.jsonl", "cand2.jsonl", "--control", "new1.jsonl", "new2.jsonl"},
 		},
+		// The candidate is the old file of the baseline: the control does not make this a comparison.
+		{name: "candidate-is-baseline", args: []string{"--baseline", "old.jsonl", "--candidate", "old.jsonl", "--control", "new.jsonl"}, code: exitNotKnown},
+		// The control is the old file of the baseline: the comparison has no control.
+		{name: "control-is-baseline", args: []string{"--baseline", "old.jsonl", "--candidate", "cand.jsonl", "--control", "old.jsonl"}, code: exitOK},
 		// Lost runs.
 		{name: "lost-runs", args: four, code: exitNotKnown},
 		{name: "lost-runs-same-verdict", args: four, code: exitOK},
