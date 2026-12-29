@@ -190,7 +190,10 @@ func shows(change, n, variance float64) bool {
 // The reason: when a version passes or fails almost all tasks, the data have
 // almost no variance. A larger true difference then brings variance with it. A
 // pass rate that moves by e from an end of the range adds e x (1 - e) to the
-// variance of one run. This is the largest addition that is possible.
+// variance of one run. This is the addition for a change that is spread over the
+// tasks. When few tasks carry all the change, the change adds e x (1 - e) between
+// the tasks for each number of runs, and the numbers are then too small
+// (docs/adr/0015-what-is-missing.md).
 func (d Difference) varianceWith(change float64) float64 {
 	e := min(max(change-math.Abs(d.Mean), 0), 1)
 	return d.SD*d.SD + d.perRun*e*(1-e)

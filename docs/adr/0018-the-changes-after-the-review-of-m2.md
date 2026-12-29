@@ -68,8 +68,33 @@ C5 in the 70 cells: the change is found in 79.38% to 91.03% of the comparisons.
 
 The new cells can fail. With the exact test removed from a copy of the code, 6 of the `full` cells of the small set fail (6.40% to 7.60% in 100,000 comparisons). With the exact test not calculated for scores that are not 0 or 1 (the first form), 3 of the 4 new `full` cells of the small set fail (6.50% to 7.11%). The first method of ADR 0011 fails the `breaks` cells: the review measured up to 13.7% there.
 
+## The second review
+
+The builder started a second independent review of the corrected method. It found two more shapes with no difference on average, and one number that is too small.
+
+**One task with very many runs (corrected).** Scores of 0 and 1, tasks that each change fully, and one more task with 1,000 runs for the baseline and 1,001 for the candidate. The count of the exact test then needed too many steps, the test was not calculated, and the interval decided alone: 6.64% of 100,000 comparisons with 43 tasks. One more run in one task changed a verdict from `not known` to `better`. The test now uses the list of all cases or the grid when the count needs too many steps. A unit test has the input of the review (`TestExchangeTestWithOneTaskThatHasManyRuns`). The attack of the review on the corrected code: 4.13% to 4.41% for this shape, and not above 4.88% for its other shapes with different numbers of runs (100,000 comparisons each). This shape is not a cell of the grid: a cell needs 2,001 runs for one task in each comparison, and the unit test holds the input.
+
+**Two sizes of difference without symmetry (not corrected).** Each task goes from 1 to 0 with a probability `q`, and each other task goes from 0 to `q / (1 - q)`, with one run and no noise. The mean difference is 0. An exact calculation of the review, for the worst `q` of each number of tasks:
+
+| Tasks | 15 | 19 | 20 | 24 | 29 | 36 | 43 | 50 | 66 | 93 | 137 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Worst `q` | 0.455 | 0.435 | 0.470 | 0.450 | 0.460 | 0.470 | 0.475 | 0.435 | 0.420 | 0.455 | 0.470 |
+| `better` plus `worse` | 6.70% | 6.26% | 7.07% | 6.34% | 6.10% | 6.48% | 6.57% | 6.32% | 6.11% | 6.05% | 5.93% |
+
+The 12 other numbers of tasks that the review checked (10 to 14, 16 to 18, 21, 22, 27, 31) are 4.42% to 5.78%. With noise of a standard deviation of 0.05 on the gain, the rates of the review are 5.14% to 5.60%, and with scores of 0 and 1 from 10 or 50 runs they are 4.67% to 5.47%.
+
+The cause: the exact test is valid when the differences are symmetric around 0. Here the two sizes (1 and about 0.89) are almost equal and not equal, so the exchanged sums have no equal values, and the test confirms each interval. The interval alone is too narrow when the sum has few possible values.
+
+This shape is not a cell of the grid today. With it, claim C1 fails, and `make check` fails for each cell with 40 tasks or fewer. No correction was tried: each correction after a review made the method more careful, the rule "not too careful" already fails, and the work order of the milestone says to stop and ask in this case. The owner of the project decides (`docs/design.md`, open question 18):
+
+1. Accept the shape as a known limit, in the README, and make it a cell with its own recorded rate.
+2. Change the method again before the next milestone (for example a multiplier from the t distribution for few tasks, or a test that is valid without symmetry), and accept that it is more careful.
+3. Change the claim: the limit holds in the shapes of the tests, and the README lists the known shapes above it.
+
+**"The smallest change" (not corrected).** See [ADR 0015](0015-what-is-missing.md).
+
 ## Consequences
 
 - The grid of the comparison has 2,266 cells.
 - `make prove` takes about 3 minutes 45 seconds on the machine of the development (before: 3 minutes 13 seconds).
-- The grid has no cell for each shape that is possible. The shapes of this record are those that a reviewer found in one review. The next review can find more.
+- The grid has no cell for each shape that is possible. The shapes of this record are those that reviewers found. The second review found more, and one of them is above the limit today. The next review can find more.

@@ -218,6 +218,43 @@ func TestExchangeTestMustConfirmTheIntervalForScoresThatAreNot0Or1(t *testing.T)
 	}
 }
 
+// Scores of 0 and 1, and one task with very many runs: 43 tasks change fully with
+// one run (28 up, 15 down), and one more task has 501 passes of 1,000 runs for the
+// baseline and 499 passes of 1,001 runs for the candidate. The count for each
+// possible sum needs too many steps here (the common step is 1 / 1,001,000), and
+// the test must then use a different calculation, not "confirmed".
+//
+//	The difference of the last task is 499/1001 - 0.501 = -0.002499. sum = 12.997501.
+//	centre = 12.997501 / 47.841459 = 0.271679. variance = 46.841465 / 47.841459 - 0.271679^2 = 0.905288.
+//	half = 1.959964 x root(0.905288 / 47.841459) = 0.269612. Low = 0.002067.
+//	The test: a sum is as far from 0 as the data when 28 tasks or more of the 43 go in
+//	one direction: 2 x (C(43,28) + ... + C(43,43)) / 2^43 = 580,489,665,984 / 8,796,093,022,208 = 0.065994.
+func TestExchangeTestWithOneTaskThatHasManyRuns(t *testing.T) {
+	var pairs []Pair
+	for range 28 {
+		pairs = append(pairs, Pair{Baseline: []float64{0}, Candidate: []float64{1}})
+	}
+	for range 15 {
+		pairs = append(pairs, Pair{Baseline: []float64{1}, Candidate: []float64{0}})
+	}
+	many := func(runs, passes int) []float64 {
+		out := make([]float64, runs)
+		for i := range passes {
+			out[i] = 1
+		}
+		return out
+	}
+	pairs = append(pairs, Pair{Baseline: many(1000, 501), Candidate: many(1001, 499)})
+
+	d := NewDifference(pairs)
+	if !within(d.Low, 0.002067, 2e-6) || !d.NotConfirmed {
+		t.Errorf("Low = %.6f, NotConfirmed = %v, want 0.002067 and true", d.Low, d.NotConfirmed)
+	}
+	if p, ok := ExchangeTest(pairs); !ok || !within(p, 0.065994, 2e-6) {
+		t.Errorf("ExchangeTest = %.6f, %v, want 0.065994, true", p, ok)
+	}
+}
+
 func TestNewDifference(t *testing.T) {
 	// Four tasks. Candidate minus baseline, from the means of the runs:
 	//   t1: 0.75 - 0.25 = 0.5    t2: 1 - 1 = 0    t3: 0 - 0.5 = -0.5    t4: 0.5 - 0 = 0.5

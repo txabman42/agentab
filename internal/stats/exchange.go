@@ -31,14 +31,19 @@ const (
 //
 // When the scores are not all 0 or 1 and more than 20 tasks have a difference, the
 // differences are rounded to a grid. The value is then not below the exact value,
-// and it can be a little above it.
+// and it can be above it (up to about 1.4 times for tasks that change almost fully).
 //
-// ok is false when the value is not calculated: the sum over all counts needs too
-// many steps, or the grid would be too coarse. With no task that has a difference,
+// ok is false when the value is not calculated: more than 20 tasks have a
+// difference, the sum over all counts needs too many steps, and the grid would be
+// too coarse. With no task that has a difference,
 // the value is 1.
 func ExchangeTest(pairs []Pair) (p float64, ok bool) {
 	if steps, sum, binary := wholeDifferences(pairs); binary {
-		return exchangeCounts(steps, float64(max(sum, -sum)))
+		if p, ok = exchangeCounts(steps, float64(max(sum, -sum))); ok {
+			return p, true
+		}
+		// The count needs too many steps, for example when one task has very many
+		// runs. The calculations for scores of any size apply.
 	}
 	var ds []float64
 	for _, pair := range pairs {
