@@ -365,12 +365,12 @@ func TestOneTaskWithManyRunsDoesNotDominate(t *testing.T) {
 //
 //	change x n >= 1.959964 x root(n x variance + 3.841459) + 0.841621 x root(n x variance)
 //
-// The variance is the variance of the task differences (SD^2), and the noise that
-// the part e of the change that is not in the data can add: perRun x e x (1 - e),
-// where perRun is the mean of 1 divided by the smaller number of runs of a task.
+// The variance is the variance of the task differences (SD^2), and the variance
+// that the part e of the change that is not in the data can add between the tasks:
+// e x (1 - e), for each number of runs.
 //
 // 400 tasks with one run, all pass in the baseline, 4 fail in the candidate. Mean -0.01,
-// SD^2 = (4 - 400 x 0.0001) / 399 = 0.009925, perRun 1.
+// SD^2 = (4 - 400 x 0.0001) / 399 = 0.009925.
 //
 //	Smallest change 0.024614: e = 0.014614, variance 0.009925 + 0.014614 x 0.985386 = 0.024326, n x variance 9.7303.
 //	  Left side 0.024614 x 400 = 9.8458. Right side 1.959964 x root(13.5717) + 0.841621 x root(9.7303)
@@ -382,13 +382,24 @@ func TestOneTaskWithManyRunsDoesNotDominate(t *testing.T) {
 // The formula 2.80 x SD / root(n) gives 0.013955 for these data: with a true
 // difference of that size, the change is found in much fewer than 80% of the cases.
 //
-// The data of TestNewDifference (4 tasks, mean 0.125, SD^2 0.229167, perRun (1/4 + 1 + 1/2 + 1/2) / 4 = 0.5625):
+// The data of TestNewDifference (4 tasks with 1 to 4 runs, mean 0.125, SD^2 0.229167):
 //
-//	A change of 1 with 4 tasks: e = 0.875, variance 0.229167 + 0.5625 x 0.109375 = 0.290690, n x variance 1.1628.
-//	  Left 4, right 1.959964 x root(5.0042) + 0.841621 x root(1.1628) = 4.3845 + 0.9075 = 5.2920.
+//	A change of 1 with 4 tasks: e = 0.875, variance 0.229167 + 0.109375 = 0.338542, n x variance 1.3542.
+//	  Left 4, right 1.959964 x root(5.1956) + 0.841621 x root(1.3542) = 4.4675 + 0.9794 = 5.4469.
 //	  Not sufficient: 4 tasks cannot show a change of any size.
-//	Tasks for a change of 0.2: e = 0.075, variance 0.229167 + 0.5625 x 0.069375 = 0.268190.
-//	  61 tasks: left 12.2000, right 12.2133. 62 tasks: left 12.4000, right 12.2993. So 62.
+//	Tasks for a change of 0.2: e = 0.075, variance 0.229167 + 0.069375 = 0.298542.
+//	  66 tasks: left 13.2000, right 13.2463. 67 tasks: left 13.4000, right 13.3346. So 67.
+//
+// Few tasks carry the change, and each task has many runs (a finding of the second
+// review of the comparison). 100 tasks with 10 runs for each version, all runs pass in the
+// baseline, and 7 tasks fail in all runs of the candidate. Mean -0.07,
+// SD^2 = (7 - 100 x 0.0049) / 99 = 0.065758.
+//
+//	Smallest change 0.095886: e = 0.025886, variance 0.065758 + 0.025886 x 0.974114 = 0.090973, n x variance 9.0973.
+//	  Left side 9.5886. Right side 1.959964 x root(12.9388) + 0.841621 x root(9.0973) = 7.0501 + 2.5385 = 9.5886.
+//
+// With the addition divided by the 10 runs (the first form), the number was 0.085554,
+// and a true change of that size in few tasks was found in fewer than 80% of the cases.
 func TestSmallestChangeAndTasksFor(t *testing.T) {
 	baseline := make([][]float64, 400)
 	candidate := make([][]float64, 400)
@@ -416,8 +427,27 @@ func TestSmallestChangeAndTasksFor(t *testing.T) {
 	if got := d.SmallestChange(); got != 0 {
 		t.Errorf("SmallestChange = %.6f, want 0: 4 tasks cannot show a change of any size", got)
 	}
-	if got := d.TasksFor(0.2); got != 62 {
-		t.Errorf("TasksFor(0.2) = %d, want 62", got)
+	if got := d.TasksFor(0.2); got != 67 {
+		t.Errorf("TasksFor(0.2) = %d, want 67", got)
+	}
+
+	ten := func(score float64) []float64 {
+		out := make([]float64, 10)
+		for i := range out {
+			out[i] = score
+		}
+		return out
+	}
+	baseline, candidate = make([][]float64, 100), make([][]float64, 100)
+	for i := range baseline {
+		baseline[i], candidate[i] = ten(1), ten(1)
+		if i < 7 {
+			candidate[i] = ten(0)
+		}
+	}
+	d = NewDifference(pairs(baseline, candidate))
+	if !within(d.SmallestChange(), 0.095886, 2e-6) {
+		t.Errorf("SmallestChange = %.6f, want 0.095886", d.SmallestChange())
 	}
 }
 
@@ -427,17 +457,20 @@ func TestSmallestChangeAndTasksFor(t *testing.T) {
 //	20 tasks: baseline 1 1 (variance 0), candidate 0 1 (mean 0.5, variance 0.5): d = -0.5, noise 0.25
 //
 // Variance of d: mean 0, squares 40 x 0.25 = 10, divided by 39 = 0.256410.
-// Noise: 0.125 + 0.125 = 0.25. Between tasks: 0.256410 - 0.25 = 0.006410. perRun 0.5.
+// Noise: 0.125 + 0.125 = 0.25. Between tasks: 0.256410 - 0.25 = 0.006410.
+// More runs make only the noise smaller. The part between the tasks stays, and so
+// does the variance that a change can add between the tasks: e x (1 - e), where e
+// is the change (the mean is 0).
 //
-// For a change of 0.2: change x n = 8. The largest sum of squares with which the change is found is 5.5718:
-// 1.959964 x root(5.5718 + 3.8415) + 0.841621 x root(5.5718) = 6.0134 + 1.9866 = 8.0000.
-// For each task: 5.5718 / 40 = 0.139295. The noise can be 0.139295 - 0.006410 = 0.132885.
-// The noise now, with the part that the change can add: 0.25 + 0.5 x 0.2 x 0.8 = 0.33.
-// The runs must be 0.33 / 0.132885 = 2.483 times as many.
+// For a change of 0.3: change x n = 12. The largest sum of squares with which the change is found is 15.7032:
+// 1.959964 x root(15.7032 + 3.8415) + 0.841621 x root(15.7032) = 8.6649 + 3.3351 = 12.0000.
+// For each task: 15.7032 / 40 = 0.392581. Between the tasks: 0.006410 + 0.3 x 0.7 = 0.216410.
+// The noise can be 0.392581 - 0.216410 = 0.176171. The runs must be 0.25 / 0.176171 = 1.419 times as many.
 //
-// For a change of 0.1: change x n = 4. The largest sum of squares is 0.0293 (1.959964 x root(3.8708) +
-// 0.841621 x root(0.0293) = 3.8561 + 0.1440 = 4.0001), for each task 0.000731. The part between
-// tasks alone is 0.006410, which is more: more runs cannot make the data sufficient.
+// For a change of 0.2: change x n = 8. The largest sum of squares is 5.5718 (1.959964 x root(5.5718 + 3.8415) +
+// 0.841621 x root(5.5718) = 6.0134 + 1.9866 = 8.0000), for each task 0.139295. Between the tasks:
+// 0.006410 + 0.2 x 0.8 = 0.166410, which is more: more runs cannot make the data sufficient.
+// For a change of 0.1: the largest sum of squares is 0.0293, for each task 0.000731. Not possible.
 // For a change of 0.09: change x n = 3.6, below 1.959964 x root(3.8415) = 3.8415. Not possible.
 func TestRunsFor(t *testing.T) {
 	var baseline, candidate [][]float64
@@ -449,14 +482,14 @@ func TestRunsFor(t *testing.T) {
 	if !d.NoiseKnown || !within(d.NoiseVariance, 0.25, 2e-6) {
 		t.Errorf("NoiseVariance = %.6f, known %v, want 0.25 and true", d.NoiseVariance, d.NoiseKnown)
 	}
-	for _, change := range []float64{0.09, 0.1} {
+	for _, change := range []float64{0.09, 0.1, 0.2} {
 		if factor, ok := d.RunsFor(change); ok {
 			t.Errorf("RunsFor(%v) = %v, want not possible", change, factor)
 		}
 	}
-	factor, ok := d.RunsFor(0.2)
-	if !ok || !within(factor, 2.483, 0.002) {
-		t.Errorf("RunsFor(0.2) = %v, %v, want 2.483 and true", factor, ok)
+	factor, ok := d.RunsFor(0.3)
+	if !ok || !within(factor, 1.419, 0.002) {
+		t.Errorf("RunsFor(0.3) = %v, %v, want 1.419 and true", factor, ok)
 	}
 	// One run for each task of the candidate: the noise of the candidate is not known.
 	d = NewDifference(pairs(

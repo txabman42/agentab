@@ -58,7 +58,7 @@ write("not-different", "base.jsonl", passes(t, span(1, 200, 3)))
 write("not-different", "cand.jsonl", passes(t, span(3, 202, 3)))
 
 # not-known and not-known-no-margin: 40 tasks, 2 runs for each version. With a margin
-# of 12 points, more tasks or more runs can make the data sufficient.
+# of 20 points, more tasks or more runs can make the data sufficient.
 t = ids(40)
 for case in ("not-known", "not-known-no-margin"):
     write(case, "base1.jsonl", passes(t, span(1, 20)))

@@ -89,7 +89,7 @@
   "lost_runs_counted": null,
   "next": {
     "action": "set_margin",
-    "smallest_change": 0.18278,
+    "smallest_change": 0.225153,
     "change": null,
     "tasks": null,
     "runs_factor": null

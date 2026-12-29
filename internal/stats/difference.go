@@ -39,9 +39,6 @@ type Difference struct {
 	// The sums that the interval uses: the sum of the task differences and the sum
 	// of their squares.
 	sum, squares float64
-	// perRun is the mean, over the tasks, of 1 divided by the smaller number of runs
-	// of the two versions. SmallestChange has the reason.
-	perRun float64
 }
 
 // addedWeight is the weight of the tasks that the interval adds to the data.
@@ -79,7 +76,6 @@ func NewDifference(pairs []Pair) Difference {
 		}
 		out.sum += d
 		out.squares += d * d
-		out.perRun += 1 / float64(min(len(p.Baseline), len(p.Candidate)))
 		if k := len(p.Baseline); k > 1 {
 			noiseBase += Variance(p.Baseline) / float64(k)
 			manyBase++
@@ -101,7 +97,6 @@ func NewDifference(pairs []Pair) Difference {
 		out.NoiseKnown = true
 		out.NoiseVariance = noiseBase/float64(manyBase) + noiseCand/float64(manyCand)
 	}
-	out.perRun /= n
 	out.Low, out.High = interval(out.sum, out.squares, out.Tasks, addedWeight)
 	if out.Low > 0 || out.High < 0 {
 		out.NotConfirmed = !exchangeConfirms(pairs, out.sum, out.squares)
@@ -185,18 +180,18 @@ func shows(change, n, variance float64) bool {
 
 // varianceWith returns the variance of the task differences that "what is missing"
 // uses for a true difference of the size change: the variance in the data, and the
-// noise that the part of the change that is not in the data can add.
+// variance that the part of the change that is not in the data can add.
 //
 // The reason: when a version passes or fails almost all tasks, the data have
-// almost no variance. A larger true difference then brings variance with it. A
-// pass rate that moves by e from an end of the range adds e x (1 - e) to the
-// variance of one run. This is the addition for a change that is spread over the
-// tasks. When few tasks carry all the change, the change adds e x (1 - e) between
-// the tasks for each number of runs, and the numbers are then too small
-// (docs/adr/0015-what-is-missing.md).
+// almost no variance. A larger true difference then brings variance with it. The
+// addition is the careful one: a share e of the tasks carries all of that part of
+// the change (they go from pass to fail in all runs). That adds e x (1 - e) to the
+// variance between the tasks, and more runs do not make it smaller. A change that
+// is spread over the tasks adds less, so the numbers are then larger than
+// necessary (docs/adr/0015-what-is-missing.md).
 func (d Difference) varianceWith(change float64) float64 {
 	e := min(max(change-math.Abs(d.Mean), 0), 1)
-	return d.SD*d.SD + d.perRun*e*(1-e)
+	return d.SD*d.SD + e*(1-e)
 }
 
 // SmallestChange returns the smallest true difference that a comparison with these
@@ -266,12 +261,13 @@ func (d Difference) RunsFor(change float64) (factor float64, ok bool) {
 	a := z975*z975 - z80*z80
 	s := (-total*z80 + math.Sqrt(total*total*z80*z80+a*(total*total-z975*z975*addedWeight))) / a
 	target := s * s / float64(d.Tasks)
-	between := max(d.SD*d.SD-d.NoiseVariance, 0)
+	// The variance that the change can add is between the tasks (see varianceWith),
+	// so more runs do not make it smaller.
+	between := max(d.SD*d.SD-d.NoiseVariance, 0) + d.varianceWith(change) - d.SD*d.SD
 	if between >= target {
 		return 0, false
 	}
-	// The noise that the change can add is also noise between runs (see varianceWith).
-	return (d.NoiseVariance + d.varianceWith(change) - d.SD*d.SD) / (target - between), true
+	return d.NoiseVariance / (target - between), true
 }
 
 // Inside reports if the interval is so far inside the range from -margin to

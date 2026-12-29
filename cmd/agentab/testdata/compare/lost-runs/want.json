@@ -108,7 +108,7 @@
   },
   "next": {
     "action": "repeat_lost_runs",
-    "smallest_change": 0.364502,
+    "smallest_change": 0.382375,
     "change": null,
     "tasks": null,
     "runs_factor": null

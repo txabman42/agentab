@@ -10,7 +10,7 @@
     "high": 0.152822
   },
   "standard_error": 0.034899,
-  "margin": 0.12,
+  "margin": 0.2,
   "scores_are_pass_fail": true,
   "baseline": {
     "agent": "",
@@ -89,10 +89,10 @@
   "lost_runs_counted": null,
   "next": {
     "action": "add_tasks_or_runs",
-    "smallest_change": 0.18278,
-    "change": 0.12,
-    "tasks": 66,
-    "runs_factor": 5.347923
+    "smallest_change": 0.225153,
+    "change": 0.2,
+    "tasks": 46,
+    "runs_factor": 4.238906
   },
   "warnings": []
 }

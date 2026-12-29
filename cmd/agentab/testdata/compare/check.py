@@ -26,7 +26,7 @@ CASES = {
     "better": (FOUR, None),
     "worse": (TWO, None),
     "not-different": (TWO, 5),
-    "not-known": (FOUR, 12),
+    "not-known": (FOUR, 20),
     "not-known-no-margin": (FOUR, None),
     "more-tasks": (FOUR, 5),
     "few-tasks": (TWO, None),
@@ -108,7 +108,6 @@ def difference(pairs):
         p = exchange(pairs)
         out["not_confirmed"] = p is not None and p > 0.05
     out["sd"] = math.sqrt(variance(d)) if n > 1 else 0.0
-    out["per_run"] = mean([1 / min(len(a), len(b)) for a, b in pairs])
     many_a = [variance(a) / len(a) for a, _ in pairs if len(a) > 1]
     many_b = [variance(b) / len(b) for _, b in pairs if len(b) > 1]
     out["noise"] = mean(many_a) + mean(many_b) if many_a and many_b else None
@@ -116,9 +115,9 @@ def difference(pairs):
 
 
 def added(d, change):
-    """The noise that the part of a change that is not in the data can add (docs/adr/0015)."""
+    """The variance that the part of a change that is not in the data can add between the tasks (docs/adr/0015)."""
     e = min(max(change - abs(d["mean"]), 0), 1)
-    return d["per_run"] * e * (1 - e)
+    return e * (1 - e)
 
 
 def shows(d, change, n, noise_factor=1.0):
@@ -126,7 +125,7 @@ def shows(d, change, n, noise_factor=1.0):
     noise_factor: by how much the number of runs for each task is multiplied."""
     var = d["sd"] ** 2 + added(d, change)
     if noise_factor != 1.0:
-        var = max(d["sd"] ** 2 - d["noise"], 0) + (d["noise"] + added(d, change)) / noise_factor
+        var = max(d["sd"] ** 2 - d["noise"], 0) + added(d, change) + d["noise"] / noise_factor
     squares = n * var
     return change * n >= Z * math.sqrt(squares + Z * Z) + POWER * math.sqrt(squares)
 

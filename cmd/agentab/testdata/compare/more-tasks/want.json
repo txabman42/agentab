@@ -89,9 +89,9 @@
   "lost_runs_counted": null,
   "next": {
     "action": "add_tasks",
-    "smallest_change": 0.327299,
+    "smallest_change": 0.360365,
     "change": 0.05,
-    "tasks": 1210,
+    "tasks": 1229,
     "runs_factor": null
   },
   "warnings": []
