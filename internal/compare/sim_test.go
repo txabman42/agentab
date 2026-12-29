@@ -728,24 +728,35 @@ func TestKnownShapeExact(t *testing.T) {
 		first, last = 10, 110
 	}
 	type result struct{ rate, q float64 }
-	results := make([]result, last-first+1)
+	// The 250 values of q of one number of tasks are divided into 10 parts, so that
+	// one number of tasks also uses all processors.
+	const parts, size = 10, 25
+	found := make([]result, (last-first+1)*parts)
 	var wg sync.WaitGroup
 	limit := make(chan struct{}, runtime.GOMAXPROCS(0))
-	for n := first; n <= last; n++ {
+	for p := range found {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
 			limit <- struct{}{}
 			defer func() { <-limit }()
-			for i := range 250 {
+			n := first + p/parts
+			for i := p % parts * size; i < (p%parts+1)*size; i++ {
 				q := 0.250 + 0.001*float64(i)
-				if rate := knownRate(n, q); rate > results[n-first].rate {
-					results[n-first] = result{rate, q}
+				if rate := knownRate(n, q); rate > found[p].rate {
+					found[p] = result{rate, q}
 				}
 			}
 		}()
 	}
 	wg.Wait()
+	// The parts are in the order of q, so the first of two equal rates is kept.
+	results := make([]result, last-first+1)
+	for p, r := range found {
+		if r.rate > results[p/parts].rate {
+			results[p/parts] = r
+		}
+	}
 	var above []int
 	highest, highestTasks := result{}, 0
 	for n := first; n <= last; n++ {
