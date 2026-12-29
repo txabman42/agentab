@@ -202,8 +202,11 @@ func (d Difference) SmallestChange() float64 {
 	if n == 0 || !shows(1, n, d.varianceWith(1)) {
 		return 0
 	}
-	// Change x n grows faster than the other side, so one value divides the changes
-	// that are found from those that are not.
+	// In most data, one value divides the changes that are found from those that are
+	// not. When the mean in the data is large against its variation, there are two
+	// such values: changes up to about the mean are found, larger changes are not
+	// (the variance that a change can add starts at the mean), and changes above the
+	// second value are found again. The search then returns one of the two values.
 	low, high := 0.0, 1.0
 	for range 50 {
 		mid := (low + high) / 2

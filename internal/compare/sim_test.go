@@ -497,7 +497,7 @@ func TestGrid(t *testing.T) {
 		// A small fixed part for make check: each 100th cell, the first cell with a control,
 		// and 5 cells of case 2 of the invariant where the versions differ much on single
 		// tasks (swapped, mixed, 4 runs, a mean of 0.50). These 5 cells find a method that
-		// counts each run as a unit. Also 17 cells of the review of M2: those with 40
+		// counts each run as a unit. Also 21 cells of the review of M2: those with 40
 		// tasks or fewer, and those with 100 tasks where 2 tasks break on average. And
 		// 2 cells of the known shape above the limit: 15 and 20 tasks.
 		cells = nil
