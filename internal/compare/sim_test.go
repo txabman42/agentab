@@ -37,18 +37,19 @@ const (
 	limitAlarmRe   = 0.055 // the same, for the second run of a cell near the limit
 	limitNotDiff   = 0.032 // C3
 	limitNotDiffRe = 0.029
-	costLow        = 0.70 // the cost of the method: a true difference of 0.10 with 100 tasks is found
+	costLow        = 0.70  // the cost of the method: a true difference of 0.10 with 100 tasks is found
+	limitKnown     = 0.080 // C1 in the cells of the known shape above the limit (docs/adr/0019)
 )
 
 // cell is one shape of data of the grid.
 type cell struct {
 	index        uint64
-	set          string // null, shifted, uneven, lost, continuous, control, review
+	set          string // null, shifted, uneven, lost, continuous, control, review, known
 	tasks        int
 	runsA, runsB int     // runs for each task: baseline, candidate
 	mean         float64 // mean score of the baseline
-	kind         string  // equal, mixed, break5, break2, few, full
-	differ       string  // same, swapped, shifted, uneven, breaks, breaks01
+	kind         string  // equal, mixed, break5, break2, few, full, two
+	differ       string  // same, swapped, shifted, uneven, breaks, breaks01, twosizes
 	shift        float64 // the true difference of a shifted cell, without the sign
 	continuous   bool
 	lost         string  // "", both10, cand20
@@ -62,6 +63,9 @@ func (c cell) String() string {
 		c.index, c.set, c.tasks, c.runsA, c.runsB, c.mean, c.kind, c.differ, c.shift, c.lost, c.environment)
 	if c.lambda > 0 {
 		out += fmt.Sprintf(" breaks %.2f spread %.2f", c.lambda, c.spread)
+	}
+	if c.set == "known" {
+		out += fmt.Sprintf(" q %.3f", c.mean)
 	}
 	return out
 }
@@ -178,6 +182,17 @@ func gridCells() []cell {
 	for _, n := range []int{22, 24, 31, 36, 43, 50, 66, 93, 137, 204} {
 		add(cell{set: "review", tasks: n, runsA: 1, runsB: 1, kind: "full", differ: "swapped", continuous: true})
 	}
+	// The known shape above the limit (docs/adr/0019): 11 cells, with their own limit.
+	// A share q of the tasks goes from 1 to 0, and each other task goes from 0 to
+	// q / (1 - q), with one run and no noise. q is the mean score of the baseline. Each
+	// number of tasks has the q with the highest rate by the exact calculation of the
+	// review that found the shape (docs/adr/0018).
+	for _, shape := range []struct {
+		tasks int
+		q     float64
+	}{{15, 0.455}, {19, 0.435}, {20, 0.470}, {24, 0.450}, {29, 0.460}, {36, 0.470}, {43, 0.475}, {50, 0.435}, {66, 0.420}, {93, 0.455}, {137, 0.470}} {
+		add(cell{set: "known", tasks: shape.tasks, runsA: 1, runsB: 1, mean: shape.q, kind: "two", differ: "twosizes", continuous: true})
+	}
 	return out
 }
 
@@ -204,6 +219,11 @@ func (c cell) probabilities(rng *rand.Rand) (base, candidate float64) {
 			return 1, 1
 		}
 		return 0, 0
+	case c.differ == "twosizes":
+		if rng.Float64() < c.mean {
+			return 1, 0
+		}
+		return 0, c.mean / (1 - c.mean)
 	case c.kind == "full" && c.continuous:
 		// The two scores are in the last 0.001 before 0 and before 1.
 		low, high := 0.001*rng.Float64(), 1-0.001*rng.Float64()
@@ -291,7 +311,7 @@ func (c cell) truth() float64 {
 }
 
 func (c cell) score(rng *rand.Rand, p float64) float64 {
-	if c.continuous && c.set == "review" {
+	if c.continuous && (c.set == "review" || c.set == "known") {
 		// A task that breaks has the scores 1 and 0 with no noise.
 		if p == 0 || p == 1 || c.spread == 0 {
 			return p
@@ -464,7 +484,7 @@ func TestGrid(t *testing.T) {
 	for _, c := range all {
 		counts[c.set]++
 	}
-	want := map[string]int{"null": 700, "shifted": 1050, "uneven": 70, "lost": 240, "continuous": 120, "control": 18, "review": 68}
+	want := map[string]int{"null": 700, "shifted": 1050, "uneven": 70, "lost": 240, "continuous": 120, "control": 18, "review": 68, "known": 11}
 	for set, n := range want {
 		if counts[set] != n {
 			t.Fatalf("the set %s has %d cells, want %d", set, counts[set], n)
@@ -476,12 +496,14 @@ func TestGrid(t *testing.T) {
 		// and 5 cells of case 2 of the invariant where the versions differ much on single
 		// tasks (swapped, mixed, 4 runs, a mean of 0.50). These 5 cells find a method that
 		// counts each run as a unit. Also 17 cells of the review of M2: those with 40
-		// tasks or fewer, and those with 100 tasks where 2 tasks break on average.
+		// tasks or fewer, and those with 100 tasks where 2 tasks break on average. And
+		// 2 cells of the known shape above the limit: 15 and 20 tasks.
 		cells = nil
 		for _, c := range all {
 			unit := c.differ == "swapped" && c.kind == "mixed" && c.runsA == 4 && c.runsB == 4 && c.mean == 0.50 && c.set == "null"
 			review := c.set == "review" && (c.tasks <= 40 || c.tasks == 100 && c.lambda == 2)
-			if c.index%100 == 0 || c.index == 2180 || unit || review {
+			known := c.set == "known" && (c.tasks == 15 || c.tasks == 20)
+			if c.index%100 == 0 || c.index == 2180 || unit || review || known {
 				cells = append(cells, c)
 			}
 		}
@@ -515,6 +537,12 @@ func TestGrid(t *testing.T) {
 			}
 			if c.shift >= simMargin && r.share(r.notDifferent) > limitNotDiff {
 				rerun(c, "C3 (not different)", func(r rates) int { return r.notDifferent }, limitNotDiffRe)
+			}
+		case "known":
+			// The known shape has its own limit, and no second run (docs/adr/0019).
+			if r.share(r.not0) > limitKnown {
+				t.Errorf("%s: the known shape: better or worse with no margin in %.2f%% of %d comparisons (limit %.1f%%)",
+					c, 100*r.share(r.not0), r.n, 100*limitKnown)
 			}
 		default:
 			name := "C1 (better or worse with no margin)"

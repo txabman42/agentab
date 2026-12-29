@@ -81,6 +81,7 @@ The sets of cells:
 | Lost runs | tasks x runs (2/2, 4/4, 4/2) x mean (0.30, 0.90) x types x (`same`, `swapped`) x the two cases with lost runs: 240 cells | C1 |
 | Continuous score | tasks x runs (1/1, 4/4, 4/1) x mean (0.30, 0.90) x types x (`same`, `swapped`): 120 cells | C1 |
 | The shapes of the review of M2 | Shapes with no difference on average that an independent review found outside the grid: few tasks break and all others get a little better with little noise, each task changes fully (with scores of 0 and 1, and with scores near them), and equal versions with many more runs for one version. [ADR 0018](adr/0018-the-changes-after-the-review-of-m2.md) has each cell: 68 cells | C1 |
+| The known shape above the limit | No difference on average, in a shape where the method does not keep the limit of C1 ([ADR 0019](adr/0019-the-cost-of-the-method-and-the-known-shape.md)). Each task goes from 1 to 0 with a probability `q`, and each other task goes from 0 to `q / (1 - q)`, with one run, a score between 0 and 1, and no noise. 15, 19, 20, 24, 29, 36, 43, 50, 66, 93, and 137 tasks, each with the `q` from 0.420 to 0.475 that gives the highest rate by an exact calculation: 11 cells | C1, with its own limit |
 | Change of the environment | tasks (50, 100, 400) x runs 4/4 x mean (0.30, 0.90), `equal` tasks, equal versions. The runs of the candidate and of the control have a probability that is higher by 0.03, 0.05, or 0.08 than the runs of the baseline. The control has the same number of runs as the candidate: 18 cells | C7 |
 
 #### The limits
@@ -90,6 +91,7 @@ Each cell has 10,000 simulated comparisons. A true rate of 5% is then measured w
 | Claim | Limit in each cell |
 |---|---|
 | C1 | `better` plus `worse` in not more than 6.0%. The count is: the verdict is `better` or `worse` with no margin, from the runs with a score, before the rule for lost runs. This is the larger number: the margin and the rule for lost runs only take verdicts away ([ADR 0010](adr/0010-the-test-grid-of-the-comparison.md), [ADR 0018](adr/0018-the-changes-after-the-review-of-m2.md)) |
+| C1, in the 11 cells of the known shape | `better` plus `worse` in not more than 8.0%, with the same count. The limit of 6.0% does not apply to these cells, and they have no second run: a rate above 8.0% in the 10,000 comparisons is a failure ([ADR 0019](adr/0019-the-cost-of-the-method-and-the-known-shape.md)) |
 | C2 | An interval that does not hold the true difference in not more than 6.0%. A comparison with no interval (`not known`) does not count as a miss. |
 | C3 | `not different` in not more than 3.2%, in the cells with a shift of 0.05 or 0.10 |
 | C5 | In the cells with 100 tasks, 4/4 runs, a mean of 0.30 or 0.50, and a shift of 0.05 (4 cells): take the median of the number of tasks that agentab gives as necessary to show a change of the size of the margin. Simulate a shift of 0.05 with that number of tasks. The verdict is `better` in 70% to 90% of the comparisons. In the other 66 cells with 100 tasks and a shift of 0.05, the same procedure finds the change in 70% or more (`make prove` only, [ADR 0018](adr/0018-the-changes-after-the-review-of-m2.md)). |
@@ -100,7 +102,7 @@ Each cell has 10,000 simulated comparisons. A true rate of 5% is then measured w
 Rules for these tests:
 
 - **Fixed seeds.** The seed of a cell comes from one constant and the index of the cell. A simulation test gives the same result each time. A change of the constant is written in the report of the change, with the reason.
-- **A cell near the limit.** If a cell is above its limit, run that cell again with 100,000 comparisons. It passes only if the rate is then not more than 5.5% (C1, C2, C7) or 2.9% (C3). Do not change the seed to pass: the second run uses the seed of the first run, so its first 10,000 comparisons are the same.
+- **A cell near the limit.** If a cell is above its limit, run that cell again with 100,000 comparisons. It passes only if the rate is then not more than 5.5% (C1, C2, C7) or 2.9% (C3). Do not change the seed to pass: the second run uses the seed of the first run, so its first 10,000 comparisons are the same. This rule does not apply to the cells of the known shape.
 - **A limit is not changed to make a test pass.** If a cell fails, the method changes, or agentab says `not known` for that shape of data. A change of a limit or of the grid needs an ADR.
 - **`not known` by a rule on the data.** agentab can say `not known` from a property that it can see in the data (for example: fewer than some number of tasks have a difference that is not 0). The rule is in an ADR and in the documents for users. The test output gives the share of `not known` for each cell.
 - **Not too careful.** A method can keep C1 and be of no use, because it almost never gives a verdict. Three tests guard against this.
@@ -191,7 +193,7 @@ After the release, a report of a wrong verdict is the most valuable type of issu
 
 | Command | What it runs | When |
 |---|---|---|
-| `make check` | Lint, unit tests, a small fixed part of the simulation grid (50 of the 2,266 cells of the comparison, the 4 cells of C5, and 10 of the 90 cells of C10), golden files, build. About 35 seconds. The test for the cost of the method does not run here. | Before each commit, and in CI |
+| `make check` | Lint, unit tests, a small fixed part of the simulation grid (52 of the 2,277 cells of the comparison, the 4 cells of C5, and 10 of the 90 cells of C10), golden files, build. About 35 seconds. The test for the cost of the method does not run here. | Before each commit, and in CI |
 | `make prove` | All cells with 10,000 comparisons for each cell. It prints the rates of each cell and the share of `not known`. About 4 minutes. | When the statistics change, and before each release |
 | `sh validation/tau2/reproduce.sh` | The second implementation on the public data (about 3 minutes) | When the statistics change |
 | `sh validation/tau2/noise_check.sh` | The noise report of agentab against the reference numbers on the public data (about 20 seconds, it needs Go) | When the noise report or the input changes |
