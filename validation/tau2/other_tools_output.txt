@@ -1,0 +1,42 @@
+The intervals of two other tools for three pairs of the first data set, next to agentab.
+Candidate minus baseline, in points. Recorded on 2026-12-29.
+
+This file is not made by a script of this repository, and `make validate` does not check it.
+calibragate 0.5.0 and ARCI 3.14.0 are third-party packages. Each ran in a container with no
+network, on the public results of validation/tau2 (the tasks with 2 runs or more with a score
+in each of the two versions, as in check.py).
+  runs_suite      calibragate with its default, which answers for these tasks only
+  runs_popul      calibragate with --estimand population
+  rounds          ARCI compare, each run number as one round
+  rounds_planned  ARCI compare, with the planned number of runs given
+The lines of agentab are `agentab compare` on the same tasks (the plain files that
+compare_check.sh writes to out/compare/same-tasks/).
+
+agentab
+  agentab  claude-opus-4-8--claude-opus-5       tasks  97  diff  +9.0  interval  +0.2 to +17.2  half  8.5  verdict better
+  agentab  claude-opus-4-7--claude-opus-4-8     tasks  97  diff  -0.5  interval  -6.0 to  +5.0  half  5.5  verdict not known (interval_holds_0)
+  agentab  gpt-5-5--gpt-5-6-sol                 tasks  93  diff  +3.0  interval  -3.4 to  +9.1  half  6.3  verdict not known (interval_holds_0)
+
+claude-opus-4-8 -> claude-opus-5 | 97 tasks with 2 or more scored runs in the two versions | runs for each task (baseline, candidate): [(4, 4)]
+  calibragate, runs_suite            diff   +9.0  interval   +3.1 to  +15.0  half   6.0  p n/a     found True  verdict PASS
+  calibragate, runs_popul            diff   +9.0  interval   +1.0 to  +17.0  half   8.0  p n/a     found True  verdict PASS
+
+claude-opus-4-7 -> claude-opus-4-8 | 97 tasks with 2 or more scored runs in the two versions | runs for each task (baseline, candidate): [(4, 4)]
+  calibragate, runs_suite            diff   -0.5  interval   -6.4 to   +5.4  half   5.9  p n/a     found False verdict NOT_ENOUGH_EVIDENCE
+  calibragate, runs_popul            diff   -0.5  interval   -6.4 to   +5.4  half   5.9  p n/a     found False verdict NOT_ENOUGH_EVIDENCE
+
+gpt-5-5 -> gpt-5-6-sol | 93 tasks with 2 or more scored runs in the two versions | runs for each task (baseline, candidate): [(3, 2), (3, 4), (4, 2), (4, 3), (4, 4)]
+  calibragate, runs_suite            diff   +3.0  interval   -3.7 to   +9.6  half   6.6  p n/a     found False verdict PASS
+  calibragate, runs_popul            diff   +3.0  interval   -3.7 to   +9.6  half   6.6  p n/a     found False verdict PASS
+
+claude-opus-4-8 -> claude-opus-5 | 97 tasks with 2 or more scored runs in the two versions | runs for each task (baseline, candidate): [(4, 4)]
+  ARCI, rounds                       diff   +9.0  interval   -2.1 to  +20.3  half  11.2  p n/a     found False verdict cannot tell (luck)
+  ARCI, rounds_planned               diff   +9.0  interval   -2.1 to  +20.3  half  11.2  p n/a     found False verdict cannot tell (luck)
+
+claude-opus-4-7 -> claude-opus-4-8 | 97 tasks with 2 or more scored runs in the two versions | runs for each task (baseline, candidate): [(4, 4)]
+  ARCI, rounds                       diff   -0.5  interval   -6.4 to   +5.5  half   6.0  p n/a     found False verdict cannot tell (luck)
+  ARCI, rounds_planned               diff   -0.5  interval   -6.4 to   +5.5  half   6.0  p n/a     found False verdict cannot tell (luck)
+
+gpt-5-5 -> gpt-5-6-sol | 93 tasks with 2 or more scored runs in the two versions | runs for each task (baseline, candidate): [(3, 2), (3, 4), (4, 2), (4, 3), (4, 4)]
+  ARCI, rounds                       diff   +3.0  interval    n/a to    n/a  half   n/a  p n/a     found False verdict cannot tell (planned runs unknown)
+  ARCI, rounds_planned               diff   +3.2  interval   -8.9 to  +15.1  half  12.0  p n/a     found False verdict cannot tell (luck)
