@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/txabman42/agentab/internal/input"
+	"github.com/txabman42/agentab/internal/stats"
 )
 
 // The simulation tests of the comparison: claims C1, C2, C3, C5, and C7 of
@@ -686,6 +687,84 @@ func TestTasksNecessary(t *testing.T) {
 			t.Errorf("%s: with %d tasks the change is found in %.2f%%, want 70%% to 90%%", c, r.median, 100*r.rate)
 		}
 	}
+}
+
+// knownRate returns the rate of better plus worse in the known shape
+// (docs/adr/0019) with n tasks, by an exact calculation with no random numbers.
+// k of the n tasks go from 1 to 0, and the others go from 0 to q / (1 - q), with
+// one run. The mean difference is 0 on average. The number k has a binomial
+// distribution, and the verdict for each k comes from the code of the comparison.
+func knownRate(n int, q float64) float64 {
+	logFactorial := func(x int) float64 {
+		v, _ := math.Lgamma(float64(x + 1))
+		return v
+	}
+	gain := q / (1 - q)
+	pairs := make([]stats.Pair, n)
+	rate := 0.0
+	for k := 0; k <= n; k++ {
+		for i := range pairs {
+			pairs[i] = stats.Pair{Baseline: []float64{0}, Candidate: []float64{gain}}
+			if i < k {
+				pairs[i] = stats.Pair{Baseline: []float64{1}, Candidate: []float64{0}}
+			}
+		}
+		if v, _ := Decide(stats.NewDifference(pairs), 0); v == Better || v == Worse {
+			rate += math.Exp(logFactorial(n) - logFactorial(k) - logFactorial(n-k) +
+				float64(k)*math.Log(q) + float64(n-k)*math.Log(1-q))
+		}
+	}
+	return rate
+}
+
+// C1 in the known shape for each number of tasks, not only for the 11 cells of the
+// grid: the highest exact rate over the share q of the tasks that break, from 0.250
+// to 0.499 in steps of 0.001. The limit is the limit of the known shape. The test
+// also prints which numbers of tasks are above the limit of the other shapes.
+func TestKnownShapeExact(t *testing.T) {
+	// make check runs 20 tasks, the number with the highest rate. make prove runs 10 to 110 tasks.
+	first, last := 20, 20
+	if prove() {
+		first, last = 10, 110
+	}
+	type result struct{ rate, q float64 }
+	results := make([]result, last-first+1)
+	var wg sync.WaitGroup
+	limit := make(chan struct{}, runtime.GOMAXPROCS(0))
+	for n := first; n <= last; n++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			limit <- struct{}{}
+			defer func() { <-limit }()
+			for i := range 250 {
+				q := 0.250 + 0.001*float64(i)
+				if rate := knownRate(n, q); rate > results[n-first].rate {
+					results[n-first] = result{rate, q}
+				}
+			}
+		}()
+	}
+	wg.Wait()
+	var above []int
+	highest, highestTasks := result{}, 0
+	for n := first; n <= last; n++ {
+		r := results[n-first]
+		t.Logf("known shape, exact: tasks %3d | highest rate %.2f%% at q %.3f", n, 100*r.rate, r.q)
+		if r.rate > limitKnown {
+			t.Errorf("the known shape with %d tasks and q %.3f: better or worse in %.2f%% by an exact calculation (limit %.1f%%)",
+				n, r.q, 100*r.rate, 100*limitKnown)
+		}
+		if r.rate > limitAlarm {
+			above = append(above, n)
+		}
+		if r.rate > highest.rate {
+			highest, highestTasks = r, n
+		}
+	}
+	t.Logf("known shape, exact: %d of the %d numbers of tasks from %d to %d are above %.1f%%: %v",
+		len(above), last-first+1, first, last, 100*limitAlarm, above)
+	t.Logf("known shape, exact: the highest rate is %.2f%%, with %d tasks and q %.3f", 100*highest.rate, highestTasks, highest.q)
 }
 
 // The points of the normal distribution in the condition of docs/adr/0015.
