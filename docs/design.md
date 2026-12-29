@@ -1,6 +1,6 @@
 # Design
 
-Status: the `noise` command, the `compare` command, and the input exist. The decisions for `noise` and the input are in [ADR 0002 to 0009](adr/). The owner accepted them on 2026-12-28. The decisions for `compare` are in [ADR 0010 to 0017](adr/). They are proposed, and the owner did not accept them yet. The scope is decided ([ADR 0001](adr/0001-scope-ends-at-the-verdict.md)). Each open point is in [Open questions](#open-questions).
+Status: the `noise` command, the `compare` command, and the input exist. The decisions for `noise` and the input are in [ADR 0002 to 0009](adr/). The owner accepted them on 2026-12-28. The decisions for `compare` are in [ADR 0010 to 0018](adr/). They are proposed, and the owner did not accept them yet. The scope is decided ([ADR 0001](adr/0001-scope-ends-at-the-verdict.md)). Each open point is in [Open questions](#open-questions).
 
 The words in this document are defined in [`CONTEXT.md`](../CONTEXT.md).
 
@@ -215,6 +215,8 @@ Each question gets an answer in an ADR before the code that depends on it is mer
 4. **Dependencies.** Answer in [ADR 0003](adr/0003-no-dependency-for-the-noise-report.md) and [ADR 0011](adr/0011-the-interval-method.md): no dependency. The interval needs one point of the normal distribution, which is a constant.
 5. **The order of the margin rule and the direction rules of the verdict.** Answer in [ADR 0012](adr/0012-the-verdict-rule.md) (proposed): the margin first.
 17. **Few tasks carry the difference.** A candidate can break a small share of the tasks and be a little better on many others, with the same mean score. The tasks that break are then rare in a sample, and a method can say `better` too frequently. The test grid has this case ([ADR 0010](adr/0010-the-test-grid-of-the-comparison.md), [ADR 0018](adr/0018-the-changes-after-the-review-of-m2.md)), and the interval is wider because of it ([ADR 0011](adr/0011-the-interval-method.md)). agentab cannot see from the data that a comparison is such a case, so it has no message for it. What it can say to the user is open.
+18. **A shape above the limit, and what the invariant can promise.** The second review of M2 found a shape with no difference on average where agentab says `better` or `worse` in up to 7.1% of the comparisons: scores between 0 and 1 with almost no noise, and almost half of the tasks break fully ([ADR 0018](adr/0018-the-changes-after-the-review-of-m2.md)). Two reviews found shapes that the grid did not have, and each correction made the method more careful. A method that keeps the limit for each possible shape of scores between 0 and 1 exists, but it gives almost no verdicts with 100 tasks. So the open point is the claim: "in each shape of the tests, and these known shapes are above it", or a more careful method. The owner of the project decides.
+19. **"The smallest change" when few tasks carry the change.** The formula of [ADR 0015](adr/0015-what-is-missing.md) is for a change that is spread over the tasks. When few tasks carry all the change and each task has 4 runs or more, a change of that size is found in 64% to 70% of the comparisons, not in 80%. The careful form (the largest variance that a change of that size can have between the tasks) makes the number larger for each user. Which form to give is open.
 
 ### Interface
 
