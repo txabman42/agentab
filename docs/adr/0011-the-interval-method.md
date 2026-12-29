@@ -69,7 +69,7 @@ The reference script in `validation/` uses the multiplier 1.96 on the standard e
 
 ### The credit for the source
 
-The code of the interval is a new implementation from the formula, not a translation of the code of evalstats. The comment of the function in `internal/stats/difference.go` and this record name the source: evalstats 0.3.4, function `bonett_price_paired_ci_multirun_cluster`, MIT license, copyright 2026 Ian Arawjo. The package names the method after Bonett and Price. If the owner reads the code as a translation, the MIT notice of evalstats goes into the repository. This is a question for the owner at the gate.
+The code of the interval is a new implementation from the formula, not a translation of the code of evalstats. The comment of the function in `internal/stats/difference.go` and this record name the source: evalstats 0.3.4, function `bonett_price_paired_ci_multirun_cluster`, MIT license, copyright 2026 Ian Arawjo. The package names the method after Bonett and Price. If the owner reads the code as a translation, the MIT notice of evalstats goes into the repository. This was a question at the gate. The decision (2026-12-29): a citation in the code and in this record, and no MIT notice, because the code is a new implementation from the formula.
 
 ## Evidence
 
@@ -132,6 +132,8 @@ No cell needed the second run of the rule for a cell near the limit.
 
 ### The rule "not too careful" does not hold
 
+This section is the state before the gate. The decision at the gate (2026-12-29) is option 1 of the list at its end: [ADR 0019](0019-the-cost-of-the-method-and-the-known-shape.md) removes the floor and puts a test for the cost of the method in its place. The numbers of this section are the same today.
+
 In the 80 cells of the rule, the share of `not known` by a rule on the data is 0. The rate of C1 must be 4.0% to 6.0%. It is 0.00% to 4.81%, and 56 cells are below 4.0%:
 
 - The 40 cells with 400 tasks: 0.17% to 4.81%. 18 are below 4.0%.
@@ -161,5 +163,5 @@ The cause is not a detail of one formula. A sample of 100 tasks does not have on
 - One comparison of 400 tasks with 10 runs for each version takes 0.09 milliseconds (`go test -bench New400 -run '^$' ./internal/compare/`, on the machine of the development). When the exact test is calculated with a grid, it adds not more than about 6 milliseconds (measured for 24 to 300 tasks that each change almost fully).
 - The interval is for scores from 0 to 1 (ADR 0004). The added tasks have a difference of +1 and -1, the largest that is possible, so the interval is careful for scores between 0 and 1 with little noise.
 - For scores between 0 and 1 with more than 20 tasks that differ, the exact test uses a grid, and its value can be above the exact value: 1.00 to 1.05 times for scores with noise, up to 1.43 times for tasks that change almost fully (measured by the second review on 32 inputs). A value of 0.04 can become 0.057. This costs a verdict, and it does not add one.
-- **The exact test is valid only when the differences are symmetric around 0.** The second review found a shape where they are not, where the test confirms each interval, and where the interval alone is too narrow: `better` or `worse` in up to 7.07% with no difference on average (ADR 0018). This is not corrected. The method keeps the limit of C1 in each cell of the grid, and not in each shape that is possible.
+- **The exact test is valid only when the differences are symmetric around 0.** The second review found a shape where they are not, where the test confirms each interval, and where the interval alone is too narrow: `better` or `worse` in up to 7.07% with no difference on average (ADR 0018). The method did not change for it. The shape is a set of cells with its own limit of 8.0% ([ADR 0019](0019-the-cost-of-the-method-and-the-known-shape.md)). The method keeps the limit of C1 in each other cell of the grid, and not in each shape that is possible.
 - The method was selected with the grid and with the shapes of the review. The check on real results is in `validation/`, and the check on a second data set is the work of the next milestone.

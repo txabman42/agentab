@@ -1,6 +1,11 @@
 # How we know that agentab is right
 
-Status: this is the method, and the repository has a test for each claim (C1 to C11). All limits hold today, with one exception: the rule "not too careful" fails in 56 of its 80 cells, so `make prove` fails ([Result today](#result-today)). An independent review found three shapes of data where the first method gave wrong verdicts. The method changed, and the shapes are now cells of the grid ([ADR 0018](adr/0018-the-changes-after-the-review-of-m2.md)). **A second review found one shape that is above the limit of C1 and is not corrected** (6.1% to 7.1%, see [Result today](#result-today)). It is not a cell of the grid yet. The check on a second public data set is not done.
+Status: this is the method, and the repository has a test for each claim (C1 to C11). All limits hold today, and `make prove` passes ([Result today](#result-today)). Two limits are not the limits of the first plan. A decision at a gate of the project changed them, with the results known ([ADR 0019](adr/0019-the-cost-of-the-method-and-the-known-shape.md)):
+
+- **One known shape of data is above the limit of C1.** A review found it. It is a set of 11 cells of the grid with its own limit of 8.0%, and the rates are 5.80% to 7.61%.
+- **The rule "not too careful" has no floor now.** The method is more careful than the planned rate, and a test for the cost of the method is in the place of the floor.
+
+An independent review found three shapes of data where the first method gave wrong verdicts. The method changed, and the shapes are now cells of the grid ([ADR 0018](adr/0018-the-changes-after-the-review-of-m2.md)). The check on a second public data set is not done.
 
 A tool that gives verdicts must prove its verdicts. A wrong `better` costs the user more than no answer. This document lists the claims that agentab makes and the test for each one.
 
@@ -114,7 +119,7 @@ Rules for these tests:
 
 #### Result today
 
-`make prove` runs the 2,266 cells of the comparison and the 90 cells of the noise report. The highest rate of each claim, in 10,000 comparisons for each cell:
+`make prove` runs the 2,277 cells of the comparison and the 90 cells of the noise report. The highest rate of each claim, in 10,000 comparisons for each cell:
 
 | Claim | Cells | Highest rate | Limit | Result |
 |---|---|---|---|---|
@@ -123,19 +128,20 @@ Rules for these tests:
 | C1, lost runs | 240 | 4.79% | 6.0% | holds |
 | C1, continuous score | 120 | 4.38% | 6.0% | holds |
 | C1, the shapes of the review of M2 | 68 | 4.38% | 6.0% | holds |
+| C1, the known shape above the limit | 11 | 7.61% | 8.0% | holds, with its own limit |
 | C2 | 1,050 | 5.19% | 6.0% | holds |
 | C3 | 700 | 1.77% | 3.2% | holds |
-| C5, the 4 cells of the claim | 4 | `better` in 80.7% to 83.2% | 70% to 90% | holds |
-| C5, the lower limit in all cells with 100 tasks and a shift of 0.05 | 70 | found in 79.4% to 91.0% | 70% or more | holds |
+| C5, the 4 cells of the claim | 4 | `better` in 82.46% to 86.25% | 70% to 90% | holds |
+| C5, the lower limit in all cells with 100 tasks and a shift of 0.05 | 70 | found in 79.38% to 91.03% | 70% or more | holds |
 | C7 | 18 | 4.18% | 6.0% | holds |
-| Not too careful: the rate of C1 is 4.0% or more | 80 | 56 cells are below 4.0% (0.00% to 3.99%) | 4.0% | **does not hold** |
 | Not too careful: no `not known` by a rule | 80 | 0 | 0 | holds |
+| Not too careful: the cost of the method | 70 | found in 73.1% (the mean) | 70% or more | holds |
 
 No cell needed the second run with 100,000 comparisons.
 
-**Claim C1 does not hold in one known shape that is not in the grid.** The second review of M2 found it. Each task goes from 1 to 0 with a probability `q` near 0.45, and each other task goes from 0 to `q / (1 - q)`, with one run and no noise. The mean difference is 0. By an exact calculation (no random numbers), agentab says `better` or `worse` in 6.05% to 7.07% of the comparisons for 15, 19, 20, 24, 29, 36, 43, 50, 66, and 93 tasks, and in 4.4% to 5.9% for the 13 other numbers of tasks that were checked from 10 to 137. With noise of a standard deviation of 0.05 on the scores, or with scores of 0 and 1, the rate is below 6.0%. The cause: the exact test is valid when the differences are symmetric around 0, and here they are not, and the interval alone is too narrow when the sum has few possible values. This shape becomes a cell when the owner of the project decides how the method changes ([ADR 0018](adr/0018-the-changes-after-the-review-of-m2.md)). A cell of it today makes `make check` fail.
+**Claim C1 holds with a limit of 8.0%, not 6.0%, in one known shape.** The second review of M2 found it. Each task goes from 1 to 0 with a probability `q` near 0.45, and each other task goes from 0 to `q / (1 - q)`, with one run and no noise. The mean difference is 0. By an exact calculation (no random numbers), agentab says `better` or `worse` in 6.05% to 7.07% of the comparisons for 15, 19, 20, 24, 29, 36, 43, 50, 66, and 93 tasks, and in 4.4% to 5.9% for the 13 other numbers of tasks that were checked from 10 to 137. With noise of a standard deviation of 0.05 on the scores, or with scores of 0 and 1, the rate is below 6.0%. The cause: the exact test is valid when the differences are symmetric around 0, and here they are not, and the interval alone is too narrow when the sum has few possible values. The method did not change for it. The shape is a set of 11 cells with a limit of 8.0%, by a decision ([ADR 0019](adr/0019-the-cost-of-the-method-and-the-known-shape.md)). In the 10,000 comparisons of each cell, the rates are 5.80% to 7.61%. The highest is the cell with 20 tasks, where the exact rate is 7.07%.
 
-The rule "not too careful" fails in 38 of its 40 cells with 100 tasks (the rates are 0.00% to 4.08%) and in 18 of its 40 cells with 400 tasks (0.17% to 4.81%). Before the review of M2, the first method failed it in 12 cells with 100 tasks. That method gave wrong verdicts in the shapes of the review, in up to 14% of the comparisons. The method that corrects this adds more to the interval for what a sample cannot show, and an exact test for few tasks. So agentab is now more careful than the planned rate: with no difference, `better` or `worse` comes in 1.9% of the comparisons with 100 tasks and in 3.4% with 400 tasks (the mean of the main cells). No method that was tried keeps the limit of C1 and the floor together ([ADR 0011](adr/0011-the-interval-method.md) has the tables). The limit did not change. The owner of the project decides what changes: the rule, or the method.
+**agentab is more careful than the planned rate.** In the 80 cells of the rule "not too careful", the rate of C1 is 0.00% to 4.81%. It is below 4.0% in 38 of the 40 cells with 100 tasks and in 18 of the 40 cells with 400 tasks. The first plan had a floor of 4.0% for these cells. Before the review of M2, the first method was below it in 12 cells with 100 tasks. That method gave wrong verdicts in the shapes of the review, in up to 14% of the comparisons. The method that corrects this adds more to the interval for what a sample cannot show, and an exact test for few tasks. With no difference, `better` or `worse` comes in 1.9% of the comparisons with 100 tasks and in 3.4% with 400 tasks (the mean of the main cells). No method that was tried keeps the limit of C1 and the floor together ([ADR 0011](adr/0011-the-interval-method.md) has the tables). The decision: the method stays, the floor is removed, and the test for the cost of the method takes its place. With a true difference of 10 points and 100 tasks, the verdict is in the correct direction in 73.1% of the comparisons (the mean of 70 cells, limit 70% or more).
 
 In the cells with lost runs, the rule for lost runs changes almost all verdicts to `not known`: the final verdict is `better` or `worse` in 0.01% of the comparisons on average. This is the cost of the rule ([ADR 0013](adr/0013-lost-runs-in-a-comparison.md)).
 
@@ -193,7 +199,7 @@ After the release, a report of a wrong verdict is the most valuable type of issu
 
 | Command | What it runs | When |
 |---|---|---|
-| `make check` | Lint, unit tests, a small fixed part of the simulation grid (52 of the 2,277 cells of the comparison, the 4 cells of C5, and 10 of the 90 cells of C10), golden files, build. About 35 seconds. The test for the cost of the method does not run here. | Before each commit, and in CI |
+| `make check` | Lint, unit tests, a small fixed part of the simulation grid (52 of the 2,277 cells of the comparison, the 4 cells of C5, and 10 of the 90 cells of C10), golden files, build. About 45 seconds. The test for the cost of the method does not run here. | Before each commit, and in CI |
 | `make prove` | All cells with 10,000 comparisons for each cell. It prints the rates of each cell and the share of `not known`. About 4 minutes. | When the statistics change, and before each release |
 | `sh validation/tau2/reproduce.sh` | The second implementation on the public data (about 3 minutes) | When the statistics change |
 | `sh validation/tau2/noise_check.sh` | The noise report of agentab against the reference numbers on the public data (about 20 seconds, it needs Go) | When the noise report or the input changes |

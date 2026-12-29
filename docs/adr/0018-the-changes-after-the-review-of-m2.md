@@ -91,7 +91,9 @@ This shape is not a cell of the grid today. With it, claim C1 fails, and `make c
 2. Change the method again before the next milestone (for example a multiplier from the t distribution for few tasks, or a test that is valid without symmetry), and accept that it is more careful.
 3. Change the claim: the limit holds in the shapes of the tests, and the README lists the known shapes above it.
 
-**"The smallest change" (not corrected).** See [ADR 0015](0015-what-is-missing.md).
+The decision at the gate (2026-12-29): options 1 and 3. The method stays, and the shape is a set of 11 cells with a limit of 8.0% ([ADR 0019](0019-the-cost-of-the-method-and-the-known-shape.md)).
+
+**"The smallest change" (corrected after the gate).** The decision at the gate is the careful form. See [ADR 0015](0015-what-is-missing.md).
 
 ## Consequences
 

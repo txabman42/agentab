@@ -49,6 +49,28 @@ These are the numbers of tasks of ADR 0018, each with the value of `q` that give
 
 The claim is: `better` plus `worse` in not more than 6.0% in each shape of the tests, with the known shapes of this record above it, at not more than 8.0%. The README and `docs/testing.md` name the shape.
 
+## Evidence
+
+`make prove`, with the seed constant of the grid:
+
+| Test | Result | Limit |
+|---|---|---|
+| The cost of the method: the mean of 70 cells with a true difference of 0.10 and 100 tasks | found in 73.14% | 70% or more |
+| The known shape, 11 cells, 10,000 comparisons for each | 5.80% to 7.61% | 8.0% |
+| The 80 cells of the rule "not too careful": `not known` by a rule on the data | 0 | 0 |
+| The same 80 cells: the rate of C1 (information, no limit) | 0.00% to 4.81% | |
+
+The rates of the 11 cells of the known shape:
+
+| Tasks | 15 | 19 | 20 | 24 | 29 | 36 | 43 | 50 | 66 | 93 | 137 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Rate in the cell | 6.94% | 6.50% | 7.61% | 6.68% | 6.21% | 6.37% | 6.65% | 6.50% | 5.82% | 6.29% | 5.80% |
+| Exact rate (ADR 0018) | 6.70% | 6.26% | 7.07% | 6.34% | 6.10% | 6.48% | 6.57% | 6.32% | 6.11% | 6.05% | 5.93% |
+
+The cell with 20 tasks is 0.54 points above its exact rate. That is 2.1 standard errors of a rate of 7.07% in 10,000 comparisons. A run of this cell with 300,000 comparisons and one more seed gives 7.09%. In that run, the verdict depends only on the number of tasks that break (a verdict for 1 to 5 and for 14 to 19 of the 20 tasks, and no verdict for 6 to 13), as in the exact calculation. So the 7.61% is the chance of the fixed seed, and it is not a second effect.
+
+The test for the cost can fail: with a weight of three times `z^2` for the added tasks, the mean is 56.76%, and the test fails.
+
 ## Consequences
 
 - The grid of the comparison has 2,277 cells.
