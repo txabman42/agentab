@@ -915,9 +915,13 @@ func (s runsShape) compare(rng *rand.Rand, runs int) (Report, error) {
 // That is also so for each number in a shape where no number of runs is sufficient.
 // The planned rate is 2.5%, and the limit is the limit of C3.
 //
-// The second check is the measurement of the review of M3: each time agentab gives
-// a number, one new comparison has that number of runs. In a shape where a number
-// of runs is sufficient, the new comparison finds the difference in 70% or more.
+// The second check does not use the true variances of the test: each time agentab
+// gives a number, one new comparison has that number of runs. In a shape where a
+// number of runs is sufficient, the new comparison finds the difference in 70% or
+// more. This check does not find the fault of the first form of the number
+// (docs/adr/0015): the lowest rate with that form is 71.18%. The first check finds
+// it. A shape where no number of runs is sufficient is not in the second check,
+// because each number of such a shape is too small in the first check.
 func TestRunsNecessary(t *testing.T) {
 	var shapes []runsShape
 	var index uint64
