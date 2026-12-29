@@ -1,0 +1,111 @@
+Part 1. swe-bench-verified: `agentab compare` against the second implementation (second.py), 66 pairs
+  Each pair as a user gives it: all tasks, all runs, lost runs included. Differences and intervals in points.
+  baseline -> candidate                                                                          tasks    diff  st.err 95% interval     verdict (cause)                margin 5      against second.py
+  nano-agent-Qwen_Qwen3-32B -> nano-agent-Qwen_Qwen3-32B-temp0                                     500    -0.0    0.48 -1.2 to +1.2     not known (interval_holds_0)   not different the same
+  nano-agent-Qwen_Qwen3-32B -> nano-agent-agentica-org_DeepSWE-Preview                             499   +15.1    1.13 +12.7 to +17.3   better                         better        the same
+  nano-agent-Qwen_Qwen3-32B -> nano-agent-agentica-org_DeepSWE-Preview__temp0                      500    +4.0    0.64 +2.5 to +5.4     better                         better        the same
+  nano-agent-Qwen_Qwen3-32B -> nano-agent-mistral_devstral-2512                                    500   +47.2    1.74 +43.3 to +50.3   better                         better        the same
+  nano-agent-Qwen_Qwen3-32B -> nano-agent-mistral_devstral-2512__temp0                             500   +47.4    1.74 +43.6 to +50.5   better                         better        the same
+  nano-agent-Qwen_Qwen3-32B -> r2e-gym-Qwen_Qwen3-32B                                              500    +7.5    0.87 +5.6 to +9.3     better                         better        the same
+  nano-agent-Qwen_Qwen3-32B -> r2e-gym-Qwen_Qwen3-32B__temp0                                       500    +6.0    0.86 +4.1 to +7.7     better                         better        the same
+  nano-agent-Qwen_Qwen3-32B -> r2e-gym-agentica-org__DeepSWE-preview                               500   +18.2    1.20 +15.6 to +20.5   better                         better        the same
+  nano-agent-Qwen_Qwen3-32B -> r2e-gym-agentica-org__DeepSWE-preview__temp0                        500    +2.8    0.50 +1.5 to +4.0     better                         not different the same
+  nano-agent-Qwen_Qwen3-32B -> r2e-gym-mistral_devstral-2512                                       500   +18.6    1.43 +15.5 to +21.3   better                         better        the same
+  nano-agent-Qwen_Qwen3-32B -> r2e-gym-mistral_devstral-2512__temp0                                500   +19.0    1.44 +16.0 to +21.8   better                         better        the same
+  nano-agent-Qwen_Qwen3-32B-temp0 -> nano-agent-agentica-org_DeepSWE-Preview                       499   +15.1    1.16 +12.6 to +17.4   better                         better        the same
+  nano-agent-Qwen_Qwen3-32B-temp0 -> nano-agent-agentica-org_DeepSWE-Preview__temp0                500    +4.0    0.68 +2.5 to +5.5     better                         better        the same
+  nano-agent-Qwen_Qwen3-32B-temp0 -> nano-agent-mistral_devstral-2512                              500   +47.2    1.74 +43.3 to +50.3   better                         better        the same
+  nano-agent-Qwen_Qwen3-32B-temp0 -> nano-agent-mistral_devstral-2512__temp0                       500   +47.4    1.74 +43.6 to +50.6   better                         better        the same
+  nano-agent-Qwen_Qwen3-32B-temp0 -> r2e-gym-Qwen_Qwen3-32B                                        500    +7.6    0.89 +5.6 to +9.4     better                         better        the same
+  nano-agent-Qwen_Qwen3-32B-temp0 -> r2e-gym-Qwen_Qwen3-32B__temp0                                 500    +6.0    0.88 +4.1 to +7.8     better                         better        the same
+  nano-agent-Qwen_Qwen3-32B-temp0 -> r2e-gym-agentica-org__DeepSWE-preview                         500   +18.2    1.20 +15.6 to +20.5   better                         better        the same
+  nano-agent-Qwen_Qwen3-32B-temp0 -> r2e-gym-agentica-org__DeepSWE-preview__temp0                  500    +2.8    0.57 +1.4 to +4.1     better                         not different the same
+  nano-agent-Qwen_Qwen3-32B-temp0 -> r2e-gym-mistral_devstral-2512                                 500   +18.6    1.45 +15.5 to +21.4   better                         better        the same
+  nano-agent-Qwen_Qwen3-32B-temp0 -> r2e-gym-mistral_devstral-2512__temp0                          500   +19.0    1.45 +16.0 to +21.8   better                         better        the same
+  nano-agent-agentica-org_DeepSWE-Preview -> nano-agent-agentica-org_DeepSWE-Preview__temp0        499   -11.2    1.06 -13.3 to -8.9    worse                          worse         the same
+  nano-agent-agentica-org_DeepSWE-Preview -> nano-agent-mistral_devstral-2512                      499   +32.0    1.50 +28.7 to +34.7   better                         better        the same
+  nano-agent-agentica-org_DeepSWE-Preview -> nano-agent-mistral_devstral-2512__temp0               499   +32.2    1.51 +29.0 to +35.0   better                         better        the same
+  nano-agent-agentica-org_DeepSWE-Preview -> r2e-gym-Qwen_Qwen3-32B                                499    -7.5    0.80 -9.2 to -5.7     worse                          worse         the same
+  nano-agent-agentica-org_DeepSWE-Preview -> r2e-gym-Qwen_Qwen3-32B__temp0                         499    -9.1    0.87 -10.9 to -7.2    worse                          worse         the same
+  nano-agent-agentica-org_DeepSWE-Preview -> r2e-gym-agentica-org__DeepSWE-preview                 499    +3.0    0.69 +1.4 to +4.5     better                         not known     the same
+  nano-agent-agentica-org_DeepSWE-Preview -> r2e-gym-agentica-org__DeepSWE-preview__temp0          499   -12.3    1.08 -14.4 to -10.0   worse                          worse         the same
+  nano-agent-agentica-org_DeepSWE-Preview -> r2e-gym-mistral_devstral-2512                         499    +3.3    1.31 +0.7 to +6.0     better                         better        the same
+  nano-agent-agentica-org_DeepSWE-Preview -> r2e-gym-mistral_devstral-2512__temp0                  499    +3.8    1.31 +1.1 to +6.4     better                         better        the same
+  nano-agent-agentica-org_DeepSWE-Preview__temp0 -> nano-agent-mistral_devstral-2512               500   +43.2    1.69 +39.5 to +46.2   better                         better        the same
+  nano-agent-agentica-org_DeepSWE-Preview__temp0 -> nano-agent-mistral_devstral-2512__temp0        500   +43.4    1.69 +39.7 to +46.5   better                         better        the same
+  nano-agent-agentica-org_DeepSWE-Preview__temp0 -> r2e-gym-Qwen_Qwen3-32B                         500    +3.5    0.80 +1.8 to +5.3     better                         better        the same
+  nano-agent-agentica-org_DeepSWE-Preview__temp0 -> r2e-gym-Qwen_Qwen3-32B__temp0                  500    +2.0    0.83 +0.2 to +3.7     not known (lost_runs)          not different the same
+  nano-agent-agentica-org_DeepSWE-Preview__temp0 -> r2e-gym-agentica-org__DeepSWE-preview          500   +14.2    1.08 +11.9 to +16.3   better                         better        the same
+  nano-agent-agentica-org_DeepSWE-Preview__temp0 -> r2e-gym-agentica-org__DeepSWE-preview__temp0   500    -1.2    0.61 -2.6 to +0.2     not known (interval_holds_0)   not different the same
+  nano-agent-agentica-org_DeepSWE-Preview__temp0 -> r2e-gym-mistral_devstral-2512                  500   +14.6    1.41 +11.6 to +17.3   better                         better        the same
+  nano-agent-agentica-org_DeepSWE-Preview__temp0 -> r2e-gym-mistral_devstral-2512__temp0           500   +15.0    1.40 +12.1 to +17.8   better                         better        the same
+  nano-agent-mistral_devstral-2512 -> nano-agent-mistral_devstral-2512__temp0                      500    +0.3    0.54 -1.0 to +1.6     not known (interval_holds_0)   not different the same
+  nano-agent-mistral_devstral-2512 -> r2e-gym-Qwen_Qwen3-32B                                       500   -39.6    1.56 -42.5 to -36.2   worse                          worse         the same
+  nano-agent-mistral_devstral-2512 -> r2e-gym-Qwen_Qwen3-32B__temp0                                500   -41.2    1.61 -44.1 to -37.6   worse                          worse         the same
+  nano-agent-mistral_devstral-2512 -> r2e-gym-agentica-org__DeepSWE-preview                        500   -29.0    1.46 -31.7 to -25.8   worse                          worse         the same
+  nano-agent-mistral_devstral-2512 -> r2e-gym-agentica-org__DeepSWE-preview__temp0                 500   -44.4    1.72 -47.5 to -40.6   worse                          worse         the same
+  nano-agent-mistral_devstral-2512 -> r2e-gym-mistral_devstral-2512                                500   -28.6    1.33 -31.1 to -25.7   worse                          worse         the same
+  nano-agent-mistral_devstral-2512 -> r2e-gym-mistral_devstral-2512__temp0                         500   -28.1    1.35 -30.6 to -25.2   worse                          worse         the same
+  nano-agent-mistral_devstral-2512__temp0 -> r2e-gym-Qwen_Qwen3-32B                                500   -39.9    1.57 -42.7 to -36.4   worse                          worse         the same
+  nano-agent-mistral_devstral-2512__temp0 -> r2e-gym-Qwen_Qwen3-32B__temp0                         500   -41.5    1.61 -44.4 to -37.9   worse                          worse         the same
+  nano-agent-mistral_devstral-2512__temp0 -> r2e-gym-agentica-org__DeepSWE-preview                 500   -29.2    1.48 -32.0 to -26.0   worse                          worse         the same
+  nano-agent-mistral_devstral-2512__temp0 -> r2e-gym-agentica-org__DeepSWE-preview__temp0          500   -44.6    1.72 -47.7 to -40.9   worse                          worse         the same
+  nano-agent-mistral_devstral-2512__temp0 -> r2e-gym-mistral_devstral-2512                         500   -28.9    1.34 -31.4 to -25.9   worse                          worse         the same
+  nano-agent-mistral_devstral-2512__temp0 -> r2e-gym-mistral_devstral-2512__temp0                  500   -28.4    1.34 -30.9 to -25.5   worse                          worse         the same
+  r2e-gym-Qwen_Qwen3-32B -> r2e-gym-Qwen_Qwen3-32B__temp0                                          500    -1.6    0.64 -3.0 to -0.1     not known (lost_runs)          not different the same
+  r2e-gym-Qwen_Qwen3-32B -> r2e-gym-agentica-org__DeepSWE-preview                                  500   +10.6    0.83 +8.8 to +12.3    better                         better        the same
+  r2e-gym-Qwen_Qwen3-32B -> r2e-gym-agentica-org__DeepSWE-preview__temp0                           500    -4.8    0.83 -6.5 to -2.9     worse                          worse         the same
+  r2e-gym-Qwen_Qwen3-32B -> r2e-gym-mistral_devstral-2512                                          500   +11.0    1.29 +8.3 to +13.6    better                         better        the same
+  r2e-gym-Qwen_Qwen3-32B -> r2e-gym-mistral_devstral-2512__temp0                                   500   +11.5    1.29 +8.8 to +14.0    better                         better        the same
+  r2e-gym-Qwen_Qwen3-32B__temp0 -> r2e-gym-agentica-org__DeepSWE-preview                           500   +12.2    0.95 +10.1 to +14.1   better                         better        the same
+  r2e-gym-Qwen_Qwen3-32B__temp0 -> r2e-gym-agentica-org__DeepSWE-preview__temp0                    500    -3.2    0.81 -4.9 to -1.4     worse                          worse         the same
+  r2e-gym-Qwen_Qwen3-32B__temp0 -> r2e-gym-mistral_devstral-2512                                   500   +12.6    1.33 +9.8 to +15.2    better                         better        the same
+  r2e-gym-Qwen_Qwen3-32B__temp0 -> r2e-gym-mistral_devstral-2512__temp0                            500   +13.1    1.34 +10.2 to +15.7   better                         better        the same
+  r2e-gym-agentica-org__DeepSWE-preview -> r2e-gym-agentica-org__DeepSWE-preview__temp0            500   -15.4    1.14 -17.6 to -12.9   worse                          worse         the same
+  r2e-gym-agentica-org__DeepSWE-preview -> r2e-gym-mistral_devstral-2512                           500    +0.4    1.28 -2.2 to +3.0     not known (interval_holds_0)   not different the same
+  r2e-gym-agentica-org__DeepSWE-preview -> r2e-gym-mistral_devstral-2512__temp0                    500    +0.8    1.31 -1.8 to +3.5     not known (interval_holds_0)   not different the same
+  r2e-gym-agentica-org__DeepSWE-preview__temp0 -> r2e-gym-mistral_devstral-2512                    500   +15.8    1.44 +12.7 to +18.6   better                         better        the same
+  r2e-gym-agentica-org__DeepSWE-preview__temp0 -> r2e-gym-mistral_devstral-2512__temp0             500   +16.2    1.43 +13.2 to +19.0   better                         better        the same
+  r2e-gym-mistral_devstral-2512 -> r2e-gym-mistral_devstral-2512__temp0                            500    +0.5    0.68 -1.1 to +2.0     not known (interval_holds_0)   not different the same
+  Pairs: 66. Pairs with a number or a verdict that is different from second.py: 0.
+
+Part 2. Is the tool of use: the verdicts by the size of the measured difference
+  measured difference    pairs | no margin              | with a margin of 5 points
+                               | better or worse        | better or worse  not different  not known (causes)
+  below 5 points            18 | 10                     | 7                10             1 (lost_runs 1)
+  5 to 10 points             6 | 6                      | 6                0              0
+  10 points or more         42 | 42                     | 42               0              0
+  The line: 42 of the 42 pairs with 10 points or more get better or worse (100%). This is at or above the line of 50%.
+  All pairs: better or worse for 58 of 66 with no margin.
+
+Part 3. Lost runs
+  Pairs with a lost run in a shared task: 66 of 66.
+  The verdict before the rule for lost runs is better or worse in 60 of them.
+  The rule changed the verdict to not known in 2 of these 60.
+    nano-agent-agentica-org_DeepSWE-Preview__temp0 -> r2e-gym-Qwen_Qwen3-32B__temp0: better before the rule, 14 and 20 lost runs, the difference is +1.7 to +2.4 points with the lost runs counted
+    r2e-gym-Qwen_Qwen3-32B -> r2e-gym-Qwen_Qwen3-32B__temp0: worse before the rule, 16 and 20 lost runs, the difference is -1.9 to -1.2 points with the lost runs counted
+
+Part 4. Tasks that are not used
+  Pairs with a task that only one version has: 0 of 66.
+  Pairs with a shared task that has no run with a score in one version: 11 of 66 (the most in one pair: 1 tasks).
+
+Part 5. What is missing, for the pairs with the verdict not known (no margin)
+  The smallest change that the data can show, in points: 2.3 to 4.5 (median 2.6), 8 pairs.
+  The tasks necessary to show a change of 3 points (a margin of 3): 366 to 965 (median 442), 5 pairs.
+
+Part 6. Each version against itself, with the same files on the two sides
+  The verdict is not known with the cause same_runs for 12 of 12 versions.
+
+Part 7. A pair with tasks that only one version has: a version with no line for its lost runs
+  nano-agent-Qwen_Qwen3-32B-temp0 -> nano-agent-Qwen_Qwen3-32B: 500 tasks used, 0 tasks only in the baseline, no warning for absent tasks, the same as second.py
+  nano-agent-Qwen_Qwen3-32B -> nano-agent-Qwen_Qwen3-32B-temp0: 500 tasks used, 0 tasks only in the baseline, no warning for absent tasks, the same as second.py
+  nano-agent-Qwen_Qwen3-32B -> nano-agent-agentica-org_DeepSWE-Preview: 499 tasks used, 1 tasks only in the baseline, no warning for absent tasks, the same as second.py
+  nano-agent-Qwen_Qwen3-32B -> nano-agent-agentica-org_DeepSWE-Preview__temp0: 500 tasks used, 0 tasks only in the baseline, no warning for absent tasks, the same as second.py
+  nano-agent-Qwen_Qwen3-32B -> nano-agent-mistral_devstral-2512: 500 tasks used, 0 tasks only in the baseline, no warning for absent tasks, the same as second.py
+  nano-agent-Qwen_Qwen3-32B -> nano-agent-mistral_devstral-2512__temp0: 500 tasks used, 0 tasks only in the baseline, no warning for absent tasks, the same as second.py
+  nano-agent-Qwen_Qwen3-32B -> r2e-gym-Qwen_Qwen3-32B: 500 tasks used, 0 tasks only in the baseline, no warning for absent tasks, the same as second.py
+  nano-agent-Qwen_Qwen3-32B -> r2e-gym-Qwen_Qwen3-32B__temp0: 500 tasks used, 0 tasks only in the baseline, no warning for absent tasks, the same as second.py
+  nano-agent-Qwen_Qwen3-32B -> r2e-gym-agentica-org__DeepSWE-preview: 500 tasks used, 0 tasks only in the baseline, no warning for absent tasks, the same as second.py
+  nano-agent-Qwen_Qwen3-32B -> r2e-gym-agentica-org__DeepSWE-preview__temp0: 500 tasks used, 0 tasks only in the baseline, no warning for absent tasks, the same as second.py
+  nano-agent-Qwen_Qwen3-32B -> r2e-gym-mistral_devstral-2512: 500 tasks used, 0 tasks only in the baseline, no warning for absent tasks, the same as second.py
+  nano-agent-Qwen_Qwen3-32B -> r2e-gym-mistral_devstral-2512__temp0: 500 tasks used, 0 tasks only in the baseline, no warning for absent tasks, the same as second.py

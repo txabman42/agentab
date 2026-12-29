@@ -1,0 +1,18 @@
+nano-agent-Qwen_Qwen3-32B                          500 tasks, 10 runs
+nano-agent-Qwen_Qwen3-32B-temp0                    500 tasks, 10 runs
+nano-agent-agentica-org_DeepSWE-Preview            500 tasks, 10 runs
+nano-agent-agentica-org_DeepSWE-Preview__temp0     500 tasks, 10 runs
+nano-agent-mistral_devstral-2512                   500 tasks, 10 runs
+nano-agent-mistral_devstral-2512__temp0            500 tasks, 10 runs
+r2e-gym-Qwen_Qwen3-32B                             500 tasks, 10 runs
+r2e-gym-Qwen_Qwen3-32B__temp0                      500 tasks, 10 runs
+r2e-gym-agentica-org__DeepSWE-preview              500 tasks, 10 runs
+r2e-gym-agentica-org__DeepSWE-preview__temp0       500 tasks, 10 runs
+r2e-gym-mistral_devstral-2512                      500 tasks, 10 runs
+r2e-gym-mistral_devstral-2512__temp0               500 tasks, 10 runs
+Versions: 12. Tasks of the data set: 500.
+  Each version has an entry for each task.
+  score from the tests          53212
+  empty patch, score 0           6654
+  lost: error of the harness      125
+  lost: in no outcome list          9

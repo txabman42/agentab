@@ -1,0 +1,91 @@
+The invariant on real results: swe-bench-verified. The mean difference is 0 by construction. 5000 comparisons in each line.
+Columns: agentab says better or worse before the rule for lost runs (the limit is for this number), the final
+verdict of agentab is better or worse, the interval does not hold 0, and a normal multiplier reports a difference.
+
+A version against itself
+                                                                                                    tasks  runs    lost    before   verdict  interval    normal
+  nano-agent-Qwen_Qwen3-32B                                                                           500    10      11     2.18%     0.70%     2.18%     4.76%
+  nano-agent-Qwen_Qwen3-32B-temp0                                                                     500    10      10     2.52%     0.86%     2.52%     5.18%
+  nano-agent-agentica-org_DeepSWE-Preview                                                             500    10      22     3.62%     0.66%     3.62%     5.22%
+  nano-agent-agentica-org_DeepSWE-Preview__temp0                                                      500    10      14     2.70%     0.72%     2.70%     4.86%
+  nano-agent-mistral_devstral-2512                                                                    500    10       1     2.54%     2.28%     2.54%     5.16%
+  nano-agent-mistral_devstral-2512__temp0                                                             500    10       2     2.76%     2.40%     2.76%     5.04%
+  r2e-gym-Qwen_Qwen3-32B                                                                              500    10      16     3.52%     1.28%     3.52%     5.32%
+  r2e-gym-Qwen_Qwen3-32B__temp0                                                                       500    10      20     2.70%     0.72%     2.70%     4.48%
+  r2e-gym-agentica-org__DeepSWE-preview                                                               500    10      22     2.78%     0.60%     2.78%     4.92%
+  r2e-gym-agentica-org__DeepSWE-preview__temp0                                                        500    10      11     2.82%     0.94%     2.82%     5.28%
+  r2e-gym-mistral_devstral-2512                                                                       500    10       1     3.42%     3.18%     3.42%     5.24%
+  r2e-gym-mistral_devstral-2512__temp0                                                                500    10       4     3.78%     3.22%     3.78%     5.68%
+  all comparisons of a version against itself                                                                               2.94%     1.46%     2.94%     5.09%  inside the limit of 6.0%
+  (12 lines, 60000 comparisons. The exact test did not confirm 0 of the 1767 intervals that do not hold 0.)
+
+A real pair, exchanged
+                                                                                                    tasks  runs    lost    before   verdict  interval    normal
+  nano-agent-Qwen_Qwen3-32B and nano-agent-Qwen_Qwen3-32B-temp0                                       500 10/10   11/10     1.28%     0.22%     1.28%     5.34%
+  nano-agent-Qwen_Qwen3-32B and nano-agent-agentica-org_DeepSWE-Preview                               500 10/10   11/22     4.24%     2.04%     4.24%     5.42%
+  nano-agent-Qwen_Qwen3-32B and nano-agent-agentica-org_DeepSWE-Preview__temp0                        500 10/10   11/14     2.40%     0.96%     2.40%     5.18%
+  nano-agent-Qwen_Qwen3-32B and nano-agent-mistral_devstral-2512                                      500 10/10    11/1     5.18%     4.66%     5.18%     5.38%
+  nano-agent-Qwen_Qwen3-32B and nano-agent-mistral_devstral-2512__temp0                               500 10/10    11/2     5.00%     4.48%     5.00%     5.14%
+  nano-agent-Qwen_Qwen3-32B and r2e-gym-Qwen_Qwen3-32B                                                500 10/10   11/16     3.22%     1.68%     3.22%     4.88%
+  nano-agent-Qwen_Qwen3-32B and r2e-gym-Qwen_Qwen3-32B__temp0                                         500 10/10   11/20     3.20%     1.36%     3.20%     4.78%
+  nano-agent-Qwen_Qwen3-32B and r2e-gym-agentica-org__DeepSWE-preview                                 500 10/10   11/22     3.78%     2.06%     3.78%     4.40%
+  nano-agent-Qwen_Qwen3-32B and r2e-gym-agentica-org__DeepSWE-preview__temp0                          500 10/10   11/11     1.60%     0.38%     1.60%     5.12%
+  nano-agent-Qwen_Qwen3-32B and r2e-gym-mistral_devstral-2512                                         500 10/10    11/1     4.28%     3.68%     4.28%     4.78%
+  nano-agent-Qwen_Qwen3-32B and r2e-gym-mistral_devstral-2512__temp0                                  500 10/10    11/4     4.64%     3.74%     4.64%     5.14%
+  nano-agent-Qwen_Qwen3-32B-temp0 and nano-agent-agentica-org_DeepSWE-Preview                         500 10/10   10/22     4.30%     2.44%     4.30%     5.08%
+  nano-agent-Qwen_Qwen3-32B-temp0 and nano-agent-agentica-org_DeepSWE-Preview__temp0                  500 10/10   10/14     2.80%     1.10%     2.80%     5.44%
+  nano-agent-Qwen_Qwen3-32B-temp0 and nano-agent-mistral_devstral-2512                                500 10/10    10/1     4.70%     4.46%     4.70%     5.00%
+  nano-agent-Qwen_Qwen3-32B-temp0 and nano-agent-mistral_devstral-2512__temp0                         500 10/10    10/2     4.68%     4.32%     4.68%     4.88%
+  nano-agent-Qwen_Qwen3-32B-temp0 and r2e-gym-Qwen_Qwen3-32B                                          500 10/10   10/16     3.52%     1.76%     3.52%     5.30%
+  nano-agent-Qwen_Qwen3-32B-temp0 and r2e-gym-Qwen_Qwen3-32B__temp0                                   500 10/10   10/20     3.26%     1.62%     3.26%     4.98%
+  nano-agent-Qwen_Qwen3-32B-temp0 and r2e-gym-agentica-org__DeepSWE-preview                           500 10/10   10/22     4.70%     2.84%     4.70%     5.58%
+  nano-agent-Qwen_Qwen3-32B-temp0 and r2e-gym-agentica-org__DeepSWE-preview__temp0                    500 10/10   10/11     1.64%     0.46%     1.64%     4.52%
+  nano-agent-Qwen_Qwen3-32B-temp0 and r2e-gym-mistral_devstral-2512                                   500 10/10    10/1     4.78%     3.86%     4.78%     5.28%
+  nano-agent-Qwen_Qwen3-32B-temp0 and r2e-gym-mistral_devstral-2512__temp0                            500 10/10    10/4     4.88%     3.82%     4.88%     5.44%
+  nano-agent-agentica-org_DeepSWE-Preview and nano-agent-agentica-org_DeepSWE-Preview__temp0          500 10/10   22/14     4.18%     1.84%     4.18%     5.38%
+  nano-agent-agentica-org_DeepSWE-Preview and nano-agent-mistral_devstral-2512                        500 10/10    22/1     5.00%     3.76%     5.00%     5.42%
+  nano-agent-agentica-org_DeepSWE-Preview and nano-agent-mistral_devstral-2512__temp0                 500 10/10    22/2     4.56%     3.26%     4.56%     5.04%
+  nano-agent-agentica-org_DeepSWE-Preview and r2e-gym-Qwen_Qwen3-32B                                  500 10/10   22/16     2.76%     0.84%     2.76%     4.76%
+  nano-agent-agentica-org_DeepSWE-Preview and r2e-gym-Qwen_Qwen3-32B__temp0                           500 10/10   22/20     3.46%     1.16%     3.46%     4.86%
+  nano-agent-agentica-org_DeepSWE-Preview and r2e-gym-agentica-org__DeepSWE-preview                   500 10/10   22/22     2.60%     0.36%     2.60%     4.98%
+  nano-agent-agentica-org_DeepSWE-Preview and r2e-gym-agentica-org__DeepSWE-preview__temp0            500 10/10   22/11     3.78%     1.98%     3.78%     4.76%
+  nano-agent-agentica-org_DeepSWE-Preview and r2e-gym-mistral_devstral-2512                           500 10/10    22/1     4.40%     2.90%     4.40%     5.18%
+  nano-agent-agentica-org_DeepSWE-Preview and r2e-gym-mistral_devstral-2512__temp0                    500 10/10    22/4     3.78%     2.34%     3.78%     4.96%
+  nano-agent-agentica-org_DeepSWE-Preview__temp0 and nano-agent-mistral_devstral-2512                 500 10/10    14/1     4.80%     4.12%     4.80%     5.02%
+  nano-agent-agentica-org_DeepSWE-Preview__temp0 and nano-agent-mistral_devstral-2512__temp0          500 10/10    14/2     5.28%     4.32%     5.28%     5.56%
+  nano-agent-agentica-org_DeepSWE-Preview__temp0 and r2e-gym-Qwen_Qwen3-32B                           500 10/10   14/16     3.28%     1.06%     3.28%     5.28%
+  nano-agent-agentica-org_DeepSWE-Preview__temp0 and r2e-gym-Qwen_Qwen3-32B__temp0                    500 10/10   14/20     3.16%     0.96%     3.16%     5.34%
+  nano-agent-agentica-org_DeepSWE-Preview__temp0 and r2e-gym-agentica-org__DeepSWE-preview            500 10/10   14/22     4.40%     2.02%     4.40%     5.46%
+  nano-agent-agentica-org_DeepSWE-Preview__temp0 and r2e-gym-agentica-org__DeepSWE-preview__temp0     500 10/10   14/11     1.94%     0.76%     1.94%     5.28%
+  nano-agent-agentica-org_DeepSWE-Preview__temp0 and r2e-gym-mistral_devstral-2512                    500 10/10    14/1     4.08%     3.24%     4.08%     4.62%
+  nano-agent-agentica-org_DeepSWE-Preview__temp0 and r2e-gym-mistral_devstral-2512__temp0             500 10/10    14/4     4.02%     3.10%     4.02%     4.86%
+  nano-agent-mistral_devstral-2512 and nano-agent-mistral_devstral-2512__temp0                        500 10/10     1/2     1.64%     1.38%     1.64%     4.64%
+  nano-agent-mistral_devstral-2512 and r2e-gym-Qwen_Qwen3-32B                                         500 10/10    1/16     4.86%     3.90%     4.86%     5.20%
+  nano-agent-mistral_devstral-2512 and r2e-gym-Qwen_Qwen3-32B__temp0                                  500 10/10    1/20     4.90%     3.94%     4.90%     5.08%
+  nano-agent-mistral_devstral-2512 and r2e-gym-agentica-org__DeepSWE-preview                          500 10/10    1/22     5.30%     4.12%     5.30%     5.76%
+  nano-agent-mistral_devstral-2512 and r2e-gym-agentica-org__DeepSWE-preview__temp0                   500 10/10    1/11     4.68%     4.10%     4.68%     4.94%
+  nano-agent-mistral_devstral-2512 and r2e-gym-mistral_devstral-2512                                  500 10/10     1/1     4.54%     4.32%     4.54%     5.10%
+  nano-agent-mistral_devstral-2512 and r2e-gym-mistral_devstral-2512__temp0                           500 10/10     1/4     4.08%     3.88%     4.08%     4.56%
+  nano-agent-mistral_devstral-2512__temp0 and r2e-gym-Qwen_Qwen3-32B                                  500 10/10    2/16     4.82%     4.22%     4.82%     5.02%
+  nano-agent-mistral_devstral-2512__temp0 and r2e-gym-Qwen_Qwen3-32B__temp0                           500 10/10    2/20     4.80%     3.90%     4.80%     5.22%
+  nano-agent-mistral_devstral-2512__temp0 and r2e-gym-agentica-org__DeepSWE-preview                   500 10/10    2/22     4.40%     3.26%     4.40%     4.74%
+  nano-agent-mistral_devstral-2512__temp0 and r2e-gym-agentica-org__DeepSWE-preview__temp0            500 10/10    2/11     4.76%     4.10%     4.76%     5.02%
+  nano-agent-mistral_devstral-2512__temp0 and r2e-gym-mistral_devstral-2512                           500 10/10     2/1     4.18%     4.02%     4.18%     4.70%
+  nano-agent-mistral_devstral-2512__temp0 and r2e-gym-mistral_devstral-2512__temp0                    500 10/10     2/4     4.14%     3.80%     4.14%     4.50%
+  r2e-gym-Qwen_Qwen3-32B and r2e-gym-Qwen_Qwen3-32B__temp0                                            500 10/10   16/20     2.12%     0.38%     2.12%     4.84%
+  r2e-gym-Qwen_Qwen3-32B and r2e-gym-agentica-org__DeepSWE-preview                                    500 10/10   16/22     3.78%     1.36%     3.78%     5.16%
+  r2e-gym-Qwen_Qwen3-32B and r2e-gym-agentica-org__DeepSWE-preview__temp0                             500 10/10   16/11     3.20%     1.36%     3.20%     5.54%
+  r2e-gym-Qwen_Qwen3-32B and r2e-gym-mistral_devstral-2512                                            500 10/10    16/1     4.20%     3.04%     4.20%     5.00%
+  r2e-gym-Qwen_Qwen3-32B and r2e-gym-mistral_devstral-2512__temp0                                     500 10/10    16/4     4.36%     2.68%     4.36%     5.26%
+  r2e-gym-Qwen_Qwen3-32B__temp0 and r2e-gym-agentica-org__DeepSWE-preview                             500 10/10   20/22     3.80%     1.52%     3.80%     4.94%
+  r2e-gym-Qwen_Qwen3-32B__temp0 and r2e-gym-agentica-org__DeepSWE-preview__temp0                      500 10/10   20/11     2.88%     1.14%     2.88%     4.70%
+  r2e-gym-Qwen_Qwen3-32B__temp0 and r2e-gym-mistral_devstral-2512                                     500 10/10    20/1     4.28%     3.26%     4.28%     5.42%
+  r2e-gym-Qwen_Qwen3-32B__temp0 and r2e-gym-mistral_devstral-2512__temp0                              500 10/10    20/4     3.92%     2.62%     3.92%     4.82%
+  r2e-gym-agentica-org__DeepSWE-preview and r2e-gym-agentica-org__DeepSWE-preview__temp0              500 10/10   22/11     4.18%     2.02%     4.18%     5.12%
+  r2e-gym-agentica-org__DeepSWE-preview and r2e-gym-mistral_devstral-2512                             500 10/10    22/1     4.18%     2.74%     4.18%     5.24%
+  r2e-gym-agentica-org__DeepSWE-preview and r2e-gym-mistral_devstral-2512__temp0                      500 10/10    22/4     4.24%     2.40%     4.24%     5.14%
+  r2e-gym-agentica-org__DeepSWE-preview__temp0 and r2e-gym-mistral_devstral-2512                      500 10/10    11/1     4.52%     3.62%     4.52%     5.08%
+  r2e-gym-agentica-org__DeepSWE-preview__temp0 and r2e-gym-mistral_devstral-2512__temp0               500 10/10    11/4     4.90%     3.92%     4.90%     5.48%
+  r2e-gym-mistral_devstral-2512 and r2e-gym-mistral_devstral-2512__temp0                              500 10/10     1/4     2.16%     1.68%     2.16%     5.16%
+  all comparisons of a real pair, exchanged                                                                                 3.90%     2.62%     3.90%     5.08%  inside the limit of 6.0%
+  (66 lines, 330000 comparisons. The exact test did not confirm 0 of the 12869 intervals that do not hold 0.)
