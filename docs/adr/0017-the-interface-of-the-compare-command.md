@@ -61,6 +61,8 @@ Each text that comes from a file goes through the same filter as in the noise re
 
 One object. All numbers are in the unit of the score (0.03 is 3 points) and are rounded to 6 decimal places, as in ADR 0009. A field that does not apply is `null`, not absent.
 
+A number that is nearer to 0 than 0.0000005 reads as `0` or `-0`. So an end of the interval can read as 0 when the verdict says that the interval does not hold 0. A program takes the decision from `verdict` and `cause`. It does not calculate the decision again from the rounded numbers. (Note of 2026-12-29: a check on real data met this case, see [`validation/README.md`](../../validation/README.md). The text output gives more decimal places for such a number.)
+
 | Field | Content |
 |---|---|
 | `report` | `"compare"` |
