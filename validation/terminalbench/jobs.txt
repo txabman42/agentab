@@ -1,0 +1,8 @@
+Terminus2__Claude-Opus-4.6/2026-02-05__16-08-28
+Terminus2__Claude-Opus-4.6/2026-02-05__17-41-47
+Terminus2__DeepSeek-V3.2/2026-02-07__07-47-43
+Terminus2__GLM-4.7/2026-01-27__12-34-00
+Terminus2__GLM-5/2026-02-14__13-57-51
+Terminus2__GPT-5.3-Codex/terminus-gpt-5.3-codex-5x
+Terminus2__Kimi-k2.5/2026-01-26__22-34-00
+Terminus2__Minimax-m2.5/2026-02-18__13-31-00
