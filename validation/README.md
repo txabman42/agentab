@@ -18,7 +18,7 @@ The data are not in this repository. `fetch.sh` downloads the small result index
 | `one_run_trap.py` | Measures the difference between two single runs of the same version. |
 | `unit_check.py` | Compares two methods where the mean difference is 0 by construction: the task as the unit, and each pair of runs as the unit. |
 | `check_output.txt`, `one_run_trap_output.txt`, `unit_check_output.txt` | The recorded outputs. |
-| `to_plain.py` | Converts one result index to the plain format of agentab: one file for each trial number. With a list of tasks, it writes only these tasks. |
+| `to_plain.py` | Converts one result index to the plain format of agentab: one file for each run number. With a list of tasks, it writes only these tasks. |
 | `noise_check.sh`, `noise_check.py` | Run `agentab noise` on each version and compare the numbers with the recorded outputs. |
 | `noise_check_output.txt` | The recorded output of `noise_check.py`. |
 | `compare_check.sh`, `compare_check.py` | Run `agentab compare` on pairs of versions: against the second implementation, and where the mean difference is 0 by construction. |
@@ -90,7 +90,7 @@ The limit is 6.0% over all comparisons of one type ([`docs/testing.md`](../docs/
 make validate
 ```
 
-It runs the three scripts above, and then `checks.sh` of each of the three data sets below. Each script compares its outputs with the recorded outputs, and the command fails when one is different. It needs Go, Python 3, and `curl`, and no other package. The first run needs the network and downloads about 9 MB. It takes about 45 minutes. It is not a part of `make check`.
+It runs the three scripts above, and then `checks.sh` of each of the three data sets below. Each script compares its outputs with the recorded outputs. The command fails when an output is different, and when a check of `checks/` gives an exit code that is not 0 (a number is outside its limit). It needs Go, Python 3, and `curl`, and no other package. The first run needs the network and downloads about 9 MB. It takes about 45 minutes. It is not a part of `make check`.
 
 ## `checks/`: all versions and all pairs of a data set
 
@@ -103,7 +103,8 @@ The checks above use 4 versions and 5 pairs of one data set. The scripts of `che
 | `pairs.py` | Runs `agentab compare` on each pair, with no margin and with a margin of 5 points, and compares the numbers, the verdict, and the cause with `second.py`. Then it counts the verdicts by the size of the measured difference, it measures the cost of the rule for lost runs, and it runs two cases: the same files on the two sides, and a version with no line for its lost runs. |
 | `invariant.py` | The invariant through the command. A version against itself, for each version. A real pair with exchanged versions, for each pair. 5,000 comparisons for each line, and one start of the command for each comparison. |
 | `cells_input.py` | Writes the scores of each pair to one file for the Go test `TestRealData`. |
-| `run.sh` | Runs all of these on one data set and compares the four outputs with the recorded outputs. |
+| `run.sh` | Runs all of these on one data set and compares the four outputs with the recorded outputs. It fails when an output is different. It also fails when a check gives an exit code that is not 0, so an output with a number outside its limit cannot become a recorded output that passes. |
+| `changes_output.txt` | The four changes of the statistics that the tests must find ([`docs/testing.md`](../docs/testing.md), layer 5), each in a scratch copy of the code, and the tests and checks that fail with each change. No script of this repository makes it, and `make validate` does not check it. |
 
 `TestRealData` is in `internal/compare/real_test.go`. It uses the real pairs as cells of the simulation of [`docs/testing.md`](../docs/testing.md), with the limits of the grid. It runs only when the environment variable `AGENTAB_REAL` names the file of `cells_input.py`.
 
@@ -121,16 +122,16 @@ A pair is two versions that ran in the same conditions. The baseline is the firs
 | Scores | 0 or 1, by code | 0 or 1, by the tests of the task | 0 or 1, by the test script of the task |
 | Role | The method was developed with it | The design did not see it | The design did not see it |
 
-**The second data set** is the results of the paper "On Randomness in Agentic Evals" by Bjarni Haukur Bjarnason, André Silva, and Martin Monperrus (2026, [arXiv 2602.07150](https://arxiv.org/abs/2602.07150)). The source is the Hugging Face dataset [`ASSERT-KTH/agentic-evals-artifacts`](https://huggingface.co/datasets/ASSERT-KTH/agentic-evals-artifacts), with the license CC BY 4.0. `fetch.sh` downloads the 120 report files of the SWE-bench harness (about 49 KB each) at one fixed revision. A report has the lists of the task identifiers by outcome, and no patch and no log. The data are not changed and are not in this repository.
+**The second data set** is the results of the paper "On Randomness in Agentic Evals" by Bjarni Haukur Bjarnason, André Silva, and Martin Monperrus (2026, [arXiv 2602.07150](https://arxiv.org/abs/2602.07150)). The source is the Hugging Face dataset [`ASSERT-KTH/agentic-evals-artifacts`](https://huggingface.co/datasets/ASSERT-KTH/agentic-evals-artifacts), with the license CC BY 4.0. `fetch.sh` downloads the 120 report files of the scoring program of SWE-bench (about 49 KB each) at one fixed revision. A report has the lists of the task identifiers by outcome, and no patch and no log. The data are not changed and are not in this repository.
 
-**The third data set** is the 7 submissions of the agent Terminus 2 to the leaderboard of Terminal-Bench 2.0. The source is the Hugging Face dataset [`harborframework/terminal-bench-2-leaderboard`](https://huggingface.co/datasets/harborframework/terminal-bench-2-leaderboard), with the license Apache-2.0. `fetch.sh` downloads the 8 result files of the jobs at one fixed revision. Each version ran on a different day.
+**The third data set** is the 7 submissions of the agent Terminus 2 to the leaderboard of Terminal-Bench 2.0. The source is the Hugging Face dataset [`harborframework/terminal-bench-2-leaderboard`](https://huggingface.co/datasets/harborframework/terminal-bench-2-leaderboard), with the license Apache-2.0. `fetch.sh` downloads the 8 result files of the jobs at one fixed revision. The versions ran at different times, from 2026-01-27 to 2026-02-17. Two versions ran on the same date, and the jobs of two others have one date in common (`terminalbench/lost_runs_output.txt`).
 
-Each folder has `fetch.sh`, `to_plain.py` (the converter, with its rules in the header), `checks.sh`, and the recorded outputs. Two rules of the converters are decisions:
+Each folder has `fetch.sh`, `to_plain.py` (the converter, with its rules in the header), `checks.sh`, and the recorded outputs. `terminalbench/` also has `lost_runs.py`, which says what the lost runs of that data set are. Two rules of the converters are decisions:
 
-- **Second data set: a run with an empty patch has the score 0** (6,654 runs). The agent gave no patch, and the harness counts that as not resolved. A run with an error of the harness (125) or in no outcome list (9) is a lost run.
-- **Third data set: a trial with no reward is a lost run** (72 trials). No test gave a result for it. The leaderboard counts such a trial as 0, so the pass rates of agentab are not the numbers of the leaderboard.
+- **Second data set: a run with an empty patch has the score 0** (6,654 runs). The agent gave no patch, and the scoring program of the benchmark counts that as not resolved. A run with an error of the scoring program (125) or in no outcome list (9) is a lost run.
+- **Third data set: a run with no reward is a lost run** (72 runs). No test gave a result for it. The mean in the result file of each job counts such a run as 0, so the pass rates of agentab are not the numbers of the leaderboard. The 72 are not all faults outside the agent: 38 of them have the exception type `AgentTimeoutError` (the agent reached its time limit), and for these the cause can be the agent. The other 34 have exception types that name the environment or the test step (26 are `DaytonaError`). 746 more runs have the same exception type and a reward, and they are runs with a score. `terminalbench/lost_runs_output.txt` has the counts. `lost_runs.py` was added after the review of the milestone. It changes no rule of the converter and no other output.
 
-**The rule for the second and the third data set.** The rules of the converters, the pairs, the checks, and the limits were written, and the scripts were committed, before a script read a result of these data sets. The converters were tested on files made by hand. Then each `checks.sh` ran one time, and the first output is the recorded output. There is one exception. In the first run on the second data set, `invariant.py` stopped before it printed a line. In one comparison, the JSON output of agentab gave the upper end of an interval as `-0` (a number below 0 that is rounded to 6 decimal places), and a check of the script read that as "the interval holds 0, and agentab says `worse`". The check was corrected to accept an end that reads as 0. `swebench/invariant_output.txt` is from the second run. No limit, seed, pair, or number of comparisons changed.
+**The rule for the second and the third data set.** The rules of the converters, the pairs, the checks, and the limits were written, and the scripts were committed, before a script read a score of these data sets. The converters were tested on files made by hand. The selection of the data sets needed their structure, so scripts of the selection did open the result files before that. They counted the runs by type: for the second data set the runs with a test outcome, with an empty patch, with an error, and not complete. For the third data set the runs with and with no reward, and the types of exception. They counted no pass, and they calculated no pass rate. Then each `checks.sh` ran one time, and the first output is the recorded output. There is one exception. In the first run on the second data set, `invariant.py` stopped before it printed a line. In one comparison, the JSON output of agentab gave the upper end of an interval as `-0` (a number below 0 that is rounded to 6 decimal places), and a check of the script read that as "the interval holds 0, and agentab says `worse`". The check was corrected to accept an end that reads as 0. `swebench/invariant_output.txt` is from the second run. No limit, seed, pair, or number of comparisons changed.
 
 ## The results on the three data sets
 
@@ -188,7 +189,7 @@ The reasons for the differences:
 
 - **The default of calibragate answers for these tasks only.** Only the noise between runs counts, and the selection of the tasks does not. Where the versions differ on single tasks (the first pair), its interval is narrower than the interval of agentab. It also adds variance for a task that always passes or always fails, so where the versions are near to each other, its interval is a little wider.
 - **With `--estimand population`, calibragate answers the question of agentab.** On the first pair its interval is near the simple interval with the multiplier 1.96 (+1.1 to +16.9). The interval of agentab is wider, and its centre is nearer to 0, because of the tasks that it adds ([ADR 0011](../docs/adr/0011-the-interval-method.md)).
-- **The range of ARCI** comes from a bound that makes no assumption about the distribution. It is 1.3 to 1.9 times as wide as the interval of agentab.
+- **The range of ARCI** comes from a bound that makes no assumption about the distribution. It is 1.1 to 1.9 times as wide as the interval of agentab.
 - **The verdicts are different questions.** `PASS` of calibragate says that the candidate is not worse by more than a tolerance of 5 points. `cannot tell` of ARCI is the `not known` of agentab.
 
 ## What the recorded outputs show
@@ -199,7 +200,7 @@ The reasons for the differences:
 | Two single runs of the same version differ by 3 points or more in 53% of the comparisons, and by 5 points or more in 26%. | `one_run_trap_output.txt` |
 | A paired comparison with the task as the unit gives false alarms at the planned rate. A version against itself gives a false alarm in 5.2% of the comparisons (102 cells, 3.5% to 8.3%). | Section `False alarm check` in `check_output.txt` |
 | The same tasks for the two versions need many fewer tasks than a split of the tasks between the versions. | Columns `tasks for 80% power` in `check_output.txt` |
-| A method that counts each pair of runs as a unit looks correct when a version is compared with itself (about 5% to 6%). It reports a difference in 9% to 19% of the comparisons for three of four real pairs with exchanged versions, where the mean difference is 0. The method with the task as the unit stays at 4.6% to 6.5%. | `unit_check_output.txt` |
+| A method that counts each pair of runs as a unit looks correct when a version is compared with itself (4.5% to 5.7%). It reports a difference in 9% to 19% of the comparisons for three of four real pairs with exchanged versions, where the mean difference is 0. The method with the task as the unit stays at 4.6% to 6.5%. | `unit_check_output.txt` |
 
 ## Limits of this evidence
 
@@ -209,7 +210,7 @@ The reasons for the differences:
 - `second.py` shares no code with agentab, but the same author wrote the two from the same decision records. It can share a wrong reading of a rule. It cannot share a slip in the code.
 - A version against itself and a real pair with exchanged versions are symmetric around 0 by construction. The exact test keeps the rate in such a case for each interval method, when it is calculated. So these two checks test the code and the path of the real data more than the method. The cells with the differences moved, and the checks of C2 and C5, are the checks that can show a fault of the method on real shapes.
 - The checks of C2 and C5, and the cells with 400 tasks, draw from one fixed set of 87 to 500 tasks again and again. They show what more tasks of the same kind give. They are not new tasks.
-- The versions of the second data set come from one team and one harness. The versions of the third ran on different days.
+- The versions of the second data set come from one team, with one setup for the runs and for the scoring. The versions of the third ran at different times in three weeks.
 - The versions of the first data set ran with three different commits of the benchmark code. The scripts compare only versions that ran with the same commit.
 - Some versions ran three months apart. A change in the environment between the two dates is possible, and these data cannot show it.
 - The false alarm table uses 600 comparisons for each cell. Thus each cell has an error of about 1 point, and single cells are above 6%.
@@ -222,5 +223,5 @@ The reasons for the differences:
 - A script here must not import code from agentab. Its value is that it is independent.
 - Data from the internet stay in a `data/` folder that git ignores. Read them with `python3 -I`.
 - When a script changes, run it again and commit the new recorded output in the same commit.
-- For a data set that the design did not see: write the rules of the converter, the pairs, the checks, and the limits, and commit the scripts, before a script reads a result. Test the converter on files made by hand. Then run one time, and record the first output with no change. A check that fails is a result. It does not change a limit ([ADR 0020](../docs/adr/0020-the-proof-on-real-data.md)).
+- For a data set that the design did not see: write the rules of the converter, the pairs, the checks, and the limits, and commit the scripts, before a script reads a score. Test the converter on files made by hand. Then run one time, and record the first output with no change. A check that fails is a result. It does not change a limit ([ADR 0020](../docs/adr/0020-the-proof-on-real-data.md)).
 - A converter writes a line for each run, also for a lost run.

@@ -31,8 +31,8 @@ Four things were open:
 
 Each data set has a script `to_plain.py` with its rules in the header. Two rules are decisions:
 
-- **Second data set: a run with an empty patch has the score 0.** The agent gave no patch. That is a result of the agent, and the harness of the benchmark counts it as not resolved. A run with an error of the harness, or a run that is in no outcome list, is a lost run.
-- **Third data set: a trial with no reward is a lost run.** No test gave a result for it. The leaderboard counts such a trial as 0. agentab does not ([ADR 0002](0002-a-lost-run-is-not-a-score.md)).
+- **Second data set: a run with an empty patch has the score 0.** The agent gave no patch. That is a result of the agent, and the scoring program of the benchmark counts it as not resolved. A run with an error of the scoring program, or a run that is in no outcome list, is a lost run.
+- **Third data set: a run with no reward is a lost run.** No test gave a result for it. The mean in the result file of each job counts such a run as 0. agentab does not ([ADR 0002](0002-a-lost-run-is-not-a-score.md)). The review of the milestone found what these runs are (R4-08): 38 of the 72 have the exception type `AgentTimeoutError`, so the cause can be the agent and not a fault outside it. The rule did not change, because it was written before the first run. `validation/terminalbench/lost_runs_output.txt` has the counts.
 
 A converter writes a line for each run, also for a lost run. A converter that leaves out the lost runs makes tasks that only one version has.
 
@@ -63,7 +63,7 @@ The scripts of `validation/checks/` take a data set in the plain format, and a f
 
 `TestRealData` is in `internal/compare/`. It reads the file that the environment variable `AGENTAB_REAL` names, and it does nothing when the variable is not set. So `make check` and `make prove` do not run it.
 
-- It is Go test code and not a script, because it makes about 8 million comparisons for a data set. Through the command that takes hours. In the test it takes 1 to 3 minutes.
+- It is Go test code and not a script, because it makes about 3 to 8 million comparisons for a data set. Through the command that takes hours. In the test it takes 1 to 3 minutes.
 - It calls the function that the command calls (`compare.New`), with the limits of the grid (`limitAlarm`, `limitAlarmRe`, `rerunComparisons`).
 - It has its own seed constant. The seed of a cell is the constant and the position of the cell, as in the grid.
 - `validation/` has no Go code. A Python script there writes the file that the test reads.
@@ -79,21 +79,22 @@ The order of the commits shows steps 1 and 2 for a reader: the commit of the scr
 
 ### One command
 
-`make validate` runs `validation/validate.sh`: the three scripts of the first reference, and `checks.sh` of each data set. Each script compares its outputs with the recorded outputs. The command fails when an output is different. It is not a part of `make check`, because it needs the network for the first run and it takes about 45 minutes.
+`make validate` runs `validation/validate.sh`: the three scripts of the first reference, and `checks.sh` of each data set. Each script compares its outputs with the recorded outputs. The command fails when an output is different, and when a check gives an exit code that is not 0. It is not a part of `make check`, because it needs the network for the first run and it takes about 45 minutes.
 
 ## Consequences
 
 - The claims of layer 3 have evidence from three data sets, and each number of the documents about real data comes from a recorded output.
 - A fourth data set needs a folder with `fetch.sh`, `to_plain.py`, and `checks.sh`, and the rule above.
-- The repository gets 15 recorded outputs more. A change of the statistics changes many of them, and the commit must say why.
+- The repository gets 18 recorded files more: 15 outputs of the checks, one with the types of the lost runs of the third data set, and two that no script of the repository makes (the lines of two other tools, and the tests that fail with each change of the statistics). A change of the statistics changes many of them, and the commit must say why.
 
 ## Limits
 
 - **All three data sets have scores of 0 and 1.** No public data set with a license was found that has a score between 0 and 1 and repeated runs. The `moved` cells are the only real shapes with such scores.
 - **A version against itself and a real pair with exchanged versions are symmetric by construction.** When the exact test is calculated, it keeps the rate in these two checks for each method of the interval. They test the code and the path of the real data. C1 with the way `moved`, C2, and C5 are the checks that can show a fault of the method on real shapes.
 - **The draws come from one fixed set of tasks.** They show what more tasks of the same kind give. They are not new tasks.
-- **The second data set comes from one team and one harness.** The versions of the third data set ran on different days. agentab cannot see a change of the environment.
+- **The second data set comes from one team, with one setup for the runs and for the scoring.** The versions of the third data set ran at different times in three weeks. agentab cannot see a change of the environment.
 - **The first output cannot be proved from the repository alone.** The commit times support it. The person who ran the checks could have run them before.
+- **The selection saw the structure of the two data sets.** To select them, scripts opened the result files before the rules were written. They counted the runs by type: for the second data set the runs with a test outcome, with an empty patch, with an error, and not complete. For the third data set the runs with and with no reward, and the types of exception. They counted no pass and calculated no pass rate. So the rules were written before a script read a score, and not before a script read a file. The rule "a run with no reward is a lost run" was written when the number of these runs and their types of exception were known.
 
 ## Evidence
 

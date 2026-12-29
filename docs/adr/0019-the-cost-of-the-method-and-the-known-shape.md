@@ -74,6 +74,24 @@ The test for the cost can fail: with a weight of three times `z^2` for the added
 ## Consequences
 
 - The grid of the comparison has 2,277 cells.
-- agentab does not keep the planned rate in each shape of data that is possible. The known shape is narrow: scores between 0 and 1 with almost no noise, where almost half of the tasks break fully. With noise of a standard deviation of 0.05, or with scores of 0 and 1, the rate is below 6.0% (ADR 0018).
+- agentab does not keep the planned rate in each shape of data that is possible. The known shape: scores between 0 and 1 with almost no noise, where a third to a half of the tasks break fully. With noise of a standard deviation of 0.05, the rate is below 6.0% (ADR 0018). With scores of 0 and 1, it is below 6.0% for 100 runs or fewer for each task. The first form of this record said "almost half of the tasks" and "with scores of 0 and 1" with no limit on the runs. The review of M3 showed that the shape is wider (see "After the review of M3").
 - No test now says that the rate of false alarms is near the planned 5%. agentab is more careful than the plan, and the documents give the numbers ([ADR 0011](0011-the-interval-method.md)).
 - Two reviews each found a shape that the grid did not have. A next review can find one more. Then the same question comes again: a change of the method, or one more known shape.
+
+## After the review of M3 (2026-12-29)
+
+The review of M3 examined the extent of the known shape (findings R4-01 and R4-02). The decision of this record did not change: the method stays, the limit of the known shape is 8.0%, and the grid has the same 11 cells. Two statements about the extent were too narrow, and they are corrected in this record, in the README, and in `docs/testing.md`.
+
+**More numbers of tasks.** The second review of M2 checked 23 numbers of tasks, and 10 of them were above 6.0%. The test `TestKnownShapeExact` now calculates the exact rate for each number of tasks from 10 to 110, with the share `q` of the tasks that break from 0.250 to 0.499 in steps of 0.001 (`make prove`). The highest rate is above 6.0% for 32 of the 101 numbers of tasks: 21 of the 51 numbers from 10 to 60, and 11 of the 50 numbers from 61 to 110. The largest is 103 tasks, and from 104 to 110 tasks the highest rate is 5.99%. The reviewer also calculated 104 to 230 tasks, with steps of 0.005 for `q`, in a scratch test: the highest rate was 5.97%. With steps of 0.0005, the reviewer found one more number of tasks above 6.0% (52 tasks), so the count of 32 depends on the step. The rates above 6.0% are 6.00% to 7.08%. The highest are 7.08% for 20 tasks (`q` = 0.469) and 6.96% for 25 tasks (`q` = 0.476). No cell of the grid has 25 tasks. For 37, 38, 44, 51, 59, and 87 tasks the highest rate is at `q` = 0.326 to 0.384, so "almost half of the tasks" was too narrow. All rates are below the limit of 8.0%.
+
+**Scores of pass and fail with very many runs.** The evidence of ADR 0018 for scores of 0 and 1 was for 10 and 50 runs for each task. A pass rate from many runs is a score between 0 and 1 with little noise, so the shape comes back. The review measured it, in a scratch test that is not in the repository: each task breaks with probability `q` (the baseline passes all runs and the candidate fails all runs), and each other task fails all runs of the baseline and passes each run of the candidate with probability `q / (1 - q)`. For 15, 20, 24, and 36 tasks, with `q` from 0.450 to 0.470:
+
+| Runs for each task (baseline/candidate) | `better` or `worse` |
+|---|---|
+| 10/10, 50/50, 100/100 | 4.60% to 5.94% |
+| 200/200, 1/200 | 5.68% to 6.33%, above 6.0% for 15 and 24 tasks |
+| 500/500, 1/1000 | 5.98% to 6.70% |
+
+Each number is from 100,000 comparisons (25,000 in the last line). The numbers are from two seeds of the reviewer, and from one more seed of the builder for 100 and 200 runs. All are below the limit of 8.0%.
+
+**A question that stays open for the owner.** A cell with 25 tasks, and cells with scores of 0 and 1 and 200 runs or more, are not in the grid. To add them changes the grid, so it is a decision of the owner.
