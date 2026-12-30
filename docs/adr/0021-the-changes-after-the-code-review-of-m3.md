@@ -1,6 +1,6 @@
 # ADR 0021: The changes after the code review of M3
 
-Status: proposed (2026-12-29). The owner asked for the corrections. The rules below are proposals until the owner accepts them.
+Status: accepted (2026-12-30). The owner of the project asked for the corrections on 2026-12-29, and accepted the rules below at the gate of the milestone that made the release material.
 
 ## Context
 

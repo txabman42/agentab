@@ -1,6 +1,6 @@
 # ADR 0025: The README is tested against recorded outputs
 
-Status: proposed (2026-12-30). The owner of the project accepts or rejects it with the release material.
+Status: accepted (2026-12-30). The owner of the project accepted it at the gate of the milestone that made the release material.
 
 ## Context
 

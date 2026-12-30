@@ -1,6 +1,6 @@
 # ADR 0024: The example for a CI job
 
-Status: proposed (2026-12-30). The owner of the project accepts or rejects it with the release material.
+Status: accepted (2026-12-30). The owner of the project accepted it at the gate of the milestone that made the release material.
 
 ## Context
 

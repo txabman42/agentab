@@ -1,6 +1,6 @@
 # ADR 0026: The release is a script and a draft
 
-Status: accepted (2026-12-30). The owner of the project selected each item of the decision from a proposal with three options. A review corrected one reason and two limits on the same day: the draft holds back the archives, and it does not hold back the module.
+Status: accepted (2026-12-30). The owner of the project selected each item of the decision from a proposal with three options. A review corrected one reason and two limits on the same day: the draft holds back the archives, and it does not hold back the module. The owner accepted the corrected text on the same day.
 
 ## Context
 

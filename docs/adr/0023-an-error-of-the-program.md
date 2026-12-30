@@ -1,6 +1,6 @@
 # ADR 0023: An error of the program gives exit code 3
 
-Status: accepted (2026-12-29). The owner of the project took this change at the gate of the milestone that made the proof on real data. The words of the message are a proposal.
+Status: accepted (2026-12-29). The owner of the project took this change at the gate of the milestone that made the proof on real data. The owner accepted the words of the message on 2026-12-30.
 
 ## Context
 

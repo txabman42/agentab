@@ -1,6 +1,6 @@
 # ADR 0022: The number of runs goes out of `compare`
 
-Status: accepted (2026-12-29) for the removal. The owner of the project decided it at the gate of the milestone that made the proof on real data. The words of the text output and the values of `next.action` in this record are proposals until the owner accepts them.
+Status: accepted (2026-12-29) for the removal. The owner of the project decided it at the gate of the milestone that made the proof on real data. The owner accepted the words of the text output and the values of `next.action` in this record on 2026-12-30.
 
 This record replaces item 4 of [ADR 0015](0015-what-is-missing.md), and it changes the table of item 5 of that record and the field `next` of [ADR 0017](0017-the-interface-of-the-compare-command.md).
 
