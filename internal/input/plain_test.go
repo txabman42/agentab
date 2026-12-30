@@ -100,6 +100,11 @@ func TestReadFilePlain(t *testing.T) {
 			},
 		},
 		{
+			name:    "a key two times in a value that agentab does not read is not a key of the line",
+			content: `{"task": "a", "score": 1, "notes": {"score": 0, "score": 1}}` + "\n",
+			want:    []Run{{Task: "a", Score: 1, Number: NoNumber}},
+		},
+		{
 			name:    "a file that starts with the mark for UTF-8",
 			content: "\xef\xbb\xbf" + `{"task": "a", "score": 1}` + "\n",
 			want:    []Run{{Task: "a", Score: 1, Number: NoNumber}},
@@ -136,6 +141,15 @@ func TestReadFilePlainErrors(t *testing.T) {
 		{name: "two JSON objects on one line", content: ok + `{"task": "b", "score": 1} {"task": "c", "score": 1}` + "\n", want: []string{"line 2", "after the JSON object"}},
 		{name: "text after the JSON object", content: `{"task": "a", "score": 1}} {"task": "b", "score": 0}` + "\n" + ok, want: []string{"line 1", "after the JSON object"}},
 		{name: "a line that is not UTF-8 text", content: ok + "{\"task\": \"r\xe9sum\xe9\", \"score\": 1}\n", want: []string{"runs.jsonl, line 2", "not UTF-8"}},
+		// A key two times: one JSON reader takes the first value and one more takes the last.
+		{name: "a score two times", content: ok + `{"task": "b", "score": 1, "score": 0}` + "\n", want: []string{"runs.jsonl, line 2", `"score"`, "two times"}},
+		{name: "a score two times with the same value", content: `{"task": "a", "score": 1, "score": 1}` + "\n", want: []string{"line 1", `"score"`, "two times"}},
+		{name: "a task two times", content: `{"task": "a", "score": 1, "task": "b"}` + "\n", want: []string{"line 1", `"task"`, "two times"}},
+		{name: "lost two times", content: `{"task": "a", "lost": true, "lost": false, "score": 1}` + "\n", want: []string{"line 1", `"lost"`, "two times"}},
+		{name: "a run number two times", content: `{"task": "a", "run": 1, "run": 2, "score": 1}` + "\n", want: []string{"line 1", `"run"`, "two times"}},
+		{name: "a field that agentab does not read, two times", content: `{"task": "a", "score": 1, "cost": 1, "cost": 2}` + "\n", want: []string{"line 1", `"cost"`, "two times"}},
+		{name: "the same key with a different notation", content: `{"task": "a", "score": 1, "\u0073core": 0}` + "\n", want: []string{"line 1", `"score"`, "two times"}},
+		{name: "a key three times", content: `{"task": "a", "score": 1, "score": 0, "score": 1}` + "\n", want: []string{"line 1", `"score"`, "two times"}},
 		{name: "no task", content: ok + `{"score": 1}` + "\n", want: []string{"line 2", `"task"`, "missing"}},
 		{name: "a task that is a number", content: `{"task": 17, "score": 1}` + "\n", want: []string{"line 1", `"task"`, "text"}},
 		{name: "a task that is empty", content: `{"task": "", "score": 1}` + "\n", want: []string{"line 1", `"task"`, "empty"}},

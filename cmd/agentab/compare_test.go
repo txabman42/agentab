@@ -179,6 +179,8 @@ func TestCompareErrors(t *testing.T) {
 		{name: "error-margin-not-decimal", args: with("--margin", "0x1p3")},
 		// A margin that the report cannot show: it would print as 0.0 points.
 		{name: "error-margin-too-small", args: with("--margin", "0.0001")},
+		// Two margins can give two verdicts. agentab does not select one of them.
+		{name: "error-margin-two-times", args: with("--margin", "3", "--margin=20")},
 		// A list of control files that is empty must not give a comparison with the baseline.
 		{name: "error-control-no-file", args: with("--control")},
 		{name: "error-format-value", args: with("--format", "xml")},
@@ -188,6 +190,7 @@ func TestCompareErrors(t *testing.T) {
 		{name: "error-empty-file", args: two},
 		{name: "error-not-json", args: two},
 		{name: "error-missing-field", args: two},
+		{name: "error-same-key-two-times", args: two},
 		{name: "error-score-out-of-range", args: two},
 		{name: "error-two-versions", args: []string{"--baseline", "base1.jsonl", "base2.jsonl", "--candidate", "cand.jsonl"}},
 		// Input that is not a comparison.

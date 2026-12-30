@@ -246,6 +246,7 @@ func compareArgs(args []string) (compareOptions, error) {
 	opts := compareOptions{format: "text"}
 	var files *[]string // the list that gets the next file
 	control := false    // the option --control was given
+	margin := false     // the option --margin was given
 	for i := 0; i < len(args); i++ {
 		arg := args[i]
 		name, value, hasValue := strings.Cut(arg, "=")
@@ -288,6 +289,11 @@ func compareArgs(args []string) (compareOptions, error) {
 				return opts, fmt.Errorf("the margin %q is not a number of points from 0.1 to 100, written with digits "+
 					"and not more than one decimal place. For a margin of 3 points, use --margin 3", text)
 			}
+			if margin {
+				return opts, fmt.Errorf("the option --margin was given two times. The margin can change the verdict, " +
+					"so agentab does not select one. Give --margin one time")
+			}
+			margin = true
 			opts.margin = points / 100
 			files = nil
 		case strings.HasPrefix(arg, "-") && arg != "-":

@@ -84,6 +84,10 @@ func parseLine(line []byte) (Run, error) {
 	if len(bytes.TrimSpace(line[dec.InputOffset():])) > 0 {
 		return Run{}, errors.New("the line has text after the JSON object. Write one JSON object for each line")
 	}
+	if key, ok := repeatedKey(line); ok {
+		return Run{}, fmt.Errorf("the field %q is on the line two times. agentab cannot tell which value is correct. "+
+			"Write each field one time", key)
+	}
 
 	run := Run{Number: NoNumber}
 	var err error
@@ -135,6 +139,33 @@ func parseLine(line []byte) (Run, error) {
 			`Use 1 and 0 for pass and fail, and divide a score with a different range by its maximum`, run.Score)
 	}
 	return run, nil
+}
+
+// repeatedKey returns the first key that a line has two times or more. The line
+// must be a JSON object. A JSON reader takes the last value of such a key, or the
+// first, and says nothing. A key in a value of the line is not a key of the line.
+func repeatedKey(line []byte) (string, bool) {
+	dec := json.NewDecoder(bytes.NewReader(line))
+	if _, err := dec.Token(); err != nil { // the start of the object
+		return "", false
+	}
+	seen := make(map[string]bool)
+	for dec.More() {
+		token, err := dec.Token()
+		key, ok := token.(string)
+		if err != nil || !ok {
+			return "", false
+		}
+		if seen[key] {
+			return key, true
+		}
+		seen[key] = true
+		var value json.RawMessage
+		if err := dec.Decode(&value); err != nil {
+			return "", false
+		}
+	}
+	return "", false
 }
 
 // textField returns the value of a field that must be a text, or "" if the line does not have the field.

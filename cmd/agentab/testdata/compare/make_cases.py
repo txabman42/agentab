@@ -182,7 +182,7 @@ t = ids(12)
 good = passes(t, span(1, 6))
 for case in ("error-no-baseline", "error-no-candidate", "error-unknown-option", "error-margin-value", "error-margin-zero",
              "error-margin-no-value", "error-format-value", "error-file-with-no-option", "error-no-such-file",
-             "error-control-no-file", "error-margin-not-decimal", "error-margin-too-small"):
+             "error-control-no-file", "error-margin-not-decimal", "error-margin-too-small", "error-margin-two-times"):
     write(case, "base.jsonl", good)
     write(case, "cand.jsonl", good)
 write("error-no-shared-task", "base.jsonl", passes(ids(12), []))
@@ -202,8 +202,11 @@ write("error-control-version", "control.jsonl", passes(t, [], {"version": "v3"})
 write("error-no-shared-task-control", "base.jsonl", passes(["u%02d" % i for i in range(1, 13)], []))
 write("error-no-shared-task-control", "cand.jsonl", good)
 write("error-no-shared-task-control", "control.jsonl", good[::-1])
+# error-same-key-two-times: a JSON reader that takes the last value gives the task t02 a fail, and one
+# that takes the first value gives it a pass. agentab must not select one (docs/adr/0004).
 for case, content in (("error-not-json", '{"task": "t01", "score": 1}\nnot json\n'),
-                      ("error-missing-field", '{"task": "t01", "score": 1}\n{"score": 1}\n')):
+                      ("error-missing-field", '{"task": "t01", "score": 1}\n{"score": 1}\n'),
+                      ("error-same-key-two-times", '{"task": "t01", "score": 1}\n{"task": "t02", "score": 1, "score": 0}\n')):
     write(case, "base.jsonl", good)
     with open(os.path.join(case, "cand.jsonl"), "w", encoding="utf-8", newline="\n") as f:
         f.write(content)
