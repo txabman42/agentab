@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"path/filepath"
+	"runtime/debug"
 	"strings"
 	"testing"
 )
@@ -16,6 +17,8 @@ func TestRun(t *testing.T) {
 		wantStderr string
 	}{
 		{name: "version", args: []string{"version"}, wantCode: exitOK, wantStdout: "agentab dev\n"},
+		{name: "version option", args: []string{"--version"}, wantCode: exitOK, wantStdout: "agentab dev\n"},
+		{name: "version option with one more argument", args: []string{"--version", "more"}, wantCode: exitError, wantStderr: "Usage:"},
 		{name: "help", args: []string{"help"}, wantCode: exitOK, wantStdout: "Usage:"},
 		{name: "help option", args: []string{"--help"}, wantCode: exitOK, wantStdout: "Usage:"},
 		{name: "help option of the noise command", args: []string{"noise", "--help"}, wantCode: exitOK, wantStdout: "agentab noise FILE"},
@@ -33,6 +36,35 @@ func TestRun(t *testing.T) {
 			}
 			checkStream(t, "stdout", stdout.String(), tt.wantStdout)
 			checkStream(t, "stderr", stderr.String(), tt.wantStderr)
+		})
+	}
+}
+
+// The version comes from the release build, or from "go install" with a version.
+// A test binary has none of the two, so TestRun shows "dev".
+func TestVersionText(t *testing.T) {
+	module := func(version string) *debug.BuildInfo {
+		return &debug.BuildInfo{Main: debug.Module{Path: "github.com/txabman42/agentab", Version: version}}
+	}
+	tests := []struct {
+		name string
+		set  string           // the version that a release build sets
+		info *debug.BuildInfo // what the Go tool recorded in the binary
+		want string
+	}{
+		{name: "a release build", set: "v1.2.3", info: module("(devel)"), want: "v1.2.3"},
+		{name: "a release build wins over the module version", set: "v1.2.3", info: module("v9.9.9"), want: "v1.2.3"},
+		{name: "go install with a version", info: module("v1.2.3"), want: "v1.2.3"},
+		{name: "go install of a commit with no tag", info: module("v0.0.0-20261230101500-00b5b0f0a1b2"), want: "v0.0.0-20261230101500-00b5b0f0a1b2"},
+		{name: "a build with no version of the module", info: module("(devel)"), want: "dev"},
+		{name: "an empty version of the module", info: module(""), want: "dev"},
+		{name: "no build information", info: nil, want: "dev"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := versionText(tt.set, tt.info); got != tt.want {
+				t.Errorf("versionText = %q, want %q", got, tt.want)
+			}
 		})
 	}
 }

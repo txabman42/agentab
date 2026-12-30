@@ -15,8 +15,9 @@ import (
 	"github.com/txabman42/agentab/internal/report"
 )
 
-// version is the release version. The release build sets it.
-var version = "dev"
+// version is the version of a release. The release build sets it. It is empty in
+// each other build.
+var version string
 
 // Exit codes of the command. docs/design.md gives the full list.
 const (
@@ -48,7 +49,7 @@ Usage:
                      change with no change of the version. Give the result
                      files of two executions or more of one version, or one
                      file with two runs or more for each task.
-  agentab version    Print the version.
+  agentab version    Print the version. The option --version does the same.
   agentab help       Print this text.
 `
 
@@ -87,8 +88,9 @@ func run(args []string, stdout, stderr io.Writer) (code int) {
 	}
 	if len(args) == 1 {
 		switch args[0] {
-		case "version":
-			_, _ = fmt.Fprintln(stdout, "agentab", version)
+		case "version", "--version":
+			info, _ := debug.ReadBuildInfo()
+			_, _ = fmt.Fprintln(stdout, "agentab", versionText(version, info))
 			return exitOK
 		case "help", "-h", "--help":
 			_, _ = fmt.Fprint(stdout, usage)
@@ -97,6 +99,19 @@ func run(args []string, stdout, stderr io.Writer) (code int) {
 	}
 	_, _ = fmt.Fprint(stderr, usage)
 	return exitError
+}
+
+// versionText returns the version to show: the version that the release build
+// set, or the version of the module that "go install" recorded in the binary, or
+// "dev". info is nil when the binary has no build information.
+func versionText(set string, info *debug.BuildInfo) string {
+	switch {
+	case set != "":
+		return set
+	case info != nil && info.Main.Version != "" && info.Main.Version != "(devel)":
+		return info.Main.Version
+	}
+	return "dev"
 }
 
 // runNoise executes the noise command and returns the exit code.
