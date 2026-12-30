@@ -136,7 +136,7 @@ agentab reads two formats, and it finds the format of each file from its content
   {"task": "refund-019", "lost": true}
   ```
 
-  A run is lost when it has no score because of a fault outside the agent. A lost run is counted and shown, and it is not used as a score. The optional fields are `run`, `agent`, and `version`. A field that is on a line two times is an error.
+  A run is lost when it has no score because of a fault outside the agent. A lost run is counted and shown, and it is not used as a score. Write a line with `"lost": true` for a run that gave no result. If you leave the run out, agentab cannot see it. The optional fields are `run`, `agent`, and `version`. A field that is on a line two times is an error.
 
 - **The JSON log of [Inspect AI](https://inspect.aisi.org.uk/)**. Write the log as JSON with `inspect eval --log-format json`, or convert a log that you have with `inspect log convert --to json --output-dir DIR FILE`. agentab cannot read the default `.eval` file. The log must have one scorer. If an eval stopped and you ran it again with a retry, give only the log of the retry: it has all runs, and agentab stops when two logs have the same runs.
 
