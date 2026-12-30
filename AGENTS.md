@@ -30,6 +30,7 @@ Read these files before you change something:
 | `sh validation/tau2/noise_check.sh` | The noise report of agentab against the reference numbers on the public data. About 20 seconds. |
 | `sh validation/tau2/compare_check.sh` | `agentab compare` against the second implementation, and the invariant on the public data. About 2 minutes. |
 | `sh validation/tau2/readme.sh` | The three commands that the README shows, against their recorded output. About 10 seconds after the first download. Run it when the text output changes. |
+| `sh scripts/release_test.sh` | The test of the release script: it makes the archives of a test version and checks them. About 30 seconds the first time. Run it when the release script changes. |
 | `make validate` | All checks on real data: the four scripts above, and all versions and all pairs of three public data sets. It compares each output with its recorded output. The first run needs the network. About 45 minutes. Run it when the statistics, the comparison, or the input changes. |
 
 ## Layout
@@ -44,6 +45,7 @@ internal/report/    Output: text and JSON.
 validation/         The second implementation, the public data checks, and the recorded outputs. No Go code.
 readme_test.go      The test of the README against the recorded outputs.
 examples/ci/        An example for a CI job, with its test. No Go code.
+scripts/            The release script and its test. No Go code.
 docs/               Design, test method, decisions.
 ```
 
@@ -80,6 +82,7 @@ Make a package when a change needs it, not before.
 - One topic for each commit. Message format: `area: what changed`, for example `stats: add the paired interval`.
 - Work on a branch. Do not commit to `main` directly after the first commit.
 - Do not push, and do not open a pull request, unless the owner tells you to.
+- Do not make a tag or a release. [`docs/releasing.md`](docs/releasing.md) has the steps of a release, and they are the steps of a maintainer.
 
 ## When you are not sure
 

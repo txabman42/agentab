@@ -49,13 +49,15 @@ So when you change a model, a prompt, or a tool and the score moves by 3 points,
 
 ## Install
 
-You need Go 1.25 or later.
+With Go 1.25 or later:
 
 ```sh
 go install github.com/txabman42/agentab/cmd/agentab@latest
 ```
 
-`agentab --version` prints the version. agentab is not tested on Windows.
+Without Go: each [release](https://github.com/txabman42/agentab/releases) has an archive for Linux and for macOS (amd64 and arm64) with the binary, and a file `checksums.txt` with the SHA-256 of each archive.
+
+`agentab --version` prints the version. There is no binary for Windows, and agentab is not tested on Windows.
 
 ## Run
 

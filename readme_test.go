@@ -255,6 +255,8 @@ func readmeNumbers() []number {
 
 		// Install and run.
 		{readme: "Go 1.25 or later", sources: []source{{"go.mod", "go 1.25"}}},
+		{readme: "(amd64 and arm64)", sources: []source{{"scripts/release.sh", `systems="linux/amd64 linux/arm64 darwin/amd64 darwin/arm64"`}}},
+		{readme: "a file `checksums.txt` with the SHA-256 of each archive", sources: []source{{"scripts/release.sh", `(cd "$out" && $sum agentab_*.tar.gz > checksums.txt)`}}},
 		{readme: "(`--margin 3` is 3 points)", sources: []source{{command, "you, in points (3 is 3 points)"}}},
 		{readme: "a number from 0.1 to 100", sources: []source{{command, "is not a number of points from 0.1 to 100"}}},
 

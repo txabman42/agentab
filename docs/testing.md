@@ -242,5 +242,10 @@ What this check does not do: it does not read a sentence. It finds a number that
 | `sh validation/tau2/compare_check.sh` | `agentab compare` on the public data: the second implementation, and the invariant on real results, where the script starts the command 40,000 times (about 2 minutes, it needs Go) | When the statistics, the comparison, or the input changes |
 | `sh validation/tau2/readme.sh` | The three commands that the README shows, on the public data, against their recorded output (about 10 seconds after the first download, it needs Go) | When the text output changes |
 | `make validate` | All checks on real data: the four scripts above, and for each of the three public data sets all versions and all pairs (the second implementation, the invariant through the command, and `TestRealData`). It compares each output with its recorded output. About 45 minutes, it needs Go, and the first run needs the network | When the statistics, the comparison, or the input changes, and before each release |
+| `sh scripts/release_test.sh` | The test of the release script: the calls that are wrong, the archives of a test version, the checksums, the content and the system of each binary, and the version text (about 30 seconds the first time) | When the release script changes, and in the release workflow |
 | `python3 -I -B check.py` in `cmd/agentab/testdata/noise/` and in `cmd/agentab/testdata/compare/` | A second calculation of the numbers in the golden files | After each update of a golden file |
 | `sh internal/input/testdata/inspect/make.sh` | Makes the test files of the reader again with the real runner in Docker | Only on purpose, for a new version of the runner |
+
+### Before a release
+
+A person runs `make check`, `make prove`, and `make validate` on a clean copy of the commit that gets the tag. CI does not run the last two: they take about 5 and 45 minutes, and `make validate` downloads data from three public sources. [`docs/releasing.md`](releasing.md) has all steps of a release.

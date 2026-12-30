@@ -16,6 +16,7 @@ The first release.
 - Two input formats: the plain format (one JSON object for each run), and the JSON log of Inspect AI.
 - The exit codes: 0 for `better` or `not different`, 1 for `worse`, 2 for `not known`, 3 for an error.
 - `agentab --version`.
+- Binaries for Linux and macOS (amd64 and arm64), with SHA-256 checksums. There is no binary for Windows.
 - An example for a CI job, in [`examples/ci/`](examples/ci/).
 
 ### Known limits

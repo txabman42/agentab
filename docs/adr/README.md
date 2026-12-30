@@ -48,3 +48,4 @@ agentab was built in steps, and the records name them. These words are not about
 | [0023](0023-an-error-of-the-program.md) | An error of the program gives exit code 3 (accepted) |
 | [0024](0024-the-example-for-a-ci-job.md) | The example for a CI job (proposed) |
 | [0025](0025-the-readme-is-tested.md) | The README is tested against recorded outputs (proposed) |
+| [0026](0026-the-release.md) | The release is a script and a draft (accepted) |
