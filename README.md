@@ -154,7 +154,15 @@ agentab reads two formats, and it finds the format of each file from its content
 - **A plain file:** one JSON object for each run, one for each line, with a `task` and a `score` from 0 to 1. The optional fields are `run`, `agent`, and `version`. Write a line with `"lost": true` for a run that gave no result. If you leave the run out, agentab cannot see it. A field that is on a line two times is an error. agentab never changes a score: divide a score with a different range by its maximum before you write the file.
 - **The JSON log of [Inspect AI](https://inspect.aisi.org.uk/).** Write the log as JSON with `inspect eval --log-format json`, or convert a log that you have with `inspect log convert --to json --output-dir DIR FILE`. agentab cannot read the default `.eval` file. The log must have one scorer. If an eval stopped and you ran it again with a retry, give only the log of the retry.
 
-Each file is one execution of the eval, so four files give four runs for each task. One file with more than one run for each task is also accepted. [`docs/design.md`](docs/design.md) has all rules, and it says what agentab does with the data: the task is the unit, tasks that only one version has are not used, and an exact test must confirm an interval that does not hold 0.
+Each file is one execution of the eval, so four files give four runs for each task. One file with more than one run for each task is also accepted. [`docs/design.md`](docs/design.md) has all rules.
+
+### What agentab does with the data
+
+- **The task is the unit.** agentab takes the mean score of the runs of each task for each version, then one difference for each task.
+- **Tasks that only one version has are not used.** They are counted and shown.
+- **`not known` by rule:** fewer than 10 tasks, no task with a difference between the two versions, or the same file (or the same run of a runner) for the two versions.
+- **An exact test for few tasks.** When the interval does not hold 0, agentab also exchanges the two versions on each task in all possible ways and counts how frequently a difference of this size comes by chance. If that is more than 5%, the verdict is `not known`. An interval alone says `better` or `worse` too frequently when few tasks carry the difference.
+- **Warnings:** the same `version` for the two sides, a different `agent`, a large difference in lost runs, tasks with different numbers of runs, and 5% or more of the tasks of one version that the other version does not have.
 
 ## What agentab does not do
 

@@ -298,6 +298,13 @@ func readmeNumbers() []number {
 		{readme: "the size of 95% of the differences", sources: []source{{"internal/stats/noise.go", "Size95 is the size that 95% of the differences are not larger than."}}},
 		{readme: "an interval that does not hold 0", sources: []source{{"docs/design.md", "An interval that does not hold 0 must also pass an exact test"}}},
 		{readme: "a `score` from 0 to 1", sources: []source{{"docs/adr/0004-the-plain-format.md", "A number from 0 to 1."}}},
+		{readme: "fewer than 10 tasks", sources: []source{{"internal/compare/compare.go", "const MinTasks = 10"}}},
+		{readme: "When the interval does not hold 0", sources: []source{{"docs/design.md", "An interval that does not hold 0 must also pass an exact test"}}},
+		{readme: "If that is more than 5%, the verdict is `not known`", sources: []source{{"internal/stats/difference.go", "const exchangeLimit = 0.05"}}},
+		{readme: "and 5% or more of the tasks of one version that the other version does not have", sources: []source{
+			{"internal/compare/compare.go", "const lostWarning = 0.05"},
+			{"internal/compare/compare.go", "float64(count)/float64(total) < lostWarning-1e-12"},
+		}},
 
 		// Why you can trust a verdict.
 		{readme: "A simulation with 2,280 shapes of data tests it", sources: []source{{sim, "the grid has 2280 cells, each with 10000 comparisons"}}},
