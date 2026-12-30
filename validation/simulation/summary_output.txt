@@ -1,0 +1,17 @@
+the grid has 2280 cells, each with 10000 comparisons
+no difference on average, the set null: 700 cells, better or worse with no margin in 0.00% to 4.93%
+no difference on average, the set uneven: 70 cells, better or worse with no margin in 0.00% to 4.20%
+no difference on average, the set lost: 240 cells, better or worse with no margin in 0.00% to 4.79%
+no difference on average, the set continuous: 120 cells, better or worse with no margin in 0.00% to 4.38%
+no difference on average, the set review: 68 cells, better or worse with no margin in 0.00% to 4.38%
+no difference on average, the set control: 18 cells, better or worse with no margin in 0.00% to 4.18%
+no difference on average, the set known: 14 cells, better or worse with no margin in 5.73% to 7.61%
+no difference on average, all sets but the known shape: 1216 cells, better or worse with no margin in not more than 4.93%
+10 tasks: no difference on average, better or worse with no margin in 0.1% (the mean of 140 main cells). A true difference of 0.10, better or worse in 0.2% (the mean of 70 cells)
+20 tasks: no difference on average, better or worse with no margin in 0.3% (the mean of 140 main cells). A true difference of 0.10, better or worse in 2.5% (the mean of 70 cells)
+50 tasks: no difference on average, better or worse with no margin in 1.1% (the mean of 140 main cells). A true difference of 0.10, better or worse in 33.0% (the mean of 70 cells)
+100 tasks: no difference on average, better or worse with no margin in 1.9% (the mean of 140 main cells). A true difference of 0.10, better or worse in 73.1% (the mean of 70 cells)
+400 tasks: no difference on average, better or worse with no margin in 3.4% (the mean of 140 main cells). A true difference of 0.10, better or worse in 98.9% (the mean of 70 cells)
+a true difference: the interval does not hold it in not more than 5.19%, and not different is the verdict in not more than 1.77%
+the cost of the method: a true difference of 0.10 with 100 tasks is found in 73.14% of the comparisons (the mean of 70 cells)
+the known shape, exact: 32 of the 101 numbers of tasks from 10 to 110 are above 6.0%, the largest is 103 tasks, and the highest rate is 7.08% (20 tasks)

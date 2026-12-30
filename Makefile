@@ -21,8 +21,8 @@ fmt: ## Format the code.
 	golangci-lint fmt
 
 .PHONY: prove
-prove: ## Run all cells of the simulation tests and print the rates of each cell.
-	AGENTAB_PROVE=1 go test -count=1 -v -timeout 30m ./internal/stats/ ./internal/compare/
+prove: ## Run all cells of the simulation tests, print the rates of each cell, and compare the summary with the recorded output.
+	sh validation/simulation/prove.sh
 
 .PHONY: validate
 validate: ## Run all checks on real data and compare the outputs with the recorded outputs. The first run needs the network.

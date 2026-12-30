@@ -586,7 +586,60 @@ func TestGrid(t *testing.T) {
 	}
 	if prove() {
 		t.Logf("not too careful: the rate of C1 is %.2f%% to %.2f%% in the cells of the rule (information: the rule has no limit for it)", 100*lowest, 100*highest)
+		gridSummary(t, cells, results)
 	}
+}
+
+// gridSummary prints the numbers of the grid that the documents give. Each line starts
+// with "summary:". validation/simulation/prove.sh compares these lines with the recorded
+// output, and the test of the README compares the README with that output.
+func gridSummary(t *testing.T, cells []cell, results []rates) {
+	t.Helper()
+	t.Logf("summary: the grid has %d cells, each with %d comparisons", len(cells), comparisons)
+	// The cells with no difference on average: better or worse with no margin.
+	other, otherHigh := 0, 0.0
+	for _, set := range []string{"null", "uneven", "lost", "continuous", "review", "control", "known"} {
+		n, low, high := 0, 1.0, 0.0
+		for i, c := range cells {
+			if c.set == set {
+				rate := results[i].share(results[i].not0)
+				n, low, high = n+1, min(low, rate), max(high, rate)
+			}
+		}
+		t.Logf("summary: no difference on average, the set %s: %d cells, better or worse with no margin in %.2f%% to %.2f%%", set, n, 100*low, 100*high)
+		if set != "known" {
+			other, otherHigh = other+n, max(otherHigh, high)
+		}
+	}
+	t.Logf("summary: no difference on average, all sets but the known shape: %d cells, better or worse with no margin in not more than %.2f%%", other, 100*otherHigh)
+	// The means by the number of tasks: the main cells, and the cells with a true difference of 0.10.
+	for _, tasks := range []int{10, 20, 50, 100, 400} {
+		main, alarm, shifted, verdict := 0, 0.0, 0, 0.0
+		for i, c := range cells {
+			switch {
+			case c.tasks != tasks:
+			case c.set == "null":
+				main, alarm = main+1, alarm+results[i].share(results[i].not0)
+			case c.set == "shifted" && c.shift == 0.10:
+				shifted, verdict = shifted+1, verdict+results[i].share(results[i].verdict)
+			}
+		}
+		t.Logf("summary: %d tasks: no difference on average, better or worse with no margin in %.1f%% (the mean of %d main cells). "+
+			"A true difference of 0.10, better or worse in %.1f%% (the mean of %d cells)",
+			tasks, 100*alarm/float64(main), main, 100*verdict/float64(shifted), shifted)
+	}
+	// C2 and C3 in the cells with a true difference.
+	miss, notDifferent := 0.0, 0.0
+	for i, c := range cells {
+		if c.set != "shifted" {
+			continue
+		}
+		miss = max(miss, results[i].share(results[i].miss))
+		if c.shift >= simMargin {
+			notDifferent = max(notDifferent, results[i].share(results[i].notDifferent))
+		}
+	}
+	t.Logf("summary: a true difference: the interval does not hold it in not more than %.2f%%, and not different is the verdict in not more than %.2f%%", 100*miss, 100*notDifferent)
 }
 
 // The cost of the method (docs/adr/0019): a method can keep C1 and be of no use,
@@ -615,6 +668,8 @@ func TestCost(t *testing.T) {
 	}
 	t.Logf("a true difference of 0.10 with 100 tasks: found in %.2f%% of the comparisons, better or worse in %.2f%% (the mean of %d cells)",
 		100*found, 100*verdict, len(cells))
+	t.Logf("summary: the cost of the method: a true difference of 0.10 with 100 tasks is found in %.2f%% of the comparisons (the mean of %d cells)",
+		100*found, len(cells))
 	if found < costLow {
 		t.Errorf("a true difference of 0.10 with 100 tasks is found in %.2f%% of the comparisons (the mean of %d cells), want %.0f%% or more",
 			100*found, len(cells), 100*costLow)
@@ -793,6 +848,10 @@ func TestKnownShapeExact(t *testing.T) {
 	t.Logf("known shape, exact: %d of the %d numbers of tasks from %d to %d are above %.1f%%: %v",
 		len(above), last-first+1, first, last, 100*limitAlarm, above)
 	t.Logf("known shape, exact: the highest rate is %.2f%%, with %d tasks and q %.3f", 100*highest.rate, highestTasks, highest.q)
+	if prove() {
+		t.Logf("summary: the known shape, exact: %d of the %d numbers of tasks from %d to %d are above %.1f%%, the largest is %d tasks, "+
+			"and the highest rate is %.2f%% (%d tasks)", len(above), last-first+1, first, last, 100*limitAlarm, above[len(above)-1], 100*highest.rate, highestTasks)
+	}
 }
 
 // The time of one comparison of 400 tasks with 10 runs for each version:

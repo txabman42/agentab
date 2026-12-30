@@ -7,7 +7,7 @@
 set -u
 here="$(cd "$(dirname "$0")" && pwd)"
 failed=""
-for script in tau2/reproduce.sh tau2/noise_check.sh tau2/compare_check.sh tau2/checks.sh swebench/checks.sh terminalbench/checks.sh; do
+for script in tau2/reproduce.sh tau2/noise_check.sh tau2/compare_check.sh tau2/readme.sh tau2/checks.sh swebench/checks.sh terminalbench/checks.sh; do
   echo "== validation/$script"
   if ! sh "$here/$script"; then
     failed="$failed validation/$script"
