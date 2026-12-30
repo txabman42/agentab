@@ -5,6 +5,7 @@ This file is not made by a script of this repository, and `make validate` does n
 calibragate 0.5.0 and ARCI 3.14.0 are third-party packages. Each ran in a container with no
 network, on the public results of validation/tau2 (the tasks with 2 runs or more with a score
 in each of the two versions, as in check.py).
+On 2026-12-30, ARCI 3.15.0 gave the same lines as ARCI 3.14.0 for these three pairs.
   runs_suite      calibragate with its default, which answers for these tasks only
   runs_popul      calibragate with --estimand population
   rounds          ARCI compare, each run number as one round
