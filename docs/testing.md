@@ -41,6 +41,7 @@ If a method cannot keep the invariant for some shape of data, agentab must say `
 | C9 | The output and the exit codes are stable. | Golden files |
 | C10 | The noise report is right: the size that it gives for "95% of the differences between two single runs are below this" holds for new runs. | Simulation, real data |
 | C11 | The share "3 points or more" that the noise report gives is not too low, and it is correct where the data show the noise well. | Simulation |
+| C12 | Each output and each number of the README agrees with a recorded output of the binary or of the tests. | The test of the README, recorded outputs |
 
 ## The test layers
 
@@ -213,6 +214,15 @@ A reviewer who did not write the change reads it with one task: find an input fo
 
 After the release, a report of a wrong verdict is the most valuable type of issue. Each one becomes a permanent test with the data of the report, if the user permits it.
 
+### 8. The README
+
+The README is the first text that a user reads, so it is tested as an output (claim C12). The check has two steps, and each step fails when its two sides do not agree:
+
+1. **A recorded output for each source.** `validation/tau2/readme.sh` runs the three commands that the README shows, with the binary and the public results of the first data set, and compares what they print with `validation/tau2/readme_output.txt`. `make prove` compares the summary lines of the simulation with `validation/simulation/summary_output.txt`. The other recorded outputs of `validation/` are compared by `make validate`.
+2. **The README against the recorded outputs.** `readme_test.go` runs in `make check`. Each block of the README that shows a command of agentab must be the recorded output of that command, line for line (a line `  ...` stands for lines that are left out). Each number in the text of the README must be in a table of the test, with the recorded output or the line of code that it comes from. A number that is not in the table fails the test. The example of a plain file must be a file that agentab reads.
+
+What this check does not do: it does not read a sentence. It finds a number that changed, or an output that changed. It does not find a sentence that says something wrong about a correct number. A person must read the text.
+
 ## What these tests cannot show
 
 - That the tasks of a user are like the real use of their agent.
@@ -226,10 +236,11 @@ After the release, a report of a wrong verdict is the most valuable type of issu
 | Command | What it runs | When |
 |---|---|---|
 | `make check` | Lint, unit tests, a small fixed part of the simulation (52 of the 2,280 cells of the comparison, the 4 cells of C5, the exact rate of the known shape for 20 tasks, and 10 of the 90 cells of C10), golden files, build. About 55 seconds. The test for the cost of the method does not run here. | Before each commit, and in CI |
-| `make prove` | All cells with 10,000 comparisons for each cell. It prints the rates of each cell and the share of `not known`. About 5 minutes. | When the statistics change, and before each release |
+| `make prove` | All cells with 10,000 comparisons for each cell. It prints the rates of each cell and the share of `not known`, and it compares the summary lines with the recorded output `validation/simulation/summary_output.txt`. About 5 minutes. | When the statistics change, and before each release |
 | `sh validation/tau2/reproduce.sh` | The second implementation on the public data (about 3 minutes) | When the statistics change |
 | `sh validation/tau2/noise_check.sh` | The noise report of agentab against the reference numbers on the public data (about 20 seconds, it needs Go) | When the noise report or the input changes |
 | `sh validation/tau2/compare_check.sh` | `agentab compare` on the public data: the second implementation, and the invariant on real results, where the script starts the command 40,000 times (about 2 minutes, it needs Go) | When the statistics, the comparison, or the input changes |
-| `make validate` | All checks on real data: the three scripts above, and for each of the three public data sets all versions and all pairs (the second implementation, the invariant through the command, and `TestRealData`). It compares each output with its recorded output. About 45 minutes, it needs Go, and the first run needs the network | When the statistics, the comparison, or the input changes, and before each release |
+| `sh validation/tau2/readme.sh` | The three commands that the README shows, on the public data, against their recorded output (about 10 seconds after the first download, it needs Go) | When the text output changes |
+| `make validate` | All checks on real data: the four scripts above, and for each of the three public data sets all versions and all pairs (the second implementation, the invariant through the command, and `TestRealData`). It compares each output with its recorded output. About 45 minutes, it needs Go, and the first run needs the network | When the statistics, the comparison, or the input changes, and before each release |
 | `python3 -I -B check.py` in `cmd/agentab/testdata/noise/` and in `cmd/agentab/testdata/compare/` | A second calculation of the numbers in the golden files | After each update of a golden file |
 | `sh internal/input/testdata/inspect/make.sh` | Makes the test files of the reader again with the real runner in Docker | Only on purpose, for a new version of the runner |

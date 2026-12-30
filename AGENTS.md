@@ -25,11 +25,12 @@ Read these files before you change something:
 | `make lint` | Linters and format check. |
 | `make fmt` | Format the code. |
 | `make build` | Build `bin/agentab`. |
-| `make prove` | All cells of the simulation tests, with the rates of each cell. About 5 minutes. Run it when the statistics change. |
+| `make prove` | All cells of the simulation tests, with the rates of each cell. It compares the summary with its recorded output. About 5 minutes. Run it when the statistics change. |
 | `sh validation/tau2/reproduce.sh` | The second implementation on the public data. It needs the network for the first run and takes about 3 minutes. |
 | `sh validation/tau2/noise_check.sh` | The noise report of agentab against the reference numbers on the public data. About 20 seconds. |
 | `sh validation/tau2/compare_check.sh` | `agentab compare` against the second implementation, and the invariant on the public data. About 2 minutes. |
-| `make validate` | All checks on real data: the three scripts above, and all versions and all pairs of three public data sets. It compares each output with its recorded output. The first run needs the network. About 45 minutes. Run it when the statistics, the comparison, or the input changes. |
+| `sh validation/tau2/readme.sh` | The three commands that the README shows, against their recorded output. About 10 seconds after the first download. Run it when the text output changes. |
+| `make validate` | All checks on real data: the four scripts above, and all versions and all pairs of three public data sets. It compares each output with its recorded output. The first run needs the network. About 45 minutes. Run it when the statistics, the comparison, or the input changes. |
 
 ## Layout
 
@@ -40,7 +41,8 @@ internal/input/     Readers: files to runs.
 internal/noise/     The noise report of one version: which tasks are used, what is not used.
 internal/compare/   The comparison: pairing, quality, verdict.
 internal/report/    Output: text and JSON.
-validation/         The second implementation and the public data checks. No Go code.
+validation/         The second implementation, the public data checks, and the recorded outputs. No Go code.
+readme_test.go      The test of the README against the recorded outputs.
 examples/ci/        An example for a CI job, with its test. No Go code.
 docs/               Design, test method, decisions.
 ```
@@ -69,6 +71,7 @@ Make a package when a change needs it, not before.
 ## Documents
 
 - The README says only what the tool does today. Mark planned items as planned.
+- Each output and each number of the README has a recorded output as its source ([ADR 0025](docs/adr/0025-the-readme-is-tested.md)). When you add a number to the README, add it to the table of `readme_test.go` with its source. Do not copy an output into the README by hand: run the script that records it.
 - A change of the method, the interface, or the scope needs an ADR in `docs/adr/`.
 - Use short sentences and plain words. State the limits. Do not use sales language.
 

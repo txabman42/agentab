@@ -1,0 +1,482 @@
+// Package agentab has no code at the root of the module. This file tests the README:
+// each output that it shows, and each number that it gives, agrees with a recorded
+// output of the repository. The scripts of validation/ compare each recorded output
+// with the output of the binary or of the tests (make validate and make prove), so a
+// number of the README cannot change, and cannot stay after its source changed,
+// without a test that fails.
+package agentab
+
+import (
+	"fmt"
+	"os"
+	"regexp"
+	"slices"
+	"strconv"
+	"strings"
+	"testing"
+
+	"github.com/txabman42/agentab/internal/input"
+)
+
+// readmeExamples is the recorded output of the commands that the README shows.
+// validation/tau2/readme.sh makes it from the public results.
+const readmeExamples = "validation/tau2/readme_output.txt"
+
+// block is one fenced block of the README.
+type block struct {
+	line  int      // the number of the first line of the content
+	mark  string   // the name in the mark before the block, or ""
+	lines []string // the content
+}
+
+var markPattern = regexp.MustCompile(`^<!-- recorded output: (.+) -->$`)
+
+// readmeBlocks returns the fenced blocks of the README, and the README without them.
+func readmeBlocks(t *testing.T) (blocks []block, prose []string) {
+	t.Helper()
+	data, err := os.ReadFile("README.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var current *block
+	mark := ""
+	for i, line := range strings.Split(string(data), "\n") {
+		fence := strings.HasPrefix(strings.TrimSpace(line), "```")
+		switch {
+		case fence && current == nil:
+			current = &block{line: i + 2, mark: mark}
+			mark = ""
+		case fence:
+			blocks = append(blocks, *current)
+			current = nil
+		case current != nil:
+			current.lines = append(current.lines, line)
+		default:
+			if m := markPattern.FindStringSubmatch(strings.TrimSpace(line)); m != nil {
+				mark = m[1]
+			} else if strings.TrimSpace(line) != "" {
+				mark = ""
+			}
+			prose = append(prose, line)
+		}
+	}
+	if current != nil {
+		t.Fatal("README.md: a fenced block has no end")
+	}
+	return blocks, prose
+}
+
+// example is one part of the recorded output: the command and what agentab printed.
+type example struct {
+	command string
+	output  []string
+}
+
+// recordedExamples reads the parts of the recorded output. A part starts with a
+// line "== NAME" and a line "$ COMMAND", and it ends with a line "exit code N".
+func recordedExamples(t *testing.T) map[string]example {
+	t.Helper()
+	data, err := os.ReadFile(readmeExamples)
+	if err != nil {
+		t.Fatal(err)
+	}
+	out := map[string]example{}
+	lines := strings.Split(string(data), "\n")
+	for i := 0; i < len(lines); i++ {
+		name, ok := strings.CutPrefix(lines[i], "== ")
+		if !ok {
+			continue
+		}
+		e := example{command: strings.TrimPrefix(lines[i+1], "$ ")}
+		for i += 2; !strings.HasPrefix(lines[i], "exit code "); i++ {
+			e.output = append(e.output, lines[i])
+		}
+		out[name] = e
+	}
+	return out
+}
+
+// options returns the command of agentab and its options that are not files.
+func options(command string) []string {
+	fields := strings.Fields(command)
+	var out []string
+	for i, f := range fields {
+		switch {
+		case i == 1:
+			out = append(out, f) // compare or noise
+		case (f == "--margin" || f == "--format") && i+1 < len(fields):
+			out = append(out, f+" "+fields[i+1])
+		case strings.HasPrefix(f, "--"):
+			out = append(out, f)
+		}
+	}
+	slices.Sort(out)
+	return out
+}
+
+// trim removes the empty lines at the end.
+func trim(lines []string) []string {
+	for len(lines) > 0 && strings.TrimSpace(lines[len(lines)-1]) == "" {
+		lines = lines[:len(lines)-1]
+	}
+	return lines
+}
+
+// Each block of the README that shows a command of agentab is the recorded output of
+// that command. A line "  ..." in the block stands for lines that the block leaves out.
+func TestReadmeOutputs(t *testing.T) {
+	blocks, _ := readmeBlocks(t)
+	recorded := recordedExamples(t)
+	used := map[string]bool{}
+	for _, b := range blocks {
+		if len(b.lines) == 0 || !strings.HasPrefix(b.lines[0], "$ agentab ") {
+			if b.mark != "" {
+				t.Errorf("README.md, line %d: the block has the mark %q and does not start with a command of agentab", b.line, b.mark)
+			}
+			continue
+		}
+		e, ok := recorded[b.mark]
+		if !ok {
+			t.Errorf("README.md, line %d: the block shows a command of agentab, and the line before it does not name a part of %s (mark %q)",
+				b.line, readmeExamples, b.mark)
+			continue
+		}
+		used[b.mark] = true
+		// The command can continue on the next lines.
+		command, rest := strings.TrimPrefix(b.lines[0], "$ "), b.lines[1:]
+		for strings.HasSuffix(command, `\`) && len(rest) > 0 {
+			command, rest = strings.TrimSuffix(command, `\`)+" "+rest[0], rest[1:]
+		}
+		if got, want := options(command), options("agentab "+strings.TrimPrefix(e.command, "agentab ")); !slices.Equal(got, want) {
+			t.Errorf("README.md, line %d: the command has %v, and the recorded command has %v", b.line, got, want)
+		}
+		want, at := trim(e.output), 0
+		shown := trim(rest)
+		for i := 0; i < len(shown); i++ {
+			if shown[i] == "  ..." {
+				// Go to the place of the next line that the block shows.
+				if i+1 == len(shown) {
+					at = len(want)
+					break
+				}
+				next := slices.Index(want[at:], shown[i+1])
+				if next < 0 {
+					t.Errorf("README.md, line %d: the line %q is not in the recorded output after the lines before it", b.line+i+2, shown[i+1])
+					break
+				}
+				at += next
+				continue
+			}
+			if at >= len(want) || shown[i] != want[at] {
+				recordedLine := "no more lines"
+				if at < len(want) {
+					recordedLine = want[at]
+				}
+				t.Errorf("README.md, line %d: the block has\n  %q\nand the recorded output of %q has\n  %q", b.line+i+1, shown[i], b.mark, recordedLine)
+				break
+			}
+			at++
+		}
+		if !t.Failed() && at != len(want) {
+			t.Errorf("README.md, line %d: the block ends before the recorded output of %q ends, and it has no line \"  ...\" there", b.line, b.mark)
+		}
+	}
+	for name := range recorded {
+		if !used[name] {
+			t.Errorf("%s: the part %q is not in the README. Remove it from the script, or show it", readmeExamples, name)
+		}
+	}
+}
+
+// source is a text that a recorded output has. The spaces between its words are not
+// compared, so a text can come from a table.
+type source struct {
+	file string
+	text string
+}
+
+// number is one number of the README, or some numbers of one sentence, with the
+// recorded outputs that they come from.
+type number struct {
+	readme  string   // the text of the README
+	sources []source // each text must be in its file
+	// derive calculates the text of the README from recorded outputs. It is for a
+	// number that is the lowest or the highest of a column.
+	derive func(t *testing.T) string
+}
+
+const (
+	sim     = "validation/simulation/summary_output.txt"
+	tau     = "validation/tau2/"
+	swe     = "validation/swebench/"
+	term    = "validation/terminalbench/"
+	command = "cmd/agentab/main.go"
+)
+
+// readmeNumbers has each number of the README that is not in an output block.
+func readmeNumbers() []number {
+	noise := []string{tau + "noise_output.txt", swe + "noise_output.txt", term + "noise_output.txt"}
+	return []number{
+		// The verdicts and the exit codes.
+		{readme: "| `better` | 0 |", sources: []source{{command, "exitOK = 0 // better, not different, or a report of the noise command"}}},
+		{readme: "| `not different` | 0 |", sources: []source{{command, "exitOK = 0 // better, not different, or a report of the noise command"}}},
+		{readme: "| `worse` | 1 |", sources: []source{{command, "exitWorse = 1"}}},
+		{readme: "| `not known` | 2 |", sources: []source{{command, "exitNotKnown = 2"}}},
+		{readme: "exit code 3 and no report", sources: []source{{command, "exitError = 3"}}},
+		{readme: "exit code 2 and no report, and 2 is also the code of `not known`", sources: []source{
+			{"docs/adr/0023-an-error-of-the-program.md", "ends the program at once with exit code 2"},
+		}},
+		{readme: "before version 1.0", sources: []source{{"CHANGELOG.md", "can change before version 1.0"}}},
+
+		// Why you need it.
+		{readme: "with 36 agent versions", sources: []source{
+			{noise[0], "Versions: 17."}, {noise[1], "Versions: 12."}, {noise[2], "Versions: 7."},
+		}},
+		{readme: "| 10% to 24% |", derive: func(t *testing.T) string {
+			low, high := span(t, "differ", noise...)
+			return percentRange("| %s to %s |", low, high)
+		}},
+		{readme: "on about 90 tasks: the pass rates differ by 3 points or more | in 42% to 60% of the comparisons |", derive: func(t *testing.T) string {
+			// The two data sets with 86 to 97 tasks for each version.
+			if low, high := span(t, "tasks", noise[0], noise[2]); low < 85 || high > 97 {
+				t.Errorf("the versions have %v to %v tasks, and the README says about 90", low, high)
+			}
+			low, high := span(t, ">=3", noise[0], noise[2])
+			return percentRange("on about 90 tasks: the pass rates differ by 3 points or more | in %s to %s of the comparisons |", low, high)
+		}},
+		{readme: "the score moves by 3 points", sources: []source{{"internal/stats/noise.go", "0.03"}}},
+		{readme: "With about 90 tasks, one run against one run shows a difference of that size in about half of the cases", derive: func(t *testing.T) string {
+			// "About half" is true when 50% is between the lowest and the highest share.
+			if low, high := span(t, ">=3", noise[0], noise[2]); low > 50 || high < 50 {
+				t.Errorf("the share is %v%% to %v%%, and the README says about half", low, high)
+			}
+			return "With about 90 tasks, one run against one run shows a difference of that size in about half of the cases"
+		}},
+
+		// Install and run.
+		{readme: "Go 1.25 or later", sources: []source{{"go.mod", "go 1.25"}}},
+		{readme: "(`--margin 3` is 3 points)", sources: []source{{command, "you, in points (3 is 3 points)"}}},
+		{readme: "a number from 0.1 to 100", sources: []source{{command, "is not a number of points from 0.1 to 100"}}},
+
+		// Limits.
+		{readme: "the planned 5% of false alarms", sources: []source{{"docs/design.md", "gives `better` or `worse` in about 5% of the cases. This is the planned false alarm rate."}}},
+		{readme: "in 1.3% to 3.9% of the comparisons on public results (the limit of the tests is 6.0%)", sources: []source{
+			{tau + "invariant_output.txt", "all comparisons of a version against itself 1.79% 1.39% 1.79% 5.35% inside the limit of 6.0%"},
+			{tau + "invariant_output.txt", "all comparisons of a real pair, exchanged 2.36% 1.48% 2.36% 5.27% inside the limit of 6.0%"},
+			{swe + "invariant_output.txt", "all comparisons of a version against itself 2.94% 1.46% 2.94% 5.09% inside the limit of 6.0%"},
+			{swe + "invariant_output.txt", "all comparisons of a real pair, exchanged 3.90% 2.62% 3.90% 5.08% inside the limit of 6.0%"},
+			{term + "invariant_output.txt", "all comparisons of a version against itself 1.29% 0.21% 1.29% 5.14% inside the limit of 6.0%"},
+			{term + "invariant_output.txt", "all comparisons of a real pair, exchanged 2.48% 0.57% 2.48% 5.22% inside the limit of 6.0%"},
+		}},
+		{readme: "97 tasks with 4 runs each can show a change of 9.8 to 16.5 points", sources: []source{
+			{tau + "readme_output.txt", "97 shared by the baseline and the candidate, 4 runs for each task"},
+			{tau + "pairs_output.txt", "The smallest change that the data can show, in points: 9.8 to 16.5 (median 13.2), 40 pairs."},
+		}},
+		{readme: "500 tasks with 10 runs each can show a change of 2.3 to 4.5 points", sources: []source{
+			{swe + "to_plain_output.txt", "nano-agent-Qwen_Qwen3-32B 500 tasks, 10 runs"},
+			{swe + "pairs_output.txt", "The smallest change that the data can show, in points: 2.3 to 4.5 (median 2.6), 8 pairs."},
+		}},
+		{readme: "between 0 and 1 with almost no noise, a third to a half of the tasks go from 1 to 0", sources: []source{
+			{"docs/testing.md", "Each task goes from 1 to 0 with a probability `q`, and each other task goes from 0 to `q / (1 - q)`"},
+		}},
+		{readme: "a true difference of 10 points, it says `better` or `worse` in 73.1% of the comparisons with 100 tasks, in 33.0% with 50 tasks, and in 2.5% with 20 tasks", sources: []source{
+			{sim, "100 tasks: no difference on average, better or worse with no margin in 1.9% (the mean of 140 main cells). A true difference of 0.10, better or worse in 73.1% (the mean of 70 cells)"},
+			{sim, "50 tasks: no difference on average, better or worse with no margin in 1.1% (the mean of 140 main cells). A true difference of 0.10, better or worse in 33.0% (the mean of 70 cells)"},
+			{sim, "20 tasks: no difference on average, better or worse with no margin in 0.3% (the mean of 140 main cells). A true difference of 0.10, better or worse in 2.5% (the mean of 70 cells)"},
+		}},
+		{readme: "each number of tasks from 10 to 110 gives a rate of `better` or `worse` above 6.0% for 32 of these 101 numbers of tasks. The highest rate is 7.08%. The 14 shapes of this type in the simulation give 5.73% to 7.61%, and the limit of the tests for this shape is 8.0%", sources: []source{
+			{sim, "the known shape, exact: 32 of the 101 numbers of tasks from 10 to 110 are above 6.0%, the largest is 103 tasks, and the highest rate is 7.08% (20 tasks)"},
+			{sim, "no difference on average, the set known: 14 cells, better or worse with no margin in 5.73% to 7.61%"},
+			{"internal/compare/sim_test.go", "limitKnown = 0.080"},
+		}},
+		{readme: "scores between 0 and 1, repeated runs, and a license", sources: []source{{"docs/adr/0004-the-plain-format.md", "A number from 0 to 1."}}},
+		{readme: "real data with scores between 0 and 1", sources: []source{{"docs/adr/0004-the-plain-format.md", "A number from 0 to 1."}}},
+
+		// The noise report and the input.
+		{readme: "only when 3 or more tasks have different results", sources: []source{{"internal/stats/noise.go", "minMixedTasks = 3"}}},
+		{readme: "The share \"3 points or more\"", sources: []source{{"internal/stats/noise.go", "0.03"}}},
+		{readme: "the size of 95% of the differences", sources: []source{{"internal/stats/noise.go", "Size95 is the size that 95% of the differences are not larger than."}}},
+		{readme: "an interval that does not hold 0", sources: []source{{"docs/design.md", "An interval that does not hold 0 must also pass an exact test"}}},
+		{readme: "a `score` from 0 to 1", sources: []source{{"docs/adr/0004-the-plain-format.md", "A number from 0 to 1."}}},
+
+		// Why you can trust a verdict.
+		{readme: "A simulation with 2,280 shapes of data tests it", sources: []source{{sim, "the grid has 2280 cells, each with 10000 comparisons"}}},
+		{readme: "the rate is not more than 4.93%", sources: []source{
+			{sim, "no difference on average, all sets but the known shape: 1216 cells, better or worse with no margin in not more than 4.93%"},
+		}},
+		{readme: "36 agent versions and 152 pairs of versions", sources: []source{
+			{noise[0], "Versions: 17."},
+			{noise[1], "Versions: 12."},
+			{noise[2], "Versions: 7."},
+			{tau + "pairs_output.txt", "Pairs: 65."},
+			{swe + "pairs_output.txt", "Pairs: 66."},
+			{term + "pairs_output.txt", "Pairs: 21."},
+		}},
+		{readme: "in up to 18.9% of the comparisons", sources: []source{
+			{tau + "unit_check_output.txt", "claude-opus-4-8 and claude-opus-5, exchanged 97 5.9% 18.9%"},
+		}},
+		{readme: "For each of the 152 pairs, agentab gives the same", sources: []source{
+			{tau + "pairs_output.txt", "Pairs: 65. Pairs with a number or a verdict that is different from second.py: 0."},
+			{swe + "pairs_output.txt", "Pairs: 66. Pairs with a number or a verdict that is different from second.py: 0."},
+			{term + "pairs_output.txt", "Pairs: 21. Pairs with a number or a verdict that is different from second.py: 0."},
+		}},
+
+		// What real results show.
+		{readme: "| Measured difference | 97 tasks, 4 runs (65 pairs) | 89 tasks, 5 runs (21 pairs) | 500 tasks, 10 runs (66 pairs) |", sources: []source{
+			{tau + "prepare_output.txt", "Versions: 17. Tasks of the data set: 97."},
+			{tau + "readme_output.txt", "97 shared by the baseline and the candidate, 4 runs for each task"},
+			{tau + "pairs_output.txt", "second implementation (second.py), 65 pairs"},
+			{term + "to_plain_output.txt", "Terminus2__Claude-Opus-4.6 89 tasks, 5 runs"},
+			{term + "pairs_output.txt", "second implementation (second.py), 21 pairs"},
+			{swe + "to_plain_output.txt", "nano-agent-Qwen_Qwen3-32B 500 tasks, 10 runs"},
+			{swe + "pairs_output.txt", "second implementation (second.py), 66 pairs"},
+		}},
+		{readme: "| below 5 points | 0 of 26 | 0 of 4 | 10 of 18 |", sources: []source{
+			{tau + "pairs_output.txt", "below 5 points 26 | 0 |"}, {term + "pairs_output.txt", "below 5 points 4 | 0 |"}, {swe + "pairs_output.txt", "below 5 points 18 | 10 |"},
+		}},
+		{readme: "| 5 to 10 points | 5 of 18 | 0 of 4 | 6 of 6 |", sources: []source{
+			{tau + "pairs_output.txt", "5 to 10 points 18 | 5 |"}, {term + "pairs_output.txt", "5 to 10 points 4 | 0 |"}, {swe + "pairs_output.txt", "5 to 10 points 6 | 6 |"},
+		}},
+		{readme: "| 10 points or more | 20 of 21 | 12 of 13 | 42 of 42 |", sources: []source{
+			{tau + "pairs_output.txt", "10 points or more 21 | 20 |"}, {term + "pairs_output.txt", "10 points or more 13 | 12 |"}, {swe + "pairs_output.txt", "10 points or more 42 | 42 |"},
+		}},
+		{readme: "With about 90 tasks and 4 or 5 runs, agentab finds a difference of 10 points or more almost always, and a difference below 5 points never", sources: []source{
+			{tau + "pairs_output.txt", "below 5 points 26 | 0 |"}, {term + "pairs_output.txt", "below 5 points 4 | 0 |"},
+		}},
+
+		// Reproduce the numbers.
+		{readme: "Python 3", sources: []source{{"validation/validate.sh", "It needs go, python3, and curl"}}},
+		{readme: "`sh validation/tau2/readme.sh`", sources: []source{{"validation/validate.sh", "tau2/readme.sh"}}},
+		{readme: "`validation/tau2/out/readme/`", sources: []source{{"validation/tau2/readme.sh", `out="$here/out/readme"`}}},
+		{readme: "Apache License 2.0", sources: []source{{"LICENSE", "Apache License Version 2.0, January 2004"}}},
+	}
+}
+
+// span returns the lowest and the highest number of one column of the recorded tables
+// that validation/checks/noise.py writes. Each row has one version.
+func span(t *testing.T, column string, files ...string) (low, high float64) {
+	t.Helper()
+	low, high = 1e9, -1e9
+	for _, file := range files {
+		data, err := os.ReadFile(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		at, width, rows := -1, 0, 0
+		for _, line := range strings.Split(string(data), "\n") {
+			fields := strings.Fields(line)
+			if len(fields) > 0 && fields[0] == "version" {
+				at, width = slices.Index(fields, column), len(fields)
+				continue
+			}
+			if at < 0 || len(fields) != width {
+				continue
+			}
+			value, err := strconv.ParseFloat(fields[at], 64)
+			if err != nil {
+				continue
+			}
+			low, high, rows = min(low, value), max(high, value), rows+1
+		}
+		if rows == 0 {
+			t.Fatalf("%s: no row with the column %q", file, column)
+		}
+	}
+	return low, high
+}
+
+// percentRange writes a range of two percentages with no decimal place.
+func percentRange(format string, low, high float64) string {
+	return fmt.Sprintf(format, fmt.Sprintf("%.0f%%", low), fmt.Sprintf("%.0f%%", high))
+}
+
+// words returns the text with one space between its words.
+func words(text string) string {
+	return strings.Join(strings.Fields(text), " ")
+}
+
+var (
+	listMarker = regexp.MustCompile(`(?m)^ *[0-9]+\. `)
+	linkTarget = regexp.MustCompile(`\]\([^)]*\)`)
+	recordName = regexp.MustCompile(`ADR [0-9]{4}`)
+	digit      = regexp.MustCompile(`[0-9]`)
+)
+
+// Each number of the README has a source, and the source has that number. A number
+// that is not in the table of readmeNumbers fails the test.
+func TestReadmeNumbers(t *testing.T) {
+	_, lines := readmeBlocks(t)
+	// The number of a list item, the address of a link, and the number of a decision
+	// record are not numbers of the tool.
+	prose := words(listMarker.ReplaceAllString(strings.Join(lines, "\n"), ""))
+	prose = recordName.ReplaceAllString(linkTarget.ReplaceAllString(prose, "]"), "ADR")
+	numbers := readmeNumbers()
+	files := map[string]string{}
+	for _, n := range numbers {
+		for _, s := range n.sources {
+			if _, ok := files[s.file]; !ok {
+				data, err := os.ReadFile(s.file)
+				if err != nil {
+					t.Fatal(err)
+				}
+				files[s.file] = words(string(data))
+			}
+			if !strings.Contains(files[s.file], words(s.text)) {
+				t.Errorf("%s does not have the text %q, which is the source of %q in the README", s.file, s.text, n.readme)
+			}
+		}
+		if n.derive != nil {
+			if got := n.derive(t); got != n.readme {
+				t.Errorf("the README has %q, and the recorded outputs give %q", n.readme, got)
+			}
+		}
+		if len(n.sources) == 0 && n.derive == nil {
+			t.Errorf("%q has no source", n.readme)
+		}
+		if !strings.Contains(prose, words(n.readme)) {
+			t.Errorf("the README does not have the text %q. Correct the table of the test, or the README", n.readme)
+		}
+	}
+	// The longest texts first, so that a text that is a part of a longer one is not removed too early.
+	slices.SortFunc(numbers, func(a, b number) int { return len(b.readme) - len(a.readme) })
+	for _, n := range numbers {
+		prose = strings.ReplaceAll(prose, words(n.readme), "")
+	}
+	for _, sentence := range strings.SplitAfter(prose, ". ") {
+		if digit.MatchString(sentence) {
+			t.Errorf("the README has a number with no source in the table of the test: %q", strings.TrimSpace(sentence))
+		}
+	}
+}
+
+// The example of a plain file in the README is a file that agentab reads.
+func TestReadmeInputExample(t *testing.T) {
+	blocks, _ := readmeBlocks(t)
+	found := false
+	for _, b := range blocks {
+		if len(b.lines) == 0 || !strings.Contains(b.lines[0], `"task"`) {
+			continue
+		}
+		found = true
+		path := t.TempDir() + "/example.jsonl"
+		if err := os.WriteFile(path, []byte(strings.Join(b.lines, "\n")+"\n"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		file, err := input.ReadFile(path)
+		if err != nil {
+			t.Fatalf("README.md, line %d: agentab cannot read the example: %v", b.line, err)
+		}
+		lost := 0
+		for _, run := range file.Runs {
+			if run.Lost {
+				lost++
+			}
+		}
+		if len(file.Runs) != 3 || lost != 1 {
+			t.Errorf("README.md, line %d: the example has %d runs and %d lost runs, want 3 and 1", b.line, len(file.Runs), lost)
+		}
+	}
+	if !found {
+		t.Error("README.md has no example of a plain file")
+	}
+}
