@@ -1,6 +1,6 @@
 # ADR 0026: The release is a script and a draft
 
-Status: accepted (2026-12-30). The owner of the project selected each item of the decision from a proposal with three options.
+Status: accepted (2026-12-30). The owner of the project selected each item of the decision from a proposal with three options. A review corrected one reason and two limits on the same day: the draft holds back the archives, and it does not hold back the module.
 
 ## Context
 
@@ -27,7 +27,7 @@ The rules of the project that apply: a new dependency or a new tool needs a deci
 
 - **No new tool.** The script is about 50 lines that the project owns and can read. The first release needs four builds, four archives, and one file of checksums. goreleaser does more than that, and each of its versions is a thing that the release must trust.
 - **No Windows binary,** because no test of agentab ran on Windows. The CI runs on Linux, and the development machine is macOS. A binary with no test is a claim with no test. A Windows user can try `go install`, and the README says that agentab is not tested there.
-- **A draft,** because the publication is the one step that cannot be taken back with no trace: the module proxy of Go keeps a version, and users download a binary. A person reads the draft first.
+- **A draft,** so that a person reads the archives and the checksums before users download a binary. The draft holds back the archives only. It does not hold back the module: the push of the tag makes the module public for `go install`, and the module proxy of Go can keep that version. So the push of the tag is the step that cannot be taken back, and the checks of a person come before it ([`docs/releasing.md`](../releasing.md)).
 - **The tests of the release run where the release is made.** `scripts/release_test.sh` checks the calls that are wrong, the list of archives, the checksums, the content of each archive, the system of each binary, and the version text of the binary of the machine. It is not a part of `make check`, because it builds for four systems and `make check` must stay below 60 seconds. The workflow runs it before the script.
 
 ## Evidence
@@ -42,8 +42,10 @@ On the development machine (macOS, arm64, Go 1.25.3), with the version `v0.1.0`:
 
 ## Limits
 
-- **The workflow did not run.** A workflow runs only after a push, and no tag exists on a remote. The file is valid YAML, its actions are the three that the CI workflow uses at the same commits, and its commands ran on the development machine one by one. The first tag is its first run. If it fails, no release exists, and a maintainer can make the archives with the script.
+- **The workflow did not run.** A workflow runs only after a push, and no tag exists on a remote. The file is valid YAML, its actions are the three that the CI workflow uses at the same commits, and its commands ran on the development machine one by one. The first tag is its first run. If it fails, no release exists, but the module of that tag is public. A fault that is in the commit needs a new version, because a tag does not move after the push.
 - **The Linux binaries ran in a container on macOS,** not on a Linux machine. The CI runs the tests on Linux.
 - **No signature.** `checksums.txt` protects against a download that is damaged. It does not protect against a person who can change the release, because that person can change the checksums also. A user who needs more builds from the source.
 - **The archives are not the same on two machines,** because an archive has the time of its files. The binaries are the same with the same version of Go.
+- **An archive that is made on a Mac has the name of the account in it,** as the owner of each file, and it has attributes of macOS. The archives of a release come from the workflow, which runs on Linux. A maintainer does not upload an archive from their machine.
+- **The macOS binaries have no signature of a developer.** macOS can refuse to start such a binary after a download with a browser. The README says so. This was not tested with a real download, because no release exists.
 - **The version of Go is the latest 1.25 patch at the time of the workflow** (`go-version-file: go.mod`). The log of the workflow has the exact version.

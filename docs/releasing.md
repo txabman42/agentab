@@ -1,6 +1,6 @@
 # How to make a release
 
-A release is an action of a maintainer. The workflow makes a draft, and it publishes nothing.
+A release is an action of a maintainer. **The push of the tag is the step that cannot be taken back:** it makes the module public for `go install`. The workflow then makes a draft with the archives, and a maintainer publishes the draft.
 
 ## What a release is
 
@@ -9,6 +9,11 @@ A release is an action of a maintainer. The workflow makes a draft, and it publi
 - Four archives, one for each system: Linux and macOS, each for amd64 and arm64. An archive has the binary, the license, and the README. `checksums.txt` has the SHA-256 of each archive.
 
 There is no binary for Windows. No test of agentab ran on Windows ([ADR 0026](adr/0026-the-release.md)).
+
+## One time, before the repository is public
+
+1. Turn on "Private vulnerability reporting" in the settings of the repository on GitHub. [`SECURITY.md`](../SECURITY.md) sends a reporter to the button "Report a vulnerability", and the button exists only with this setting.
+2. Make the label `wrong verdict`. The template for the report of a wrong verdict uses it, and GitHub puts a label on an issue only if the label exists.
 
 ## Before the tag
 
@@ -34,19 +39,28 @@ git push origin v0.1.0
 
 The tag starts the workflow `.github/workflows/release.yml`. It runs the linter, the tests, the test of the CI example, and the test of the release script. Then it runs `sh scripts/release.sh v0.1.0 dist` and makes a **draft** release with the four archives and `checksums.txt`.
 
+**The push of the tag makes the module public.** From that moment, `go install github.com/txabman42/agentab/cmd/agentab@v0.1.0` gives this version, and `@latest` gives it also. The Go module proxy can keep the version, and the checksum database of Go keeps its checksum. A tag that moves after that gives a checksum error to a user. So:
+
+- Do not move a tag, and do not delete a tag, after the push.
+- The draft holds back the four archives only. It does not hold back the module.
+- If the workflow fails for a reason that is not in the commit, run it again. If the commit or the draft has a fault, correct it in a new version.
+
+The workflow did not run before the first release. To see it run before `v0.1.0`, a maintainer can push a tag such as `v0.1.0-rc.1` first: the script accepts this form. This tag is public and permanent too, and `@latest` gives it until `v0.1.0` exists.
+
 ## Before you publish the draft
 
 1. Read the draft: the name of the tag, the four archives, and `checksums.txt`.
 2. Download the archive for your system and `checksums.txt`, and check them: `sha256sum --check --ignore-missing checksums.txt` (on macOS: `shasum -a 256 --check --ignore-missing checksums.txt`).
 3. Run the binary: `agentab --version` must print `agentab v0.1.0`.
-4. Optional: make the archives on your machine with `sh scripts/release.sh v0.1.0` in a clean copy of the tag. With the same version of Go, the binary in each archive is the same as the binary of the draft, byte for byte. The archives are not the same, because an archive has the time of its files.
+4. `go install github.com/txabman42/agentab/cmd/agentab@v0.1.0` in a new folder, and `agentab --version`. The module is public from the push of the tag, so this check is possible before the draft is published.
+5. For the first release, on a Mac: download the macOS archive with a browser, unpack it, and start the binary. The binaries have no signature of a developer, so macOS can refuse the binary. The README tells a user what to do then. Check that its sentence is correct.
+6. Optional: make the archives on your machine with `sh scripts/release.sh v0.1.0` in a clean copy of the tag. With the same version of Go, the binary in each archive is the same as the binary of the draft, byte for byte. The archives are not the same, because an archive has the time of its files. Do not upload an archive that you made on your machine: it has the name of your account as the owner of each file. The archives of a release come from the workflow.
 
 Then publish the draft.
 
 ## After the release
 
-1. `go install github.com/txabman42/agentab/cmd/agentab@v0.1.0` in a new folder, and `agentab --version`.
-2. After the first release only: run the example workflow of [`examples/ci/`](../examples/ci/) one time in a repository. It did not run on GitHub before the first release.
+After the first release only: run the example workflow of [`examples/ci/`](../examples/ci/) one time in a repository. It did not run on GitHub before the first release.
 
 ## A version number
 
