@@ -55,7 +55,7 @@ With Go 1.25 or later:
 go install github.com/txabman42/agentab/cmd/agentab@latest
 ```
 
-Without Go: each [release](https://github.com/txabman42/agentab/releases) has an archive for Linux and for macOS (amd64 and arm64) with the binary, and a file `checksums.txt` with the SHA-256 of each archive.
+Without Go: each [release](https://github.com/txabman42/agentab/releases) has an archive for Linux and for macOS (amd64 and arm64) with the binary, and a file `checksums.txt` with the SHA-256 of each archive. The binaries have no signature of a developer. So macOS can refuse to start a binary that a browser downloaded. If it does, install with Go, or download the archive with `curl -LO`.
 
 `agentab --version` prints the version. There is no binary for Windows, and agentab is not tested on Windows.
 
@@ -107,7 +107,7 @@ $ agentab compare --baseline ... --candidate ... --margin 3
 
 - **The verdict is for the kind of work that the tasks are a sample of.** If your tasks are not like the real use of the agent, the verdict does not extend to the real use.
 - **agentab is more careful than the planned 5% of false alarms, and that has a cost.** When there is no difference on average, it says `better` or `worse` in 1.3% to 3.9% of the comparisons on public results (the limit of the tests is 6.0%). So it finds a true difference less frequently than a simple interval. In the simulation with a true difference of 10 points, it says `better` or `worse` in 73.1% of the comparisons with 100 tasks, in 33.0% with 50 tasks, and in 2.5% with 20 tasks.
-- **Small changes need many tasks.** In public results, 97 tasks with 4 runs each can show a change of 9.8 to 16.5 points, and 500 tasks with 10 runs each can show a change of 2.3 to 4.5 points. The numbers depend on the pair of versions. A smaller change gives `not known` in most comparisons. [What real results show](#what-real-results-show) has the numbers.
+- **Small changes need many tasks.** In public results, for the pairs of versions with the verdict `not known`, the smallest change that the data can show is 9.8 to 16.5 points in a data set with 97 tasks and 4 runs for each task (40 of 65 pairs), and 2.3 to 4.5 points in a data set with 500 tasks and 10 runs for each task (8 of 66 pairs). Most of the pairs have lost runs, so a pair can use fewer tasks or fewer runs than its data set has. The numbers depend on the pair of versions. A smaller change gives `not known` in most comparisons. [What real results show](#what-real-results-show) has the numbers.
 - **One known shape of data is above the planned rate.** The scores are between 0 and 1 with almost no noise, a third to a half of the tasks go from 1 to 0, and all other tasks get better by the amount that keeps the mean the same. An exact calculation for each number of tasks from 10 to 110 gives a rate of `better` or `worse` above 6.0% for 32 of these 101 numbers of tasks. The highest rate is 7.08%. The 14 shapes of this type in the simulation give 5.73% to 7.61%, and the limit of the tests for this shape is 8.0%. The same occurs with scores of pass and fail when each task has very many runs. A review found this shape, and the method did not change for it ([ADR 0019](docs/adr/0019-the-cost-of-the-method-and-the-known-shape.md)).
 - **"The smallest change" and the number of tasks are careful.** agentab calculates them for the case where few tasks carry all the change. For a change that is spread over the tasks, the numbers are larger than necessary. agentab gives no number of runs: more runs make only the noise smaller ([ADR 0022](docs/adr/0022-the-number-of-runs-goes-out-of-compare.md)).
 - **It cannot see a change of the environment** unless you give a control.
@@ -197,7 +197,7 @@ The pairs of versions of the three public data sets, by the size of the measured
 | 5 to 10 points | 5 of 18 | 0 of 4 | 6 of 6 |
 | 10 points or more | 20 of 21 | 12 of 13 | 42 of 42 |
 
-With about 90 tasks and 4 or 5 runs, agentab finds a difference of 10 points or more almost always, and a difference below 5 points never. These pairs are different models and scaffolds. The change that you test can be smaller. Use `agentab noise` to see what your tasks can show.
+With about 90 tasks and 4 or 5 runs, agentab found a difference of 10 points or more for almost all of these pairs, and a difference below 5 points for none of them. These pairs are different models and scaffolds. The change that you test can be smaller. Use `agentab noise` to see what your tasks can show.
 
 ## Reproduce the numbers
 

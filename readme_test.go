@@ -270,13 +270,24 @@ func readmeNumbers() []number {
 			{term + "invariant_output.txt", "all comparisons of a version against itself 1.29% 0.21% 1.29% 5.14% inside the limit of 6.0%"},
 			{term + "invariant_output.txt", "all comparisons of a real pair, exchanged 2.48% 0.57% 2.48% 5.22% inside the limit of 6.0%"},
 		}},
-		{readme: "97 tasks with 4 runs each can show a change of 9.8 to 16.5 points", sources: []source{
+		// The range is for the pairs with the verdict "not known" only, and a pair with
+		// lost runs uses fewer tasks or runs than its data set has. The sentence must say
+		// the two things: a review found a form of it that did not.
+		{readme: "for the pairs of versions with the verdict `not known`, the smallest change that the data can show is 9.8 to 16.5 points in a data set with 97 tasks and 4 runs for each task (40 of 65 pairs)", sources: []source{
 			{tau + "readme_output.txt", "97 shared by the baseline and the candidate, 4 runs for each task"},
+			{tau + "pairs_output.txt", "Part 5. What is missing, for the pairs with the verdict not known (no margin)"},
 			{tau + "pairs_output.txt", "The smallest change that the data can show, in points: 9.8 to 16.5 (median 13.2), 40 pairs."},
+			{tau + "pairs_output.txt", "second implementation (second.py), 65 pairs"},
 		}},
-		{readme: "500 tasks with 10 runs each can show a change of 2.3 to 4.5 points", sources: []source{
+		{readme: "and 2.3 to 4.5 points in a data set with 500 tasks and 10 runs for each task (8 of 66 pairs)", sources: []source{
 			{swe + "to_plain_output.txt", "nano-agent-Qwen_Qwen3-32B 500 tasks, 10 runs"},
+			{swe + "pairs_output.txt", "Part 5. What is missing, for the pairs with the verdict not known (no margin)"},
 			{swe + "pairs_output.txt", "The smallest change that the data can show, in points: 2.3 to 4.5 (median 2.6), 8 pairs."},
+			{swe + "pairs_output.txt", "second implementation (second.py), 66 pairs"},
+		}},
+		{readme: "Most of the pairs have lost runs, so a pair can use fewer tasks or fewer runs than its data set has", sources: []source{
+			{tau + "pairs_output.txt", "Pairs with a lost run in a shared task: 37 of 65."},
+			{swe + "pairs_output.txt", "Pairs with a lost run in a shared task: 66 of 66."},
 		}},
 		{readme: "between 0 and 1 with almost no noise, a third to a half of the tasks go from 1 to 0", sources: []source{
 			{"docs/testing.md", "Each task goes from 1 to 0 with a probability `q`, and each other task goes from 0 to `q / (1 - q)`"},
@@ -349,8 +360,11 @@ func readmeNumbers() []number {
 		{readme: "| 10 points or more | 20 of 21 | 12 of 13 | 42 of 42 |", sources: []source{
 			{tau + "pairs_output.txt", "10 points or more 21 | 20 |"}, {term + "pairs_output.txt", "10 points or more 13 | 12 |"}, {swe + "pairs_output.txt", "10 points or more 42 | 42 |"},
 		}},
-		{readme: "With about 90 tasks and 4 or 5 runs, agentab finds a difference of 10 points or more almost always, and a difference below 5 points never", sources: []source{
-			{tau + "pairs_output.txt", "below 5 points 26 | 0 |"}, {term + "pairs_output.txt", "below 5 points 4 | 0 |"},
+		{readme: "With about 90 tasks and 4 or 5 runs, agentab found a difference of 10 points or more for almost all of these pairs, and a difference below 5 points for none of them", sources: []source{
+			{tau + "pairs_output.txt", "10 points or more 21 | 20 |"},
+			{term + "pairs_output.txt", "10 points or more 13 | 12 |"},
+			{tau + "pairs_output.txt", "below 5 points 26 | 0 |"},
+			{term + "pairs_output.txt", "below 5 points 4 | 0 |"},
 		}},
 
 		// Reproduce the numbers.
