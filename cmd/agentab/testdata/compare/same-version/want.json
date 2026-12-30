@@ -71,8 +71,7 @@
     "action": "set_margin",
     "smallest_change": 0.640153,
     "change": null,
-    "tasks": null,
-    "runs_factor": null
+    "tasks": null
   },
   "warnings": [
     "the baseline and the candidate have the same version (\"2026-12-01\"). This is a comparison of a version with itself"

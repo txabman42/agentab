@@ -1,6 +1,6 @@
 # ADR 0017: The interface of the compare command
 
-Status: accepted (2026-12-29)
+Status: accepted (2026-12-29). [ADR 0022](0022-the-number-of-runs-goes-out-of-compare.md) removes the field `runs_factor` of `next` and the value `add_tasks_or_runs` of `next.action` (2026-12-30).
 
 ## Context
 
@@ -79,7 +79,7 @@ A number that is nearer to 0 than 0.0000005 reads as `0` or `-0`. So an end of t
 | `tasks` | `used`, `with_a_difference`, `not_used_not_in_candidate`, `not_used_only_in_candidate`, `not_used_no_run_with_a_score` |
 | `quality` | `"one_run"`, `"repeated_runs"`, or `"repeated_runs_and_control"`. It is `"one_run"` unless each version has two runs or more for more than half of the tasks that are used. It is not `"repeated_runs_and_control"` when the baseline has the same file or the same runs as the control or the candidate ([ADR 0021](0021-the-changes-after-the-code-review-of-m3.md)) |
 | `lost_runs_counted` | `null`, or `against_the_candidate` and `for_the_candidate`, each with `difference`, `interval`, and `verdict` |
-| `next` | `null` unless the verdict is `not known`. `action` (ADR 0015), `smallest_change`, `change` (the size that `tasks` and `runs_factor` refer to: the margin), `tasks` (the number of tasks in total), `runs_factor` (the number to multiply the runs for each task by). Each number is `null` when agentab cannot give it |
+| `next` | `null` unless the verdict is `not known`. `action` (one of the four values of [ADR 0022](0022-the-number-of-runs-goes-out-of-compare.md)), `smallest_change`, `change` (the size that `tasks` refers to: the margin), `tasks` (the number of tasks in total). Each number is `null` when agentab cannot give it. The first form of this record also had `runs_factor`, a number to multiply the runs by. agentab gives no number of runs |
 | `warnings` | A list of sentences |
 
 ## Consequences

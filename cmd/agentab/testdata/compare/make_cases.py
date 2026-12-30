@@ -58,7 +58,7 @@ write("not-different", "base.jsonl", passes(t, span(1, 200, 3)))
 write("not-different", "cand.jsonl", passes(t, span(3, 202, 3)))
 
 # not-known and not-known-no-margin: 40 tasks, 2 runs for each version. With a margin
-# of 20 points, more tasks can make the data sufficient. For more runs, it is not sure.
+# of 20 points, more tasks can make the data sufficient.
 t = ids(40)
 for case in ("not-known", "not-known-no-margin"):
     write(case, "base1.jsonl", passes(t, span(1, 20)))
@@ -67,7 +67,7 @@ for case in ("not-known", "not-known-no-margin"):
     write(case, "cand2.jsonl", passes(t, span(3, 24)))
 
 # more-tasks: 40 tasks, 2 runs. The versions differ much from task to task and
-# the runs have almost no noise, so more runs cannot help.
+# the runs have almost no noise.
 write("more-tasks", "base1.jsonl", passes(t, span(1, 20)))
 write("more-tasks", "base2.jsonl", passes(t, span(1, 19) + span(21, 21)))
 write("more-tasks", "cand1.jsonl", passes(t, span(8, 29)))
@@ -75,10 +75,9 @@ write("more-tasks", "cand2.jsonl", passes(t, span(8, 28)))
 
 # more-runs: 100 tasks, 2 runs. 14 tasks pass one run of two of the baseline and the two runs
 # of the candidate. 6 tasks pass the two runs of the baseline and one run of two of the candidate.
-# 80 tasks always pass. So few tasks have a difference, all of the variation can be noise, and
-# more runs can help. Margin 10 points. The number of runs depends on the upper limit of the
-# variance (docs/adr/0015): 1.1 times with no upper limit, 1.7 times with the upper limit for a
-# normal distribution, and 2.5 times with the upper limit that agentab uses.
+# 80 tasks always pass. So few tasks have a difference, and all of the variation can be noise.
+# Margin 10 points. For these data, the calculation that docs/adr/0022 removed gave "these 100
+# tasks with about 2.5 times the runs". The output must give no number of runs.
 t = ids(100, 3)
 always = span(21, 100, 3)
 write("more-runs", "base1.jsonl", passes(t, span(1, 7, 3) + span(15, 20, 3) + always))
@@ -86,8 +85,8 @@ write("more-runs", "base2.jsonl", passes(t, span(8, 14, 3) + span(15, 20, 3) + a
 write("more-runs", "cand1.jsonl", passes(t, span(1, 14, 3) + span(15, 17, 3) + always))
 write("more-runs", "cand2.jsonl", passes(t, span(1, 14, 3) + span(18, 20, 3) + always))
 
-# one-run-task: the case more-runs, but the last task has one run of the baseline. The
-# noise is then not measured on each task, and there is no number of runs. Margin 10 points.
+# one-run-task: the case more-runs, but the last task has one run of the baseline. The line
+# "noise" of the output is then for the tasks with two runs or more. Margin 10 points.
 write("one-run-task", "base1.jsonl", passes(t, span(1, 7, 3) + span(15, 20, 3) + always))
 write("one-run-task", "base2.jsonl", passes(t[:-1], span(8, 14, 3) + span(15, 20, 3) + always[:-1]))
 write("one-run-task", "cand1.jsonl", passes(t, span(1, 14, 3) + span(15, 17, 3) + always))

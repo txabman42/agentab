@@ -71,8 +71,7 @@
     "action": "set_margin",
     "smallest_change": 0.752365,
     "change": null,
-    "tasks": null,
-    "runs_factor": null
+    "tasks": null
   },
   "warnings": []
 }

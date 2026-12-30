@@ -109,8 +109,7 @@
     "action": "give_different_runs",
     "smallest_change": null,
     "change": null,
-    "tasks": null,
-    "runs_factor": null
+    "tasks": null
   },
   "warnings": [
     "old.jsonl is given for the baseline and for the candidate. The two must be different runs"

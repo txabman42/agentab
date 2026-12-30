@@ -483,9 +483,6 @@ func TestNext(t *testing.T) {
 	if math.Abs(r.Next.SmallestChange-0.095218) > 2e-6 || r.Next.Tasks != 329 {
 		t.Errorf("SmallestChange = %.6f, Tasks = %d, want 0.095218 and 329", r.Next.SmallestChange, r.Next.Tasks)
 	}
-	if r.Next.RunsCanHelp {
-		t.Errorf("RunsCanHelp = true with one run for each task: the noise is not measured")
-	}
 	// No margin: there is no size of change that the number of tasks can refer to.
 	r = mustNew(t, version(baseline), version(candidate), nil, Options{})
 	if r.Next == nil || r.Next.Tasks != 0 || math.Abs(r.Next.SmallestChange-0.095218) > 2e-6 {

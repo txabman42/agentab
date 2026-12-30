@@ -99,7 +99,7 @@ Each cell has 10,000 simulated comparisons. A true rate of 5% is then measured w
 | C1, in the 11 cells of the known shape | `better` plus `worse` in not more than 8.0%, with the same count. The limit of 6.0% does not apply to these cells, and they have no second run: a rate above 8.0% in the 10,000 comparisons is a failure ([ADR 0019](adr/0019-the-cost-of-the-method-and-the-known-shape.md)) |
 | C2 | An interval that does not hold the true difference in not more than 6.0%. A comparison with no interval (`not known`) does not count as a miss. |
 | C3 | `not different` in not more than 3.2%, in the cells with a shift of 0.05 or 0.10 |
-| C5 | In the cells with 100 tasks, 4/4 runs, a mean of 0.30 or 0.50, and a shift of 0.05 (4 cells): take the median of the number of tasks that agentab gives as necessary to show a change of the size of the margin. Simulate a shift of 0.05 with that number of tasks. The verdict is `better` in 70% to 90% of the comparisons. In the other 66 cells with 100 tasks and a shift of 0.05, the same procedure finds the change in 70% or more (`make prove` only, [ADR 0018](adr/0018-the-changes-after-the-review-of-m2.md)). The number by which agentab says to multiply the runs has its own test (`TestRunsNecessary`), in 132 shapes. 120 shapes: 4 kinds of task, 40 to 400 tasks, 2 or 4 runs for each task, and a true difference of the size of the margin (0.10, 0.15, or 0.20). 12 shapes of the two kinds that the second review of M3 found, with a margin of 0.03 or 0.05: in 4 shapes most tasks always fail and have one run, and the other tasks have 2 or 4 runs. In 8 shapes a quarter of the tasks has noise, and the other tasks always fail. A number is too small when these tasks, with that number of runs and the true variances, do not find the difference in 80% of the cases. Each number is too small in a shape where no number of runs is sufficient. agentab gives a number that is too small in not more than 3.2% of the comparisons of each shape (the planned rate is 2.5%). In a shape where a number of runs is sufficient, and where agentab gives a number in 200 or more of the 10,000 comparisons, a new comparison with that number of runs finds the difference in 70% or more. `make check` runs 10 of the 132 shapes ([ADR 0015](adr/0015-what-is-missing.md)). |
+| C5 | In the cells with 100 tasks, 4/4 runs, a mean of 0.30 or 0.50, and a shift of 0.05 (4 cells): take the median of the number of tasks that agentab gives as necessary to show a change of the size of the margin. Simulate a shift of 0.05 with that number of tasks. The verdict is `better` in 70% to 90% of the comparisons. In the other 66 cells with 100 tasks and a shift of 0.05, the same procedure finds the change in 70% or more (`make prove` only, [ADR 0018](adr/0018-the-changes-after-the-review-of-m2.md)). agentab gives no number of runs, and a test of the command checks that ([ADR 0022](adr/0022-the-number-of-runs-goes-out-of-compare.md)). |
 | C7 | With a control: `better` plus `worse` in not more than 6.0% |
 | C10 | One version, 50 tasks or more, 2, 4, or 10 runs for each task, all values of the mean, the two types of task (90 cells). Count only the comparisons where the report gives the size. A cell with fewer than 1,000 such comparisons has no limit. In each other cell, a new pair of single runs has a difference larger than the reported size in not more than 7.0% of the comparisons, and a difference smaller than the reported size in not more than 97.0%. In the cells with 100 tasks or more and a mean of 0.30 or 0.50, the report gives the size in each comparison. ([ADR 0007](adr/0007-the-limit-of-claim-c10.md) gives the reason for this text.) |
 | C11 | The cells and the data of C10. Count only the comparisons where the report gives the share "3 points or more". A cell with fewer than 1,000 such comparisons has no limit. The true share of a cell is the share of new pairs of single runs that differ by 3 points or more. The reported share is the mean of the shares in the reports. In each other cell, the reported share is not more than 3.0 points below the true share. In the cells with 100 tasks or more and a mean of 0.30 or 0.50, it is also not more than 3.0 points above the true share. ([ADR 0010](adr/0010-the-test-grid-of-the-comparison.md)) |
@@ -119,7 +119,7 @@ Rules for these tests:
 
 #### Result today
 
-`make prove` runs the 2,277 cells of the comparison, the 132 shapes of the number of runs, the exact calculation of the known shape, and the 90 cells of the noise report. The highest rate of each claim, in 10,000 comparisons for each cell:
+`make prove` runs the 2,277 cells of the comparison, the exact calculation of the known shape, and the 90 cells of the noise report. The highest rate of each claim, in 10,000 comparisons for each cell:
 
 | Claim | Cells | Highest rate | Limit | Result |
 |---|---|---|---|---|
@@ -134,8 +134,6 @@ Rules for these tests:
 | C3 | 700 | 1.77% | 3.2% | holds |
 | C5, the 4 cells of the claim | 4 | `better` in 82.46% to 86.25% | 70% to 90% | holds |
 | C5, the lower limit in all cells with 100 tasks and a shift of 0.05 | 70 | found in 79.38% to 91.03% | 70% or more | holds |
-| C5, the number of runs is too small | 132 shapes | 0.85% | 3.2% | holds |
-| C5, the number of runs finds the change, where a number of runs is sufficient | 32 shapes | found in 91.63% to 100.00% | 70% or more | holds |
 | C7 | 18 | 4.18% | 6.0% | holds |
 | Not too careful: no `not known` by a rule | 80 | 0 | 0 | holds |
 | Not too careful: the cost of the method | 70 | found in 73.1% (the mean) | 70% or more | holds |
@@ -225,7 +223,7 @@ After the release, a report of a wrong verdict is the most valuable type of issu
 
 | Command | What it runs | When |
 |---|---|---|
-| `make check` | Lint, unit tests, a small fixed part of the simulation (52 of the 2,277 cells of the comparison, the 4 cells of C5, 10 of the 132 shapes of the number of runs, the exact rate of the known shape for 20 tasks, and 10 of the 90 cells of C10), golden files, build. About 55 seconds. The test for the cost of the method does not run here. | Before each commit, and in CI |
+| `make check` | Lint, unit tests, a small fixed part of the simulation (52 of the 2,277 cells of the comparison, the 4 cells of C5, the exact rate of the known shape for 20 tasks, and 10 of the 90 cells of C10), golden files, build. About 55 seconds. The test for the cost of the method does not run here. | Before each commit, and in CI |
 | `make prove` | All cells with 10,000 comparisons for each cell. It prints the rates of each cell and the share of `not known`. About 5 minutes. | When the statistics change, and before each release |
 | `sh validation/tau2/reproduce.sh` | The second implementation on the public data (about 3 minutes) | When the statistics change |
 | `sh validation/tau2/noise_check.sh` | The noise report of agentab against the reference numbers on the public data (about 20 seconds, it needs Go) | When the noise report or the input changes |

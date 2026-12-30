@@ -3,7 +3,10 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"maps"
 	"path/filepath"
+	"slices"
+	"strings"
 	"testing"
 )
 
@@ -16,21 +19,14 @@ type compareCase struct {
 	code int      // the expected exit code
 }
 
-// TestCompareReport runs the compare command on the files of each folder in
-// testdata/compare and compares the text, the JSON, and the exit code with the
-// golden files.
-//
-// testdata/compare/make_cases.py has the tables that the input files come from.
-// testdata/compare/check.py calculates the numbers of the files want.json again,
-// from the formulas and with no code of agentab. Run it after each update of a
-// golden file: python3 -I -B check.py
-func TestCompareReport(t *testing.T) {
+// compareReportCases are the golden cases of the compare command that give a report.
+func compareReportCases() []compareCase {
 	two := []string{"--baseline", "base.jsonl", "--candidate", "cand.jsonl"}
 	four := []string{"--baseline", "base1.jsonl", "base2.jsonl", "--candidate", "cand1.jsonl", "cand2.jsonl"}
 	with := func(args []string, more ...string) []string {
 		return append(append([]string{}, args...), more...)
 	}
-	tests := []compareCase{
+	return []compareCase{
 		// One case or more for each verdict.
 		{name: "better", args: four, code: exitOK},
 		{name: "worse", args: two, code: exitWorse},
@@ -78,7 +74,18 @@ func TestCompareReport(t *testing.T) {
 			args: []string{"--baseline", "retry-1.json", "--candidate", "retry-2.json"},
 		},
 	}
-	for _, tt := range tests {
+}
+
+// TestCompareReport runs the compare command on the files of each folder in
+// testdata/compare and compares the text, the JSON, and the exit code with the
+// golden files.
+//
+// testdata/compare/make_cases.py has the tables that the input files come from.
+// testdata/compare/check.py calculates the numbers of the files want.json again,
+// from the formulas and with no code of agentab. Run it after each update of a
+// golden file: python3 -I -B check.py
+func TestCompareReport(t *testing.T) {
+	for _, tt := range compareReportCases() {
 		t.Run(tt.name, func(t *testing.T) {
 			dir := enterCase(t, "compare", tt.name, tt.logs)
 
@@ -99,6 +106,56 @@ func TestCompareReport(t *testing.T) {
 			}
 			golden(t, filepath.Join(dir, "want.json"), stdout.String())
 		})
+	}
+}
+
+// agentab compare gives no number of runs (docs/adr/0022): not in the text output
+// and not in the JSON output. The case more-runs has data for which the removed
+// calculation gave "about 2.5 times the runs".
+func TestCompareGivesNoNumberOfRuns(t *testing.T) {
+	actions := []string{"give_different_runs", "repeat_lost_runs", "set_margin", "add_tasks"}
+	fields := []string{"action", "change", "smallest_change", "tasks"}
+	withTasks := 0
+	for _, tt := range compareReportCases() {
+		t.Run(tt.name, func(t *testing.T) {
+			enterCase(t, "compare", tt.name, tt.logs)
+
+			var stdout, stderr bytes.Buffer
+			run(append([]string{"compare"}, tt.args...), &stdout, &stderr)
+			text := strings.Join(strings.Fields(stdout.String()), " ")
+			if strings.Contains(text, "times the runs") {
+				t.Errorf("the text gives a number of runs:\n%s", stdout.String())
+			}
+			if strings.Contains(text, "To show a change of") {
+				withTasks++
+				if !strings.Contains(text, "tasks with the runs of these files. More runs for each task make only the noise smaller. agentab gives no number of runs.") {
+					t.Errorf("the text gives the number of tasks without the sentence about more runs:\n%s", stdout.String())
+				}
+			}
+
+			stdout.Reset()
+			run(append([]string{"compare", "--format", "json"}, tt.args...), &stdout, &stderr)
+			var got struct {
+				Next map[string]any `json:"next"`
+			}
+			if err := json.Unmarshal(stdout.Bytes(), &got); err != nil {
+				t.Fatalf("the output is not JSON: %v\n%s", err, stdout.String())
+			}
+			if got.Next == nil {
+				return
+			}
+			if keys := slices.Sorted(maps.Keys(got.Next)); !slices.Equal(keys, fields) {
+				t.Errorf("the fields of next are %v, want %v", keys, fields)
+			}
+			if action, _ := got.Next["action"].(string); !slices.Contains(actions, action) {
+				t.Errorf("next.action = %q, want one of %v", got.Next["action"], actions)
+			}
+		})
+	}
+	// The cases with a number of tasks for the margin: more-runs, more-tasks, not-known,
+	// one-run-task, and same-difference.
+	if withTasks != 5 {
+		t.Errorf("%d cases give the number of tasks for the margin, want 5", withTasks)
 	}
 }
 

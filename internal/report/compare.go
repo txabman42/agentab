@@ -270,16 +270,9 @@ func nextLines(r compare.Report) []string {
 	case n.Action == compare.ActionSetMargin:
 		out = append(out, "Set a margin (--margin) to get the number of tasks that is necessary to show a change of that size.")
 	case n.Tasks > tasks:
-		text := fmt.Sprintf("To show a change of %s (the margin): about %d tasks with the runs of these files", points(r.Margin), n.Tasks)
-		switch {
-		case n.RunsCanHelp:
-			text += fmt.Sprintf(", or these %d tasks with about %.1f times the runs for each task.", tasks, n.RunsFactor)
-		case r.Difference.NoiseKnown:
-			text += ". It is not sure that more runs for each task make these tasks sufficient: use more tasks."
-		default:
-			text += "."
-		}
-		out = append(out, text)
+		// The text gives no number of runs, and it does not say if more runs are sufficient (docs/adr/0022).
+		out = append(out, fmt.Sprintf("To show a change of %s (the margin): about %d tasks with the runs of these files. "+
+			"More runs for each task make only the noise smaller. agentab gives no number of runs.", points(r.Margin), n.Tasks))
 	case n.Tasks > 0 && r.Cause != compare.CauseLostRuns:
 		// With lost runs as the cause, the difference in the data can be large and sure.
 		out = append(out, fmt.Sprintf("These tasks can show a change of %s (the margin) in most cases. "+
@@ -397,7 +390,6 @@ type nextJSON struct {
 	SmallestChange *float64 `json:"smallest_change"`
 	Change         *float64 `json:"change"`
 	Tasks          *int     `json:"tasks"`
-	RunsFactor     *float64 `json:"runs_factor"`
 }
 
 // level is the confidence of the interval.
@@ -474,9 +466,6 @@ func CompareJSON(w io.Writer, r compare.Report) error {
 			if r.Margin > 0 && r.Cause != compare.CauseFewTasks {
 				next.Change = number(r.Margin)
 			}
-		}
-		if n.RunsCanHelp {
-			next.RunsFactor = number(n.RunsFactor)
 		}
 		out.Next = &next
 	}

@@ -3,7 +3,8 @@
 This script does not use the code of agentab. It reads the plain input files of
 each case and calculates the comparison again from the formulas of
 docs/adr/0011-the-interval-method.md, docs/adr/0012-the-verdict-rule.md, and
-docs/adr/0015-what-is-missing.md.
+docs/adr/0015-what-is-missing.md. It also checks that the field "next" has no number
+of runs (docs/adr/0022-the-number-of-runs-goes-out-of-compare.md).
 It needs Python 3 and no other package.
 
 Usage, from this folder:  python3 -I -B check.py
@@ -112,12 +113,6 @@ def difference(pairs):
         p = exchange(pairs)
         out["not_confirmed"] = p is not None and p > 0.05
     out["sd"] = math.sqrt(variance(d)) if n > 1 else 0.0
-    out["fourth"] = mean([(x - total / n) ** 4 for x in d])
-    many_a = [variance(a) / len(a) for a, _ in pairs if len(a) > 1]
-    many_b = [variance(b) / len(b) for _, b in pairs if len(b) > 1]
-    out["noise"] = mean(many_a) + mean(many_b) if many_a and many_b else None
-    # The noise is measured on each task when each task has two runs or more in each version.
-    out["noise_each"] = len(many_a) == len(pairs) and len(many_b) == len(pairs)
     return out
 
 
@@ -127,27 +122,9 @@ def added(d, change):
     return e * (1 - e)
 
 
-def upper(d):
-    """The upper limit (97.5%) of the variance of the task differences: the variance multiplied by the
-    degrees of freedom and divided by the 2.5% point of the chi-square distribution, with the formula of
-    Wilson and Hilferty. The degrees of freedom are n - 1, or fewer when few tasks have a difference:
-    2 n / (m4 / variance^2 - (n - 3) / (n - 1)), where m4 is the mean of the fourth powers of the
-    differences minus their mean."""
-    n = d["tasks"]
-    free = n - 1
-    if d["sd"] > 0:
-        free = min(free, 2 * n / (d["fourth"] / d["sd"] ** 4 - (n - 3) / (n - 1)))
-    k = 2 / (9 * free)
-    return d["sd"] ** 2 / (1 - k - Z * math.sqrt(k)) ** 3
-
-
-def shows(d, change, n, noise_factor=None):
-    """If n tasks find a true difference of the size change in 80% of the cases.
-    noise_factor: by how much the number of runs for each task is multiplied. The part between the
-    tasks then comes from the upper limit of the variance."""
+def shows(d, change, n):
+    """If n tasks find a true difference of the size change in 80% of the cases."""
     var = d["sd"] ** 2 + added(d, change)
-    if noise_factor is not None:
-        var = max(upper(d) - d["noise"], 0) + added(d, change) + d["noise"] / noise_factor
     squares = n * var
     return change * n >= Z * math.sqrt(squares + Z * Z) + POWER * math.sqrt(squares)
 
@@ -171,22 +148,6 @@ def tasks_for(d, change):
             n += step
         step //= 2
     return n
-
-
-def runs_for(d, change):
-    """The smallest factor above 1 for the runs with which these tasks show the change. None if there is none."""
-    if not d["noise"] or not d["noise_each"] or change * d["tasks"] <= Z * Z:
-        return None
-    if shows(d, change, d["tasks"], 1.0) or not shows(d, change, d["tasks"], 1e12):
-        return None
-    low, high = 1.0, 1e12
-    for _ in range(200):
-        mid = math.sqrt(low * high)
-        if shows(d, change, d["tasks"], mid):
-            high = mid
-        else:
-            low = mid
-    return high
 
 
 def verdict(d, margin):
@@ -282,14 +243,13 @@ for case, ((base_files, cand_files, control_files), points) in CASES.items():
         n = got["next"]
         smallest = smallest_change(d) if d["different"] > 0 and cause != "few_tasks" else None
         check(case, "next.smallest_change", n["smallest_change"], smallest)
-        tasks = runs = None
+        tasks = None
         if cause == "few_tasks":
             tasks = MIN_TASKS
         elif margin and d["different"] > 0:
             tasks = tasks_for(d, margin)
-            runs = runs_for(d, margin)
         check(case, "next.tasks", n["tasks"], tasks)
-        check(case, "next.runs_factor", n["runs_factor"], runs, 2e-5)
+        check(case, "the fields of next", " ".join(sorted(n)), "action change smallest_change tasks")
     print("%-24s %-13s %+.6f (%+.6f to %+.6f) on %d tasks: the same" % (case, v, d["mean"], d["low"], d["high"], d["tasks"]))
 
 sys.exit(1 if failed else 0)

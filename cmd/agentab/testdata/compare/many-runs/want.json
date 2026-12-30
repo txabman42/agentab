@@ -77,8 +77,7 @@
     "action": "set_margin",
     "smallest_change": 0.275689,
     "change": null,
-    "tasks": null,
-    "runs_factor": null
+    "tasks": null
   },
   "warnings": [
     "the tasks do not have the same number of runs in the baseline (1 to 50) and in the candidate (1 to 50). agentab cannot see a run that is not in a file. Make sure that no run is missing"

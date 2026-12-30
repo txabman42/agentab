@@ -96,8 +96,7 @@
     "action": "give_different_runs",
     "smallest_change": null,
     "change": null,
-    "tasks": null,
-    "runs_factor": null
+    "tasks": null
   },
   "warnings": [
     "the baseline and the candidate have runs that are the same (5 runs with the same identifier of the runner). The two must be different runs",

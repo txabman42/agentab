@@ -71,8 +71,7 @@
     "action": "add_tasks",
     "smallest_change": null,
     "change": null,
-    "tasks": null,
-    "runs_factor": null
+    "tasks": null
   },
   "warnings": [
     "base.jsonl (baseline) and cand.jsonl (candidate) have the same runs with the same results, in the same order. If one file is a copy of the other, this is not a comparison of two versions"

@@ -128,10 +128,8 @@ const (
 	ActionRepeatLostRuns Action = "repeat_lost_runs"
 	// ActionSetMargin: set a margin. Without one, agentab cannot say how many tasks are necessary.
 	ActionSetMargin Action = "set_margin"
-	// ActionTasks: use more tasks. More runs for each task cannot make the data sufficient, or agentab cannot tell.
+	// ActionTasks: use more tasks. agentab gives no number of runs (docs/adr/0022).
 	ActionTasks Action = "add_tasks"
-	// ActionTasksOrRuns: use more tasks, or more runs for each task.
-	ActionTasksOrRuns Action = "add_tasks_or_runs"
 )
 
 // Next says what is missing when the verdict is "not known".
@@ -146,11 +144,6 @@ type Next struct {
 	// in 80% of the cases, with the runs of these files. When the cause is too few
 	// tasks, it is MinTasks. It is 0 when agentab cannot give a number.
 	Tasks int
-	// RunsCanHelp is true when more runs for each task, with the same tasks, can
-	// make the data sufficient for the margin. RunsFactor is then the number to
-	// multiply the runs for each task by.
-	RunsCanHelp bool
-	RunsFactor  float64
 }
 
 // Report is the result of a comparison.
@@ -499,11 +492,6 @@ func next(r Report) *Next {
 		n.SmallestChange = d.SmallestChange()
 		if r.Margin > 0 {
 			n.Tasks = d.TasksFor(r.Margin)
-			n.RunsFactor, n.RunsCanHelp = d.RunsFor(r.Margin)
-			// Fewer runs than now are not an answer to "what is missing".
-			if n.RunsCanHelp && n.RunsFactor <= 1 {
-				n.RunsFactor, n.RunsCanHelp = 0, false
-			}
 		}
 	}
 	switch {
@@ -514,8 +502,6 @@ func next(r Report) *Next {
 		n.Action = ActionRepeatLostRuns
 	case (r.Cause == CauseInterval || r.Cause == CauseNotConfirmed) && r.Margin == 0:
 		n.Action = ActionSetMargin
-	case n.RunsCanHelp:
-		n.Action = ActionTasksOrRuns
 	}
 	return n
 }

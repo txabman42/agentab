@@ -1,6 +1,6 @@
 # Design
 
-Status: the `noise` command, the `compare` command, and the input exist. The decisions for `noise` and the input are in [ADR 0002 to 0009](adr/). The owner accepted them on 2026-12-28. The decisions for `compare` are in [ADR 0010 to 0019](adr/). They were accepted at the gate of the milestone on 2026-12-29, without [ADR 0016](adr/0016-many-candidates.md) (many candidates), which stays a proposal and is not built for the first release. [ADR 0020](adr/0020-the-proof-on-real-data.md) (the proof on real data) was accepted at the gate of its milestone on 2026-12-29. The scope is decided ([ADR 0001](adr/0001-scope-ends-at-the-verdict.md)). Each open point is in [Open questions](#open-questions).
+Status: the `noise` command, the `compare` command, and the input exist. The decisions for `noise` and the input are in [ADR 0002 to 0009](adr/). The owner accepted them on 2026-12-28. The decisions for `compare` are in [ADR 0010 to 0019](adr/). They were accepted at the gate of the milestone on 2026-12-29, without [ADR 0016](adr/0016-many-candidates.md) (many candidates), which stays a proposal and is not built for the first release. [ADR 0022](adr/0022-the-number-of-runs-goes-out-of-compare.md) removes the number of runs from the output of `compare`. [ADR 0020](adr/0020-the-proof-on-real-data.md) (the proof on real data) was accepted at the gate of its milestone on 2026-12-29. The scope is decided ([ADR 0001](adr/0001-scope-ends-at-the-verdict.md)). Each open point is in [Open questions](#open-questions).
 
 The words in this document are defined in [`CONTEXT.md`](../CONTEXT.md).
 
@@ -98,7 +98,7 @@ The method is simple by intent. Each step can be explained in one sentence.
 5. **The interval** is the 95% interval of that mean, with the tasks as the units. Its formula adds tasks that are not real to the data, one half with a difference of +1 and one half with -1, so that few tasks with a difference do not give a narrow interval ([ADR 0011](adr/0011-the-interval-method.md)). It never has zero width, and its centre is nearer to 0 than the difference.
 6. **The noise** comes from the repeated runs: how much the score of the same version changes on the same task.
 7. **The verdict** comes from the interval and the margin (see below). An interval that does not hold 0 must also pass an exact test that exchanges the two versions on each task. This test keeps the planned rate when few tasks carry the difference.
-8. **What is missing.** From the measured variation and the interval formula, calculate how small a change these data can show, and how many tasks and runs are necessary to show a change of the size of the margin. More runs make only the noise smaller. The variation between the tasks is estimated from the tasks of the files, so agentab uses the upper limit of that estimate (97.5%). When more runs are not sure to make the data sufficient with that limit, or when a task has one run in a version, the output says "use more tasks". With no margin, agentab gives no number of tasks ([ADR 0015](adr/0015-what-is-missing.md)).
+8. **What is missing.** From the measured variation and the interval formula, calculate how small a change these data can show, and how many tasks are necessary to show a change of the size of the margin. With no margin, agentab gives no number of tasks ([ADR 0015](adr/0015-what-is-missing.md)). agentab gives no number of runs: more runs make only the noise smaller, and the data of one comparison do not show well if more runs are sufficient ([ADR 0022](adr/0022-the-number-of-runs-goes-out-of-compare.md)).
 
 ### The noise report
 
@@ -139,7 +139,7 @@ Rule 2 comes before the rules 3 to 5. Thus a small difference that is sure, but 
 
 With no margin, rule 2 does not apply, and `not different` is not possible. There is no default margin. The unit of the margin is the point: `--margin 3` is a difference of 0.03 between two mean scores. The margin is a number from 0.1 to 100 with not more than one decimal place.
 
-`not known` is a valid result. It comes with its cause, with the size of change that the data can show, and, when a margin is set, with the number of tasks and runs that are necessary.
+`not known` is a valid result. It comes with its cause, with the size of change that the data can show, and, when a margin is set, with the number of tasks that is necessary.
 
 [ADR 0012](adr/0012-the-verdict-rule.md) has the reasons for the numbers.
 
@@ -183,7 +183,7 @@ Text for a person (see the example in the [README](../README.md)), JSON for a pr
 
 The verdict names are in lower case in all outputs. The JSON output has the same content as the text output. A change of its fields is a breaking change after the first release.
 
-The JSON output is made for a program that acts on it: a CI job, a release step, or an agent that changes prompts in a loop. When the verdict is `not known`, it has a field that says what to do next, as numbers: how many more runs for each task, or how many more tasks.
+The JSON output is made for a program that acts on it: a CI job, a release step, or an agent that changes prompts in a loop. When the verdict is `not known`, it has a field that says what to do next, with the numbers: the smallest change that the data can show, and the number of tasks for the margin.
 
 [ADR 0017](adr/0017-the-interface-of-the-compare-command.md) has the arguments of the `compare` command, the lines of its text output, and the fields of its JSON output.
 

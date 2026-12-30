@@ -25,16 +25,6 @@ type Difference struct {
 	Low, High float64
 	// SD is the standard deviation of the differences of the tasks. It is 0 with one task.
 	SD float64
-	// NoiseVariance is the part of the variance of a task difference that comes from
-	// the variation between runs: the mean, over the tasks, of the variance of the
-	// runs divided by their number, for the two versions together. It is known only
-	// when each version has a task with two runs or more.
-	NoiseVariance float64
-	NoiseKnown    bool
-	// NoiseOnEachTask is true when each task has two runs or more in each version.
-	// If it is false, NoiseVariance is the mean of the tasks with two runs or more
-	// only, and the noise of the other tasks can be far from it.
-	NoiseOnEachTask bool
 	// NotConfirmed is true when the interval does not hold 0, but the exact test that
 	// exchanges the two versions on each task (ExchangeTest) gives a probability
 	// above 0.05. The data are then not sufficient for "better" or "worse".
@@ -43,8 +33,6 @@ type Difference struct {
 	// The sums that the interval uses: the sum of the task differences and the sum
 	// of their squares.
 	sum, squares float64
-	// fourth is the sum of the fourth powers of the task differences minus their mean.
-	fourth float64
 }
 
 // addedWeight is the weight of the tasks that the interval adds to the data.
@@ -82,15 +70,9 @@ func NewDifference(pairs []Pair) Difference {
 		return Difference{}
 	}
 	out := Difference{Tasks: len(pairs)}
-	var (
-		sumBase, sumCand     float64
-		noiseBase, noiseCand float64
-		manyBase, manyCand   int // the tasks with two runs or more
-	)
-	differences := make([]float64, len(pairs))
-	for i, p := range pairs {
+	var sumBase, sumCand float64
+	for _, p := range pairs {
 		d := taskDifference(p)
-		differences[i] = d
 		sumBase += Mean(p.Baseline)
 		sumCand += Mean(p.Candidate)
 		if d != 0 {
@@ -98,14 +80,6 @@ func NewDifference(pairs []Pair) Difference {
 		}
 		out.sum += d
 		out.squares += d * d
-		if k := len(p.Baseline); k > 1 {
-			noiseBase += Variance(p.Baseline) / float64(k)
-			manyBase++
-		}
-		if k := len(p.Candidate); k > 1 {
-			noiseCand += Variance(p.Candidate) / float64(k)
-			manyCand++
-		}
 	}
 	out.BaselineMean = sumBase / n
 	out.CandidateMean = sumCand / n
@@ -114,15 +88,6 @@ func NewDifference(pairs []Pair) Difference {
 		// The sum of the squares of (d - mean) is the sum of the squares minus n x mean^2.
 		// A small negative result can come from rounding when all differences are equal.
 		out.SD = math.Sqrt(max(out.squares-n*out.Mean*out.Mean, 0) / (n - 1))
-	}
-	for _, d := range differences {
-		d -= out.Mean
-		out.fourth += d * d * d * d
-	}
-	if manyBase > 0 && manyCand > 0 {
-		out.NoiseKnown = true
-		out.NoiseOnEachTask = manyBase == len(pairs) && manyCand == len(pairs)
-		out.NoiseVariance = noiseBase/float64(manyBase) + noiseCand/float64(manyCand)
 	}
 	out.Low, out.High = interval(out.sum, out.squares, out.Tasks, addedWeight)
 	if out.Low > 0 || out.High < 0 {
@@ -277,67 +242,6 @@ func (d Difference) TasksFor(change float64) int {
 		}
 	}
 	return int(high)
-}
-
-// RunsFor returns by how much the number of runs for each task must be multiplied,
-// with the same tasks, so that a comparison finds a true difference of the size
-// change in 80% of the cases or more. More runs make only the noise between runs
-// smaller. ok is false when the noise is not measured on each task, or when the
-// variation between the tasks alone can be too large: more runs cannot make the
-// data sufficient then. change is above 0 and not above 1.
-func (d Difference) RunsFor(change float64) (factor float64, ok bool) {
-	// The calculation takes NoiseVariance as the noise of all tasks. With one run
-	// for some tasks it is the noise of the other tasks only. When these are the
-	// tasks with much noise, all variation looks like noise, and the number of runs
-	// is much too small.
-	if !d.NoiseOnEachTask || d.NoiseVariance <= 0 {
-		return 0, false
-	}
-	// The largest sum of squares s^2 with which the change is found (see shows):
-	// z x root(s^2 + weight) + z80 x s = total, where total is change x n. In s:
-	// (z^2 - z80^2) s^2 + 2 x total x z80 x s + z^2 x weight - total^2 = 0.
-	total := change * float64(d.Tasks)
-	if total <= z975*math.Sqrt(addedWeight) {
-		return 0, false
-	}
-	a := z975*z975 - z80*z80
-	s := (-total*z80 + math.Sqrt(total*total*z80*z80+a*(total*total-z975*z975*addedWeight))) / a
-	target := s * s / float64(d.Tasks)
-	// The variation between the tasks is the variance of the task differences minus
-	// the noise. The variance comes from these tasks only, so it can be too small by
-	// chance, and the number of runs is then too small. The calculation uses the
-	// upper limit of the variance: the true variance is above it in about 2.5% of
-	// the cases. The limit is SD^2 x f / c, where c is the 2.5% point of the
-	// chi-square distribution with f degrees of freedom. The formula of Wilson and
-	// Hilferty gives c / f as the third power of 1 - k - z x root(k), with
-	// k = 2 / (9 f).
-	//
-	// For differences with a normal distribution, f is n - 1. When few tasks have a
-	// difference, the variance changes more between two comparisons than that. The
-	// variance of a sample variance is (m4 / SD^4 - (n - 3) / (n - 1)) x SD^4 / n,
-	// where m4 is the mean of the fourth powers of the differences minus their mean.
-	// The chi-square distribution gives 2 x SD^4 / f. So f is 2n divided by the
-	// first factor, and not above n - 1. For all data it is above 2, so the power
-	// is above 0. Rounding can make it smaller when all differences are almost equal.
-	// total is above 3.84 here, so there are 4 tasks or more.
-	n := float64(d.Tasks)
-	free := n - 1
-	if d.SD > 0 {
-		spread := d.fourth/(n*d.SD*d.SD*d.SD*d.SD) - (n-3)/(n-1)
-		if spread > 2*n/(n-1) {
-			free = max(2*n/spread, 2)
-		}
-	}
-	k := 2 / (9 * free)
-	c := 1 - k - z975*math.Sqrt(k)
-	upper := d.SD * d.SD / (c * c * c)
-	// The variance that the change can add is between the tasks (see varianceWith),
-	// so more runs do not make it smaller.
-	between := max(upper-d.NoiseVariance, 0) + d.varianceWith(change) - d.SD*d.SD
-	if between >= target {
-		return 0, false
-	}
-	return d.NoiseVariance / (target - between), true
 }
 
 // Inside reports if the interval is so far inside the range from -margin to

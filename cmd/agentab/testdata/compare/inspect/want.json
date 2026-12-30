@@ -71,8 +71,7 @@
     "action": "add_tasks",
     "smallest_change": null,
     "change": null,
-    "tasks": 10,
-    "runs_factor": null
+    "tasks": 10
   },
   "warnings": []
 }

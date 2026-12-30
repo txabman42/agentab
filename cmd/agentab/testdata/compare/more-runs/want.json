@@ -88,11 +88,10 @@
   "quality": "repeated_runs",
   "lost_runs_counted": null,
   "next": {
-    "action": "add_tasks_or_runs",
+    "action": "add_tasks",
     "smallest_change": 0.102434,
     "change": 0.1,
-    "tasks": 103,
-    "runs_factor": 2.471239
+    "tasks": 103
   },
   "warnings": []
 }

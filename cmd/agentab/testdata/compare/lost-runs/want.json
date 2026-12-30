@@ -110,8 +110,7 @@
     "action": "repeat_lost_runs",
     "smallest_change": 0.382375,
     "change": null,
-    "tasks": null,
-    "runs_factor": null
+    "tasks": null
   },
   "warnings": [
     "the baseline has 0.0% lost runs and the candidate has 20.0%. When one version loses more runs, the versions can fail in different ways, and the difference can be wrong"
