@@ -1,6 +1,6 @@
 # ADR 0020: The proof on real data: all versions, three data sets, one command
 
-Status: proposed
+Status: accepted (2026-12-29)
 
 ## Context
 

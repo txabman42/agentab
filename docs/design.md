@@ -1,6 +1,6 @@
 # Design
 
-Status: the `noise` command, the `compare` command, and the input exist. The decisions for `noise` and the input are in [ADR 0002 to 0009](adr/). The owner accepted them on 2026-12-28. The decisions for `compare` are in [ADR 0010 to 0019](adr/). They were accepted at the gate of the milestone on 2026-12-29, without [ADR 0016](adr/0016-many-candidates.md) (many candidates), which stays a proposal and is not built for the first release. [ADR 0020](adr/0020-the-proof-on-real-data.md) (the proof on real data) is a proposal. The scope is decided ([ADR 0001](adr/0001-scope-ends-at-the-verdict.md)). Each open point is in [Open questions](#open-questions).
+Status: the `noise` command, the `compare` command, and the input exist. The decisions for `noise` and the input are in [ADR 0002 to 0009](adr/). The owner accepted them on 2026-12-28. The decisions for `compare` are in [ADR 0010 to 0019](adr/). They were accepted at the gate of the milestone on 2026-12-29, without [ADR 0016](adr/0016-many-candidates.md) (many candidates), which stays a proposal and is not built for the first release. [ADR 0020](adr/0020-the-proof-on-real-data.md) (the proof on real data) was accepted at the gate of its milestone on 2026-12-29. The scope is decided ([ADR 0001](adr/0001-scope-ends-at-the-verdict.md)). Each open point is in [Open questions](#open-questions).
 
 The words in this document are defined in [`CONTEXT.md`](../CONTEXT.md).
 
