@@ -4,7 +4,7 @@ A job that compares two versions of an agent and passes or fails from the verdic
 
 | File | Purpose |
 |---|---|
-| [`compare.sh`](compare.sh) | The file to copy. It runs `agentab compare` on two folders of result files and uses the exit code. It needs a POSIX shell and no other tool. |
+| [`compare.sh`](compare.sh) | The file to copy. It runs `agentab compare` on two folders of result files and uses the exit code. It needs a POSIX shell and the common tools `ls`, `mktemp`, `cat`, `sed`, and `rm`. |
 | [`github-actions.yml`](github-actions.yml) | A job for GitHub Actions that installs agentab and runs `compare.sh`. It did not run on GitHub: agentab has no release yet. |
 | [`test.sh`](test.sh) | The test of `compare.sh` with the real binary. `make check` runs it. |
 

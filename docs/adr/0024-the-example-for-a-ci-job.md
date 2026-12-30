@@ -12,7 +12,7 @@ The exit code of `agentab compare` is its answer to a program ([ADR 0017](0017-t
 
 ## Decision
 
-1. **The example is one POSIX shell script,** `examples/ci/compare.sh`. It needs no tool other than agentab. It takes two folders of result files and an optional margin.
+1. **The example is one POSIX shell script,** `examples/ci/compare.sh`. It needs agentab and the common tools `ls`, `mktemp`, `cat`, `sed`, and `rm`. It takes two folders of result files and an optional margin.
 2. **The exit code of the script is the exit code of agentab:** 0 passes, 1 (`worse`) fails, 2 (`not known`) fails, 3 (error) fails.
 3. **`not known` fails the job, and the team can change that.** `not known` means that the data are not sufficient. It does not mean that the candidate is as good as the baseline. So the default must not let a candidate pass with no verdict. With `NOT_KNOWN=pass`, the job passes and prints that it has no verdict. The script points to the line "missing" of the report, which says which data are necessary.
 4. **The script reads the exit code and the verdict line of the text report.** When the two do not agree, the script gives exit code 3. This catches a program that stops with exit code 2 and no report, a command that is not found, and a signal.
