@@ -94,4 +94,22 @@ The review of M3 examined the extent of the known shape (findings R4-01 and R4-0
 
 Each number is from 100,000 comparisons (25,000 in the last line). The numbers are from two seeds of the reviewer, and from one more seed of the builder for 100 and 200 runs. All are below the limit of 8.0%.
 
-**A question that stays open for the owner.** A cell with 25 tasks, and cells with scores of 0 and 1 and 200 runs or more, are not in the grid. To add them changes the grid, so it is a decision of the owner.
+**A question that stays open for the owner.** A cell with 25 tasks, and cells with scores of 0 and 1 and 200 runs or more, are not in the grid. To add them changes the grid, so it is a decision of the owner. (The owner decided: see the next part.)
+
+## After the gate of the proof on real data (2026-12-30)
+
+The owner decided at that gate (2026-12-29) that the grid gets three cells more of the known shape, each with the limit of 8.0% in 10,000 comparisons. The limit, the method, and the 11 cells did not change.
+
+| Cell | Tasks | `q` | Runs for each task (baseline/candidate) | Score | Rate in the cell |
+|---|---|---|---|---|---|
+| 2277 | 25 | 0.476 | 1/1 | between 0 and 1, no noise | 6.68% |
+| 2278 | 15 | 0.455 | 200/200 | pass and fail | 6.17% |
+| 2279 | 24 | 0.450 | 200/200 | pass and fail | 5.73% |
+
+- **25 tasks** is the number of tasks with the second highest exact rate. `q` = 0.476 gives that rate, 6.96% (`TestKnownShapeExact`). The cell gives 6.68%. The difference is 1.1 standard errors of a rate of 6.96% in 10,000 comparisons.
+- **The two cells with 200 runs** have the two numbers of tasks for which the review measured a rate above 6.0% with 200 runs, in the two seeds of the review (the table above: 6.16% and 6.11% for 15 tasks, 6.21% and 6.04% for 24 tasks, each from 100,000 comparisons). For 20 and 36 tasks the review measured 5.75% to 5.88%. The numbers of tasks were written in the report of the milestone before the first run of the cells. Each cell has the `q` of the cell of the grid with the same number of tasks. A task that breaks passes all runs of the baseline and fails all runs of the candidate. Each other task fails all runs of the baseline and passes each run of the candidate with a probability of `q / (1 - q)`.
+- The cell with 24 tasks and 200 runs gives 5.73%. That is below the two numbers of the review, by 1.3 and 2.0 standard errors of a rate of 6.1% in 10,000 comparisons. One cell with 10,000 comparisons does not show more than this.
+- **The cells are at the end of the grid,** so the index and the seed of each earlier cell are the same as before. The seed constant did not change.
+- **The grid of the comparison has 2,280 cells,** and 14 of them are the known shape. Their rates are 5.73% to 7.61%.
+- **`make check` did not get a new cell.** Its small set has the same two cells of the known shape: 15 and 20 tasks with one run.
+- **What is still not a test of the repository:** the rates with 500 runs or more for each task, and with a much different number of runs for the two versions (the table above, up to 6.70%).

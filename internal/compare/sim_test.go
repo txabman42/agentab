@@ -184,7 +184,8 @@ func gridCells() []cell {
 	for _, n := range []int{22, 24, 31, 36, 43, 50, 66, 93, 137, 204} {
 		add(cell{set: "review", tasks: n, runsA: 1, runsB: 1, kind: "full", differ: "swapped", continuous: true})
 	}
-	// The known shape above the limit (docs/adr/0019): 11 cells, with their own limit.
+	// The known shape above the limit (docs/adr/0019): 14 cells, with their own limit.
+	// The first 11 cells:
 	// A share q of the tasks goes from 1 to 0, and each other task goes from 0 to
 	// q / (1 - q), with one run and no noise. q is the mean score of the baseline. Each
 	// number of tasks has the q with the highest rate by the exact calculation of the
@@ -194,6 +195,22 @@ func gridCells() []cell {
 		q     float64
 	}{{15, 0.455}, {19, 0.435}, {20, 0.470}, {24, 0.450}, {29, 0.460}, {36, 0.470}, {43, 0.475}, {50, 0.435}, {66, 0.420}, {93, 0.455}, {137, 0.470}} {
 		add(cell{set: "known", tasks: shape.tasks, runsA: 1, runsB: 1, mean: shape.q, kind: "two", differ: "twosizes", continuous: true})
+	}
+	// Three more cells of the known shape, with the same limit (docs/adr/0019, "After
+	// the gate of the proof on real data"). They are after all other cells, so that no
+	// earlier seed changes.
+	// 25 tasks, the number of tasks with the second highest exact rate.
+	add(cell{set: "known", tasks: 25, runsA: 1, runsB: 1, mean: 0.476, kind: "two", differ: "twosizes", continuous: true})
+	// Scores of pass and fail with 200 runs for each task: the pass rate of a task is then
+	// a score with almost no noise, and the shape applies again. A task that breaks
+	// passes all runs of the baseline and fails all runs of the candidate. Each other
+	// task fails all runs of the baseline and passes each run of the candidate with a
+	// probability of q / (1 - q).
+	for _, shape := range []struct {
+		tasks int
+		q     float64
+	}{{15, 0.455}, {24, 0.450}} {
+		add(cell{set: "known", tasks: shape.tasks, runsA: 200, runsB: 200, mean: shape.q, kind: "two", differ: "twosizes"})
 	}
 	return out
 }
@@ -486,7 +503,7 @@ func TestGrid(t *testing.T) {
 	for _, c := range all {
 		counts[c.set]++
 	}
-	want := map[string]int{"null": 700, "shifted": 1050, "uneven": 70, "lost": 240, "continuous": 120, "control": 18, "review": 68, "known": 11}
+	want := map[string]int{"null": 700, "shifted": 1050, "uneven": 70, "lost": 240, "continuous": 120, "control": 18, "review": 68, "known": 14}
 	for set, n := range want {
 		if counts[set] != n {
 			t.Fatalf("the set %s has %d cells, want %d", set, counts[set], n)
@@ -499,12 +516,12 @@ func TestGrid(t *testing.T) {
 		// tasks (swapped, mixed, 4 runs, a mean of 0.50). These 5 cells find a method that
 		// counts each run as a unit. Also 21 cells of the review of M2: those with 40
 		// tasks or fewer, and those with 100 tasks where 2 tasks break on average. And
-		// 2 cells of the known shape above the limit: 15 and 20 tasks.
+		// 2 cells of the known shape above the limit: 15 and 20 tasks with one run.
 		cells = nil
 		for _, c := range all {
 			unit := c.differ == "swapped" && c.kind == "mixed" && c.runsA == 4 && c.runsB == 4 && c.mean == 0.50 && c.set == "null"
 			review := c.set == "review" && (c.tasks <= 40 || c.tasks == 100 && c.lambda == 2)
-			known := c.set == "known" && (c.tasks == 15 || c.tasks == 20)
+			known := c.set == "known" && c.runsA == 1 && (c.tasks == 15 || c.tasks == 20)
 			if c.index%100 == 0 || c.index == 2180 || unit || review || known {
 				cells = append(cells, c)
 			}
@@ -717,7 +734,7 @@ func knownRate(n int, q float64) float64 {
 	return rate
 }
 
-// C1 in the known shape for each number of tasks, not only for the 11 cells of the
+// C1 in the known shape for each number of tasks, not only for the cells of the
 // grid: the highest exact rate over the share q of the tasks that break, from 0.250
 // to 0.499 in steps of 0.001. The limit is the limit of the known shape. The test
 // also prints which numbers of tasks are above the limit of the other shapes.
