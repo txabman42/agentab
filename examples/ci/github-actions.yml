@@ -1,0 +1,37 @@
+# An example of a job for GitHub Actions. Copy it to the folder .github/workflows/ of
+# your repository, copy compare.sh to the root folder, and change the marked lines.
+#
+# The job compares the result files of the candidate with the result files of the
+# baseline. Your eval makes the files before the step "Compare". agentab does not run
+# the agent, and it does not score a run.
+#
+# This file did not run on GitHub: agentab has no release yet. The logic is in
+# compare.sh, and examples/ci/test.sh tests that script with the real binary.
+name: compare-agent-versions
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+      # Change VERSION to a released version of agentab.
+      - name: Install agentab
+        run: go install github.com/txabman42/agentab/cmd/agentab@VERSION
+      # Change this step. Run your eval for the baseline and for the candidate on the
+      # same tasks, and write the result files to results/baseline and results/candidate.
+      - name: Run the eval
+        run: echo "Run your eval here."
+      # The exit code of compare.sh is the result of the job. 0 passes. 1 (worse),
+      # 2 (not known: the data are not sufficient), and 3 (error) fail.
+      # The last argument is the margin in points.
+      - name: Compare
+        run: sh compare.sh results/baseline results/candidate 3

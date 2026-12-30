@@ -28,5 +28,9 @@ prove: ## Run all cells of the simulation tests and print the rates of each cell
 validate: ## Run all checks on real data and compare the outputs with the recorded outputs. The first run needs the network.
 	sh validation/validate.sh
 
+.PHONY: example
+example: build ## Test the example for a CI job with the binary.
+	sh examples/ci/test.sh
+
 .PHONY: check
-check: lint test build ## Run all gates. This must pass before each commit. CI runs the same gates.
+check: lint test build example ## Run all gates. This must pass before each commit. CI runs the same gates.

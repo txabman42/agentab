@@ -20,7 +20,7 @@ Read these files before you change something:
 
 | Command | Purpose |
 |---|---|
-| `make check` | All gates: lint, tests, build. It must pass before each commit. CI runs the same gates. |
+| `make check` | All gates: lint, tests, build, and the test of the example for a CI job. It must pass before each commit. CI runs the same gates. |
 | `make test` | Tests with the race detector. |
 | `make lint` | Linters and format check. |
 | `make fmt` | Format the code. |
@@ -41,6 +41,7 @@ internal/noise/     The noise report of one version: which tasks are used, what 
 internal/compare/   The comparison: pairing, quality, verdict.
 internal/report/    Output: text and JSON.
 validation/         The second implementation and the public data checks. No Go code.
+examples/ci/        An example for a CI job, with its test. No Go code.
 docs/               Design, test method, decisions.
 ```
 
