@@ -9,6 +9,7 @@ package agentab
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 	"regexp"
 	"slices"
 	"strconv"
@@ -307,6 +308,9 @@ func readmeNumbers() []number {
 			}
 			return fmt.Sprintf("| agentab | in %.1f%% to %.1f%% of the comparisons |", low, high)
 		}},
+
+		// The way to the result files.
+		{text: "Inspect AI 0.3.298", sources: []source{{"internal/input/testdata/inspect/Dockerfile", `pip install "inspect-ai==0.3.298"`}}},
 
 		// Install and run.
 		{text: "Go 1.25 or later", sources: []source{{"go.mod", "go 1.25"}}},
@@ -710,5 +714,32 @@ func TestReadmeBadges(t *testing.T) {
 	}
 	if badges == 0 {
 		t.Error("README.md has no badge")
+	}
+}
+
+var examplePath = regexp.MustCompile(`examples/[^ \\]+`)
+
+// A command in a page that names files of examples/ names files that exist. The
+// quick start of the README starts with such a command, and examples/quickstart/test.sh
+// runs it and compares the report with a recorded report.
+func TestReadmeExampleFiles(t *testing.T) {
+	inReadme := 0
+	for _, page := range pages {
+		blocks, _ := pageBlocks(t, page)
+		for _, b := range blocks {
+			for i, line := range b.lines {
+				for _, pattern := range examplePath.FindAllString(line, -1) {
+					if page == "README.md" {
+						inReadme++
+					}
+					if files, err := filepath.Glob(pattern); err != nil || len(files) == 0 {
+						t.Errorf("%s, line %d: no file agrees with %q", page, b.line+i, pattern)
+					}
+				}
+			}
+		}
+	}
+	if inReadme == 0 {
+		t.Error("README.md has no command that uses the files of examples/")
 	}
 }

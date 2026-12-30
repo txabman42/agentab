@@ -100,8 +100,27 @@ Without Go: each [release](https://github.com/txabman42/agentab/releases) has a 
 
 ## Quick start
 
+**Try it first.** The repository has the result files of a small example eval. Its agent is a toy, and its results are invented:
+
+```sh
+git clone https://github.com/txabman42/agentab
+cd agentab
+agentab compare --baseline examples/quickstart/results/baseline/*.jsonl \
+                --candidate examples/quickstart/results/candidate/*.jsonl
+```
+
+**Then use your own eval:**
+
 1. Run your eval with the baseline and with the candidate on the same tasks, two times or more for each version.
-2. Write the results as files, one file for each execution of the eval. A file has one line for each run (one task, done one time), and each line is a JSON object with a `task` and a `score` from 0 to 1:
+2. Get one result file for each execution of the eval:
+
+   | You have | Do this |
+   |---|---|
+   | [Inspect AI](https://inspect.aisi.org.uk/) | Add `--epochs` and `--log-format json` to `inspect eval`. agentab reads the logs. |
+   | Your own eval loop | Copy the loop of [`examples/quickstart/eval.py`](examples/quickstart/eval.py). It writes the files. |
+   | A different runner | Convert its results to the plain format below. |
+
+   The plain format has one line for each run (one task, done one time): a JSON object with a `task` and a `score` from 0 to 1, or with `"lost": true` for a run that gave no result.
 
    ```json
    {"task": "refund-017", "score": 1}
@@ -109,12 +128,13 @@ Without Go: each [release](https://github.com/txabman42/agentab/releases) has a 
    {"task": "refund-019", "lost": true}
    ```
 
-   Write `"lost": true` for a run that gave no result. agentab also reads the JSON log of [Inspect AI](https://inspect.aisi.org.uk/). [The input](docs/guide.md#the-input) has the rules.
 3. Compare:
 
    ```sh
    agentab compare --baseline base/*.jsonl --candidate cand/*.jsonl
    ```
+
+[Get the result files](docs/guide.md#get-the-result-files) has the commands of each way.
 
 Each verdict has an exit code, so a script or a CI job can use it. `--format json` gives the report as JSON.
 

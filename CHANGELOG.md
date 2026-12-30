@@ -18,6 +18,7 @@ The first release.
 - `agentab --version`.
 - Binaries for Linux and macOS (amd64 and arm64), with SHA-256 checksums. There is no binary for Windows.
 - An example for a CI job, in [`examples/ci/`](examples/ci/).
+- An example eval that makes result files, with its result files, in [`examples/quickstart/`](examples/quickstart/).
 
 ### Known limits
 

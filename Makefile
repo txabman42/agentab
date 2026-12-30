@@ -29,8 +29,9 @@ validate: ## Run all checks on real data and compare the outputs with the record
 	sh validation/validate.sh
 
 .PHONY: example
-example: build ## Test the example for a CI job with the binary.
+example: build ## Test the two examples with the binary.
 	sh examples/ci/test.sh
+	sh examples/quickstart/test.sh
 
 .PHONY: check
 check: lint test build example ## Run all gates. This must pass before each commit. CI runs the same gates.

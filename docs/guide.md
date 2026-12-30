@@ -21,9 +21,56 @@ Without Go: each [release](https://github.com/txabman42/agentab/releases) has an
 
 `agentab --version` prints the version, and `agentab help` prints the commands and the options. There is no binary for Windows, and agentab is not tested on Windows.
 
+## Get the result files
+
+agentab does not run your agent, and it does not score a run. Your eval does that, and agentab reads the result files. It needs three things from your eval ([the root problem](design.md#the-root-problem) says why):
+
+- **The same tasks for the two versions.** Each task has an identifier that does not change. Use the same environment and the same scorer for the two versions.
+- **A score for each run:** a `score` from 0 to 1, where a higher score is better.
+- **Two executions of the eval or more for each version.** With one execution for each version, agentab cannot measure the noise, and the interval is wide.
+
+### Try it with the example
+
+[`examples/quickstart/`](../examples/quickstart/) has a small eval of a toy agent and its result files. The results are invented. In the folder of the repository:
+
+```sh
+agentab compare --baseline examples/quickstart/results/baseline/*.jsonl \
+                --candidate examples/quickstart/results/candidate/*.jsonl
+```
+
+The eval makes the files again, in a folder that you name:
+
+```sh
+python3 examples/quickstart/eval.py FOLDER
+```
+
+### With Inspect AI
+
+Run the eval one time for each version, with repeated runs and a JSON log:
+
+```sh
+inspect eval refund.py --model BASELINE_MODEL  --epochs 4 --log-format json --log-dir logs/baseline
+inspect eval refund.py --model CANDIDATE_MODEL --epochs 4 --log-format json --log-dir logs/candidate
+agentab compare --baseline logs/baseline/*.json --candidate logs/candidate/*.json
+```
+
+`--epochs` is the number of runs for each task. The two commands are the two versions: change the model, or the prompt and the tools of the eval, and keep the tasks and the scorer. You need no file of your own. We ran these options with Inspect AI 0.3.298. [The input](#the-input) has the rules for a log.
+
+### With your own eval loop
+
+Copy the loop of [`examples/quickstart/eval.py`](../examples/quickstart/eval.py), and replace its three marked parts: the tasks, the call of your agent, and your scorer. The loop does these things, which your code must also do if you write it again:
+
+- It writes one file for each execution of the eval, in one folder for each version.
+- It writes a line for each run. A wrong answer, or an agent that stops with no answer, is a run with the lowest score. Only a fault outside the agent (for example a timeout of an API) is a lost run, and it gets a line with `"lost": true`.
+- It changes nothing but the version between the baseline and the candidate.
+
+### With a different runner
+
+Convert its results to the plain format: one line for each run. [The input](#the-input) has the rules. A reader for one more runner is possible: open an issue with a result file of the real runner.
+
 ## Compare two versions
 
-1. Run your eval with the baseline and with the candidate on the same tasks. Run each version two times or more: with one run for each version the comparison is valid, but the interval is wide and agentab cannot measure the noise. agentab does not run the agent, and it does not score a run.
+1. Run your eval with the baseline and with the candidate on the same tasks ([get the result files](#get-the-result-files)). Run each version two times or more: with one run for each version the comparison is valid, but the interval is wide and agentab cannot measure the noise. agentab does not run the agent, and it does not score a run.
 2. Write the results as files, one file for each execution of the eval. A file has one JSON object for each run, one for each line:
 
    ```json

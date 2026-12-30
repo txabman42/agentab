@@ -16,11 +16,11 @@ agentab reads results and gives a verdict. It does not run agents, score runs, s
 
 ## Build and test
 
-You need Go 1.25 or later and [golangci-lint](https://golangci-lint.run/) version 2.
+You need Go 1.25 or later and [golangci-lint](https://golangci-lint.run/) version 2. `make check` also needs `python3`, with no package, for the test of an example.
 
 | Command | Purpose | Time |
 |---|---|---|
-| `make check` | All gates: lint, tests, build, and the test of the CI example. CI runs the same gates | about 1 minute |
+| `make check` | All gates: lint, tests, build, and the tests of the two examples. CI runs the same gates | about 1 minute |
 | `make prove` | All shapes of the simulation, and a comparison of its summary with the recorded output | about 5 minutes |
 | `make validate` | All checks on the public results of three benchmarks. The first run downloads the results | about 45 minutes |
 

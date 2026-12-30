@@ -16,7 +16,7 @@ A sound answer needs three things at the same time:
 2. **A true score for each run.** A check that a machine can do, or a label from a person.
 3. **Sufficient data.** Sufficient tasks and runs for the size of the change.
 
-agentab does not make these three things. It does the step that comes after them:
+agentab does not make these three things. [The guide](guide.md#get-the-result-files) says how a team gets them from a runner or from a small eval loop, and [`examples/quickstart/`](../examples/quickstart/) has such a loop. agentab does the step that comes after them:
 
 - It checks the fair comparison as far as the data show it, and it states what it could not check.
 - It takes the scores as given.

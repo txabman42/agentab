@@ -20,7 +20,7 @@ Read these files before you change something:
 
 | Command | Purpose |
 |---|---|
-| `make check` | All gates: lint, tests, build, and the test of the example for a CI job. It must pass before each commit. CI runs the same gates. |
+| `make check` | All gates: lint, tests, build, and the tests of the two examples. It must pass before each commit. CI runs the same gates. It needs `python3` for the example that makes result files. |
 | `make test` | Tests with the race detector. |
 | `make lint` | Linters and format check. |
 | `make fmt` | Format the code. |
@@ -45,6 +45,7 @@ internal/report/    Output: text and JSON.
 validation/         The second implementation, the public data checks, and the recorded outputs. No Go code.
 readme_test.go      The test of the README and of its three pages in docs/ against the recorded outputs.
 examples/ci/        An example for a CI job, with its test. No Go code.
+examples/quickstart/ An example eval that makes result files, with its files and its test. No Go code.
 scripts/            The release script and its test. No Go code.
 docs/               The guide, the limits, the evidence, the design, the test method, the decisions.
 ```
