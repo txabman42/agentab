@@ -53,7 +53,7 @@ There are four verdicts:
 | `not different` | 0 | Any difference is smaller than your margin. Possible only when you set a margin. |
 | `not known` | 2 | The data cannot tell. agentab gives the cause, and what is missing. |
 
-An error (a wrong option, or input that is not a comparison) gives exit code 3 and no report.
+An error gives exit code 3 and no report: a wrong option, input that is not a comparison, or an error of the program. A fault that the Go runtime cannot catch (for example, no memory left) ends the program with exit code 2 and no report. A program that must be sure reads the verdict from the JSON output and not only the exit code ([ADR 0023](docs/adr/0023-an-error-of-the-program.md)).
 
 **The margin** is the smallest difference that is important to you, in points: `--margin 3` is 3 points. It is a number from 0.1 to 100. There is no default. With a margin, a `not known` says how many tasks are necessary. This is the real output for a second pair, where the versions are almost the same:
 

@@ -29,7 +29,7 @@ agentab compare --baseline FILE... --candidate FILE... [--control FILE...] [--ma
 | 0 | `better` or `not different` |
 | 1 | `worse` |
 | 2 | `not known` |
-| 3 | Error: wrong usage (a wrong option, a missing option, a wrong value) or input that is not a comparison ([ADR 0014](0014-the-checks-between-the-sides.md)) |
+| 3 | Error: wrong usage (a wrong option, a missing option, a wrong value), input that is not a comparison ([ADR 0014](0014-the-checks-between-the-sides.md)), or an error of the program ([ADR 0023](0023-an-error-of-the-program.md)) |
 
 For an error, the standard output is empty and the standard error output has the message. For the codes 0, 1, and 2, the report is on the standard output and the standard error output is empty.
 

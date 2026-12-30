@@ -186,6 +186,8 @@ The data are downloaded, not stored in the repository. These tests do not run in
 
 The text output, the JSON output, and the exit code for a fixed set of inputs are stored as files. A change of the output shows in the diff of the pull request, and a person must approve it.
 
+An error of the program gives exit code 3, and not 2, which is the code of `not known`. `TestAnErrorOfTheProgramGivesExitCode3` gives each command an output that has a fault in each write ([ADR 0023](adr/0023-an-error-of-the-program.md)).
+
 ### 5. Tests that must be able to fail
 
 A test that cannot fail is not evidence. For each change of the statistics, the reviewer breaks a copy of the code on purpose and checks that a test fails. The measured numbers of this table are recorded in [`validation/checks/changes_output.txt`](../validation/checks/changes_output.txt), with the code of each change.

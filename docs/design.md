@@ -179,7 +179,7 @@ Text for a person (see the example in the [README](../README.md)), JSON for a pr
 | 0 | `better` or `not different` |
 | 1 | `worse` |
 | 2 | `not known` |
-| 3 | Error: wrong usage (a wrong option included) or input that cannot be read |
+| 3 | Error: wrong usage (a wrong option included), input that cannot be read, or an error of the program ([ADR 0023](adr/0023-an-error-of-the-program.md)) |
 
 The verdict names are in lower case in all outputs. The JSON output has the same content as the text output. A change of its fields is a breaking change after the first release.
 

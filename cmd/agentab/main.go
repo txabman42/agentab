@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"runtime/debug"
 	"strconv"
 	"strings"
 
@@ -55,13 +56,29 @@ const noiseUsage = "Usage: agentab noise FILE... [--format text|json]\n"
 
 const compareUsage = "Usage: agentab compare --baseline FILE... --candidate FILE... [--control FILE...] [--margin POINTS] [--format text|json]\n"
 
+// programError is the message for an error of the program: the fault, and the
+// place in the code where it occurred.
+const programError = `agentab: an error of the program: %v
+This is a fault of agentab. It is not a fault of your input. There is no report and no verdict.
+Please report it at https://github.com/txabman42/agentab/issues with the command and the text below.
+
+%s`
+
 func main() {
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
 }
 
 // run executes the command and returns the exit code.
 // It does not call os.Exit, so tests can call it.
-func run(args []string, stdout, stderr io.Writer) int {
+func run(args []string, stdout, stderr io.Writer) (code int) {
+	// Without this, Go ends the program with exit code 2 after an error of the
+	// program, and 2 is the code of "not known" (docs/adr/0023-an-error-of-the-program.md).
+	defer func() {
+		if fault := recover(); fault != nil {
+			_, _ = fmt.Fprintf(stderr, programError, fault, debug.Stack())
+			code = exitError
+		}
+	}()
 	if len(args) > 0 && args[0] == "noise" {
 		return runNoise(args[1:], stdout, stderr)
 	}
