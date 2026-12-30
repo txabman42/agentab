@@ -43,9 +43,9 @@ agentab was built in steps, and the records name them. These words are not about
 | [0018](0018-the-changes-after-the-review-of-m2.md) | The changes after the review of M2 (accepted) |
 | [0019](0019-the-cost-of-the-method-and-the-known-shape.md) | The cost of the method in place of the floor, and the known shape above the limit (accepted) |
 | [0020](0020-the-proof-on-real-data.md) | The proof on real data: all versions, three data sets, one command (accepted) |
-| [0021](0021-the-changes-after-the-code-review-of-m3.md) | The changes after the code review of M3 |
+| [0021](0021-the-changes-after-the-code-review-of-m3.md) | The changes after the code review of M3 (accepted) |
 | [0022](0022-the-number-of-runs-goes-out-of-compare.md) | The number of runs goes out of `compare` (accepted) |
 | [0023](0023-an-error-of-the-program.md) | An error of the program gives exit code 3 (accepted) |
-| [0024](0024-the-example-for-a-ci-job.md) | The example for a CI job |
-| [0025](0025-the-readme-is-tested.md) | The README is tested against recorded outputs |
+| [0024](0024-the-example-for-a-ci-job.md) | The example for a CI job (accepted) |
+| [0025](0025-the-readme-is-tested.md) | The README is tested against recorded outputs (accepted) |
 | [0026](0026-the-release.md) | The release is a script and a draft (accepted) |
