@@ -11,6 +11,7 @@ with very many runs, which these data do not have. The interval and the verdict 
 In part 2, the invariant check has 1,000 comparisons for each line, not 5,000.
 Part 3 is the grid of the simulation (TestGrid with AGENTAB_PROVE=1) with the narrower interval, on a copy
 of commit 3d344aa: the full grid, which was stopped by hand before its end, and two sets of 70 cells.
+Part 4 is part 1 again, on a copy of commit c24f312, recorded on 2026-12-30.
 
 The changes, all in internal/stats/difference.go:
 
@@ -197,3 +198,38 @@ selects these cells. Each cell has the seed of its place in the full grid.
   C2 is above the limit also in the second run: 66 cells, 6.33% to 9.98% of 100000 comparisons (limit 5.5%)
   C3 is above the limit also in the second run: 1 cells, 3.28% to 3.28% of 100000 comparisons (limit 2.9%)
   The highest rate of not different in the first run (10000 comparisons): 3.50% (limit 3.2%)
+
+Part 4: the tests of make check again, after the number of runs went out of the comparison
+
+`go test -count=1 ./...` on a copy of commit c24f312, one change for each copy. Between part 1 and this part,
+the tests TestRunsFor, TestRunsForWhenFewTasksHaveADifference, and TestRunsNecessary went out with the
+function that they tested (docs/adr/0022), and the grid got three cells of the known shape. Each of the
+four changes still fails tests.
+
+runs: each pair of runs is a unit. 18 tests fail, in 3 packages:
+  TestCompareReport TestCompareGivesNoNumberOfRuns TestCompareOptions TestPairing
+  TestOneTaskWithManyRuns TestLostRuns TestQuality TestNextWhenAllTasksHaveTheSameDifference TestGrid
+  TestTasksNecessary TestIntervalWithAWeightOf2AgreesWithEvalstats TestIntervalByHand
+  TestExchangeTestWithOneTaskThatHasManyRuns TestExchangeTestWithACommonStepThatIsTooSmall
+  TestNewDifference TestOneTaskWithManyRunsDoesNotDominate TestSmallestChangeAndTasksFor
+  TestARoundingErrorIsNotADifference
+
+narrow: a narrower interval, with the multiplier 1.645. 13 tests fail, in 3 packages:
+  TestCompareReport TestCompareGivesNoNumberOfRuns TestCompareOptions TestVerdict TestGrid
+  TestIntervalWithAWeightOf2AgreesWithEvalstats TestIntervalByHand
+  TestExchangeTestMustConfirmTheInterval TestExchangeTestMustConfirmTheIntervalForScoresThatAreNot0Or1
+  TestExchangeTestWithOneTaskThatHasManyRuns TestExchangeTestWithACommonStepThatIsTooSmall
+  TestNewDifference TestInsideMargin
+
+nopairing: no pairing by task. 16 tests fail, in 3 packages:
+  TestCompareReport TestCompareGivesNoNumberOfRuns TestCompareOptions TestControl TestGrid
+  TestTasksNecessary TestIntervalWithAWeightOf2AgreesWithEvalstats TestIntervalByHand
+  TestExchangeTestMustConfirmTheInterval TestExchangeTestMustConfirmTheIntervalForScoresThatAreNot0Or1
+  TestExchangeTestWithOneTaskThatHasManyRuns TestExchangeTestWithACommonStepThatIsTooSmall
+  TestNewDifference TestIntervalIsSymmetric TestSmallestChangeAndTasksFor
+  TestARoundingErrorIsNotADifference
+
+noexact: no exact test. 7 tests fail, in 3 packages:
+  TestCompareReport TestVerdict TestGrid TestExchangeTestMustConfirmTheInterval
+  TestExchangeTestMustConfirmTheIntervalForScoresThatAreNot0Or1
+  TestExchangeTestWithOneTaskThatHasManyRuns TestExchangeTestWithACommonStepThatIsTooSmall
