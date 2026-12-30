@@ -40,4 +40,4 @@ A review found one such input: a task with about two million runs stopped the co
 ## Consequences
 
 - The address of the project is now in the code. It comes from the module path. If the path of the release is different, the address changes with it.
-- The message shows names of functions and files of agentab. A build with `-trimpath` shows no folder of the machine that made the build.
+- The message shows names of functions and files of agentab. It gives each file without its folder. The reason: the message asks the user to post the text, and a build without `-trimpath` (a build with `go install`, for example) has the folders of the machine of the user in each path. The line before a file has the package and the function, so the place can still be found.

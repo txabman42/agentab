@@ -65,6 +65,20 @@ Please report it at https://github.com/txabman42/agentab/issues with the command
 
 %s`
 
+// place returns a stack with the name of each file and without its folder. A build
+// without -trimpath (go install, for example) has the folders of the machine of the
+// user in the stack, and the message asks the user to post the text. The line before
+// a file has the package and the function, so the place can still be found.
+func place(stack []byte) string {
+	lines := strings.Split(string(stack), "\n")
+	for i, line := range lines {
+		if file, ok := strings.CutPrefix(line, "\t"); ok {
+			lines[i] = "\t" + file[strings.LastIndexAny(file, `/\`)+1:]
+		}
+	}
+	return strings.Join(lines, "\n")
+}
+
 func main() {
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
 }
@@ -78,7 +92,7 @@ func run(args []string, stdout, stderr io.Writer) (code int) {
 		if fault := recover(); fault != nil {
 			// The text of a fault can have text from a file in it, so it is made
 			// printable. The stack has no text from a file.
-			_, _ = fmt.Fprintf(stderr, programError, report.Printable(fmt.Sprint(fault)), debug.Stack())
+			_, _ = fmt.Fprintf(stderr, programError, report.Printable(fmt.Sprint(fault)), place(debug.Stack()))
 			code = exitError
 		}
 	}()

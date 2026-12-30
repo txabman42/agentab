@@ -110,6 +110,61 @@ func TestAnErrorOfTheProgramIsPrintable(t *testing.T) {
 	}
 }
 
+// The message for an error of the program asks the user to post its text. A build
+// without -trimpath (go install, for example) has the folders of the machine of the
+// user in the stack, so the message gives each file without its folder.
+func TestAnErrorOfTheProgramShowsNoFolder(t *testing.T) {
+	var stderr bytes.Buffer
+	if code := run([]string{"version"}, brokenWriter{}, &stderr); code != exitError {
+		t.Errorf("exit code = %d, want %d", code, exitError)
+	}
+	for _, line := range strings.Split(stderr.String(), "\n") {
+		if strings.HasPrefix(line, "\t") && strings.ContainsAny(line, `/\`) {
+			t.Errorf("the line %q has a folder", line)
+		}
+	}
+	// The name of the file and the line stay, so that the place can be found.
+	if want := "\tmain_test.go:"; !strings.Contains(stderr.String(), want) {
+		t.Errorf("stderr = %q, want it to contain %q", stderr.String(), want)
+	}
+}
+
+func TestPlace(t *testing.T) {
+	tests := []struct {
+		name  string
+		stack string
+		want  string
+	}{
+		{
+			name:  "a file in the module cache of a user",
+			stack: "main.run.func1()\n\t/Users/someone/go/pkg/mod/github.com/txabman42/agentab@v0.1.0/cmd/agentab/main.go:81 +0x64\n",
+			want:  "main.run.func1()\n\tmain.go:81 +0x64\n",
+		},
+		{
+			name:  "a file of a build with -trimpath",
+			stack: "runtime/debug.Stack()\n\truntime/debug/stack.go:26 +0x64\n",
+			want:  "runtime/debug.Stack()\n\tstack.go:26 +0x64\n",
+		},
+		{
+			name:  "a file on Windows",
+			stack: "main.run.func1()\n\tC:\\Users\\someone\\agentab\\cmd\\agentab\\main.go:81 +0x64\n",
+			want:  "main.run.func1()\n\tmain.go:81 +0x64\n",
+		},
+		{
+			name:  "lines that are not files do not change",
+			stack: "goroutine 1 [running]:\ngithub.com/txabman42/agentab/internal/compare.Compare(...)\ncreated by testing.(*T).Run in goroutine 1\n",
+			want:  "goroutine 1 [running]:\ngithub.com/txabman42/agentab/internal/compare.Compare(...)\ncreated by testing.(*T).Run in goroutine 1\n",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := place([]byte(tt.stack)); got != tt.want {
+				t.Errorf("place(%q) = %q, want %q", tt.stack, got, tt.want)
+			}
+		})
+	}
+}
+
 // An error of the program must not look like a verdict. Without a recover, Go ends the
 // program with exit code 2 after a panic, and 2 is the code of "not known"
 // (docs/adr/0023-an-error-of-the-program.md).
