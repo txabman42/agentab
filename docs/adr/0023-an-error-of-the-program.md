@@ -37,6 +37,8 @@ A review found one such input: a task with about two million runs stopped the co
 
 `TestAnErrorOfTheProgramGivesExitCode3` in `cmd/agentab`: the test gives the command an output that has a fault in each write. For `compare` (text and JSON), `noise`, and `version`, the exit code is 3, and the standard error output has the fault, the sentence that it is not a fault of the input, the address for the report, and the place in the code. Before the change, the fault ended the test program.
 
+`TestAnErrorOfTheProgramIsPrintable`: a fault whose text has an escape character gives a message with no control character. `TestAnErrorOfTheProgramShowsNoFolder` and `TestPlace`: the message gives each file without its folder, for a file of the module cache of a user, a file of a build with `-trimpath`, and a file on Windows.
+
 ## Consequences
 
 - The address of the project is now in the code. It comes from the module path. If the path of the release is different, the address changes with it.
