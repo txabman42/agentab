@@ -25,7 +25,7 @@ The data are not in this repository. `fetch.sh` downloads the small result index
 | `compare_check_output.txt` | The recorded output of `compare_check.py`. |
 | `prepare.py`, `checks.sh` | Convert all 17 versions, and run the checks of `checks/` on all versions and on all pairs of versions that ran in the same conditions. |
 | `prepare_output.txt`, `noise_output.txt`, `pairs_output.txt`, `invariant_output.txt`, `cells_output.txt` | The recorded outputs of `checks.sh`. |
-| `readme.sh`, `readme_output.txt` | Run the three commands that the README shows, and compare what they print with the recorded output. The test `readme_test.go` compares the README with this recorded output. |
+| `readme.sh`, `readme_output.txt` | Run the three commands that the README and `docs/guide.md` show, and compare what they print with the recorded output. The test `readme_test.go` compares these pages with this recorded output. |
 | `other_tools_output.txt` | The intervals of two other tools for three pairs. No script of this repository makes it ([Two other tools on the reference pairs](#two-other-tools-on-the-reference-pairs)). |
 
 Run it:
@@ -98,7 +98,7 @@ It runs the three scripts above and `tau2/readme.sh`, and then `checks.sh` of ea
 | File | Purpose |
 |---|---|
 | `prove.sh` | Runs all cells of the simulation tests (`make prove`), prints the rates of each cell, and compares the summary lines with the recorded output. It fails when a test fails, and when the summary is different. It needs Go only. About 5 minutes. |
-| `summary_output.txt` | The recorded summary: the number of cells, the range of the rate of `better` or `worse` for each set of cells with no difference on average, the rates by the number of tasks, the cost of the method, and the exact rates of the known shape. The numbers of the simulation in the README come from this file. |
+| `summary_output.txt` | The recorded summary: the number of cells, the range of the rate of `better` or `worse` for each set of cells with no difference on average, the rates by the number of tasks, the cost of the method, and the exact rates of the known shape. The numbers of the simulation in the README and its pages come from this file. |
 
 The simulation uses fixed seeds, so the summary is the same on each run. A summary that is different after a change of the statistics is a result: read it, and record it on purpose.
 

@@ -21,4 +21,4 @@ The first release.
 
 ### Known limits
 
-The [limits](README.md#limits) in the README are part of this release. The most important: agentab is more careful than its planned rate of false alarms, one known shape of data is above that rate, and the evidence from real results is for scores of pass and fail.
+The limits in [`docs/limits.md`](docs/limits.md) are part of this release. The most important: agentab is more careful than its planned rate of false alarms, one known shape of data is above that rate, and the evidence from real results is for scores of pass and fail.

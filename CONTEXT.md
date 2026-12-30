@@ -41,4 +41,4 @@ Use these words in the code, the tests, the documents, and the output. Use one w
 | adapter, parser, importer | reader |
 | eval tool, harness, framework | runner |
 
-Two exceptions. The README explains the baseline as "the version that you have now", the candidate as "the new version", and the runner as "your eval tool", one time each, for a first reader. The scripts in `validation/` use the words of the data source (submission for version, trial for run).
+Two exceptions. The README explains the baseline as "the version that you have now", the candidate as "the new version", and the runner as "your eval tool", for a first reader. The scripts in `validation/` use the words of the data source (submission for version, trial for run).

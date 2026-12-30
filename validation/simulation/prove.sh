@@ -3,8 +3,8 @@
 # summary lines of the tests with the recorded output in this folder.
 # Usage: sh validation/simulation/prove.sh   (or: make prove)
 # The tests use fixed seeds, so each run gives the same lines. A summary line starts with
-# "summary:" in the output of a test. The numbers of the simulation in the README come from
-# summary_output.txt, and the test of the README (readme_test.go) compares the two.
+# "summary:" in the output of a test. The numbers of the simulation in the README and its
+# pages come from summary_output.txt, and the test of the README (readme_test.go) compares them.
 # It needs go, and no other package. It takes about 5 minutes.
 set -u
 here="$(cd "$(dirname "$0")" && pwd)"

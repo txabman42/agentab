@@ -1,10 +1,10 @@
 #!/bin/sh
-# The outputs of agentab that the README shows, on the public tau2-bench results.
+# The outputs of agentab that the README and docs/guide.md show, on the public tau2-bench results.
 # Usage: sh validation/tau2/readme.sh
 # It downloads the data files that are not in the data folder, builds agentab, converts
-# three result indexes to plain files (to_plain.py), runs the three commands of the README,
+# three result indexes to plain files (to_plain.py), runs the three commands of these pages,
 # and compares the output with the recorded output in this folder (readme_output.txt).
-# The test of the README (readme_test.go, in make check) compares the README with that file.
+# The test of the README (readme_test.go, in make check) compares the pages with that file.
 # It needs go, python3, and curl, and no other package. It takes some seconds.
 set -eu
 here="$(cd "$(dirname "$0")" && pwd)"

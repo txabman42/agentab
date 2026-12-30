@@ -592,7 +592,7 @@ func TestGrid(t *testing.T) {
 
 // gridSummary prints the numbers of the grid that the documents give. Each line starts
 // with "summary:". validation/simulation/prove.sh compares these lines with the recorded
-// output, and the test of the README compares the README with that output.
+// output, and the test of the README compares the README and its pages with that output.
 func gridSummary(t *testing.T, cells []cell, results []rates) {
 	t.Helper()
 	t.Logf("summary: the grid has %d cells, each with %d comparisons", len(cells), comparisons)

@@ -1,6 +1,6 @@
 # ADR 0025: The README is tested against recorded outputs
 
-Status: accepted (2026-12-30). The owner of the project accepted it at the gate of the milestone that made the release material.
+Status: accepted (2026-12-30). The owner of the project accepted it at the gate of the milestone that made the release material. [ADR 0027](0027-the-readme-is-short.md) makes the README short and applies the check of this record to the README and to three pages of `docs/`.
 
 ## Context
 

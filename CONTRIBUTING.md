@@ -36,7 +36,7 @@ Run `make check` before each commit. Run `make prove` when you change the statis
 - **A test file for a reader comes from the real runner,** with the script and the runner version that made it.
 - **The Go standard library only.** A new dependency needs a decision record that gives the reason.
 - **A change of the method, the interface, or the scope needs a decision record** in [`docs/adr/`](docs/adr/).
-- **The README says only what the tool does today.** Each output and each number of the README has a recorded output as its source, and `readme_test.go` fails when they do not agree. If you change an output, make the recorded output again with its script, and say why in the commit message.
+- **The README says only what the tool does today, and it is short.** The details are in [`docs/guide.md`](docs/guide.md), [`docs/limits.md`](docs/limits.md), and [`docs/evidence.md`](docs/evidence.md). Each output and each number of these four pages has a recorded output or a line of the code as its source, and `readme_test.go` fails when they do not agree. If you change an output, make the recorded output again with its script, and say why in the commit message.
 - **Use the words of [`CONTEXT.md`](CONTEXT.md)** in code, tests, documents, and output. Use short sentences and plain words.
 
 ## Commits and pull requests

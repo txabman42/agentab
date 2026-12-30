@@ -2,6 +2,8 @@
 
 Each file in this folder is one decision about the method, the interface, or the scope of agentab: the context, the decision, the reasons, and the consequences. A record is not changed after it is accepted, except for a note that names a later record. So a record can describe a method that a later record changed. [`docs/design.md`](../design.md) has the method as it is today.
 
+Where a record from before 2026-12-30 says "the README", the text can now be in [`docs/guide.md`](../guide.md), [`docs/limits.md`](../limits.md), or [`docs/evidence.md`](../evidence.md) ([ADR 0027](0027-the-readme-is-short.md)).
+
 ## Status
 
 - **accepted:** the decision is in the code and in the documents.
@@ -49,3 +51,4 @@ agentab was built in steps, and the records name them. These words are not about
 | [0024](0024-the-example-for-a-ci-job.md) | The example for a CI job (accepted) |
 | [0025](0025-the-readme-is-tested.md) | The README is tested against recorded outputs (accepted) |
 | [0026](0026-the-release.md) | The release is a script and a draft (accepted) |
+| [0027](0027-the-readme-is-short.md) | The README is short, and three pages have its details (accepted for the short README, the rest is proposed) |

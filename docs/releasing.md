@@ -24,7 +24,7 @@ Do these steps on a clean copy of the commit that gets the tag.
 3. **`make prove`** passes (about 5 minutes). It runs all cells of the simulation and compares the summary with the recorded output.
 4. **`make validate`** passes (about 45 minutes, and the first run downloads the public results). It runs all checks on real data and compares each output with its recorded output.
 5. **`CHANGELOG.md`** has the version with its date, and each change that a user can see.
-6. **The README** says what the tool does at this commit. A person reads it: the test of the README finds a number that changed, and it does not find a sentence that is wrong.
+6. **The README and its three pages** (`docs/guide.md`, `docs/limits.md`, `docs/evidence.md`) say what the tool does at this commit. A person reads them: the test of these pages finds a number that changed, and it does not find a sentence that is wrong.
 
 CI does not run `make prove` and `make validate`. The reasons: they take 5 and 45 minutes, and `make validate` downloads data from three public sources that the project does not control. So these two commands are the work of a person, and steps 3 and 4 are not optional. A release with a recorded output that is out of date has a README that the tests did not check against the binary.
 
@@ -53,7 +53,7 @@ The workflow did not run before the first release. To see it run before `v0.1.0`
 2. Download the archive for your system and `checksums.txt`, and check them: `sha256sum --check --ignore-missing checksums.txt` (on macOS: `shasum -a 256 --check --ignore-missing checksums.txt`).
 3. Run the binary: `agentab --version` must print `agentab v0.1.0`.
 4. `go install github.com/txabman42/agentab/cmd/agentab@v0.1.0` in a new folder, and `agentab --version`. The module is public from the push of the tag, so this check is possible before the draft is published.
-5. For the first release, on a Mac: download the macOS archive with a browser, unpack it, and start the binary. The binaries have no signature of a developer, so macOS can refuse the binary. The README tells a user what to do then. Check that its sentence is correct.
+5. For the first release, on a Mac: download the macOS archive with a browser, unpack it, and start the binary. The binaries have no signature of a developer, so macOS can refuse the binary. The install part of [`docs/guide.md`](guide.md#install) tells a user what to do then. Check that its sentence is correct.
 6. Optional: make the archives on your machine with `sh scripts/release.sh v0.1.0` in a clean copy of the tag. With the same version of Go, the binary in each archive is the same as the binary of the draft, byte for byte. The archives are not the same, because an archive has the time of its files. Do not upload an archive that you made on your machine: it has the name of your account as the owner of each file. The archives of a release come from the workflow.
 
 Then publish the draft.
