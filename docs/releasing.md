@@ -60,7 +60,10 @@ Then publish the draft.
 
 ## After the release
 
-After the first release only: run the example workflow of [`examples/ci/`](../examples/ci/) one time in a repository. It did not run on GitHub before the first release.
+After the first release only:
+
+- Run the example workflow of [`examples/ci/`](../examples/ci/) one time in a repository. It did not run on GitHub before the first release.
+- Read the start of the README on GitHub. The four badges must show the result of the CI on `main`, the Go version, the version of the release, and the license. A badge shows nothing before the repository is public, and the badge of the release shows a version only after the draft is published.
 
 ## A version number
 

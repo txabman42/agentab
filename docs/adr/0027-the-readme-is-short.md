@@ -1,6 +1,6 @@
 # ADR 0027: The README is short, and three pages have its details
 
-Status: accepted (2026-12-30) for the short README. The owner of the project asked for it after the gate of the milestone that made the release material. The names of the three pages, the content of the README, and the extension of the test are how the builder did it. They are proposals until the owner accepts them.
+Status: accepted (2026-12-30) for the short README. The owner of the project asked for it after the gate of the milestone that made the release material. The owner then asked for badges at the start, and for a text that says more clearly why a reader needs the tool, when to use it, and why to trust it more than other ways to compare. The names of the three pages, the content of the README, and the extension of the test are how the builder did it. They are proposals until the owner accepts them.
 
 ## Context
 
@@ -12,7 +12,9 @@ One fact sets the design. [ADR 0025](0025-the-readme-is-tested.md) tests each ou
 
 ## Decision
 
-1. **The README is short.** It has about half of the words. Its parts, in this order: what agentab is, one real output, why you need it, how to install it, a quick start, the verdicts with their exit codes, a table of what more it does, the most important limits, why you can trust a verdict, the answers to five common questions, and a table of the documents.
+1. **The README is short.** It has about half of the words. Its parts, in this order: four badges, what agentab is, one real output, why you need it, when to use it and when not, why you can trust it, how to install it, a quick start with the verdicts and their exit codes, the most important limits, the answers to two common questions, and a table of the documents.
+   - **Why you can trust it** has a table of three methods on the same eight comparisons of public results with no difference on average: each pair of runs as a unit, the task as the unit with a simple interval, and agentab. The numbers come from two recorded outputs of the reference check, and the test reads that the two outputs have the same eight comparisons. The eight cases are small and are an easy kind of case for the method, and the README says so: it gives the highest rate of agentab for one pair in all public results next to them. It also says that the false alarms of other tools were not measured.
+   - **The four badges** are the CI workflow, the Go version of `go.mod`, the latest release, and the license. There is no badge of the Go reference, because agentab has no package that a different program can import. An outside service draws each badge. A test checks that each badge names the module of `go.mod`, a workflow that exists, or a file that exists. No test can see what a badge shows, and a badge shows nothing before the repository is public.
 2. **Three pages have the details.**
    - [`docs/guide.md`](../guide.md): each command and each option, the input formats, what agentab does with the data, and what it does not do.
    - [`docs/limits.md`](../limits.md): all limits, with their numbers.

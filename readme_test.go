@@ -262,12 +262,50 @@ func readmeNumbers() []number {
 			return percentRange("on about 90 tasks: the pass rates differ by 3 points or more | in %s to %s of the comparisons |", low, high)
 		}},
 		{text: "the score moves by 3 points", sources: []source{{"internal/stats/noise.go", "0.03"}}},
-		{text: "With about 90 tasks, one run against one run shows a difference of that size in about half of the cases", derive: func(t *testing.T) string {
-			// "About half" is true when 50% is between the lowest and the highest share.
-			if low, high := span(t, ">=3", noise[0], noise[2]); low > 50 || high < 50 {
-				t.Errorf("the share is %v%% to %v%%, and the README says about half", low, high)
+
+		// Why you can trust it: three methods on the same eight comparisons.
+		{text: "in not more than 5% of the comparisons (the planned rate)", sources: []source{{"docs/design.md", "gives `better` or `worse` in about 5% of the cases. This is the planned false alarm rate."}}},
+		{text: "Each method did 5,000 comparisons of each case", sources: []source{
+			{tau + "unit_check.py", "COMPARISONS = 5000"},
+			{tau + "compare_check_output.txt", "5000 comparisons in each line"},
+		}},
+		{text: "The highest rate for one pair is 5.3%, with 500 tasks", derive: func(t *testing.T) string {
+			rate, tasks, name := highestRealRate(t, tau+"invariant_output.txt", swe+"invariant_output.txt", term+"invariant_output.txt")
+			if !strings.Contains(name, " and ") {
+				t.Errorf("the highest rate is for %q, and the README says that it is for one pair", name)
 			}
-			return "With about 90 tasks, one run against one run shows a difference of that size in about half of the cases"
+			return fmt.Sprintf("The highest rate for one pair is %.1f%%, with %d tasks", rate, tasks)
+		}},
+		{text: "where the mean difference is 0 by construction", sources: []source{
+			{tau + "unit_check_output.txt", "(the mean difference is 0 by construction)"},
+			{tau + "compare_check_output.txt", "the mean difference is 0 by construction"},
+		}},
+		{text: "| Each pair of runs counts as a new task | in 4.5% to 18.9% of the comparisons |", derive: func(t *testing.T) string {
+			low, high, _ := percentSpan(t, tau+"unit_check_output.txt", "run pair as unit", 1)
+			return fmt.Sprintf("| Each pair of runs counts as a new task | in %.1f%% to %.1f%% of the comparisons |", low, high)
+		}},
+		{text: "| One difference for each task, with a simple interval | in 4.3% to 6.5% of the comparisons |", derive: func(t *testing.T) string {
+			low, high, _ := percentSpan(t, tau+"compare_check_output.txt", "Part 3.", 1)
+			return fmt.Sprintf("| One difference for each task, with a simple interval | in %.1f%% to %.1f%% of the comparisons |", low, high)
+		}},
+		{text: "| agentab | in 0.6% to 3.4% of the comparisons |", derive: func(t *testing.T) string {
+			// The README says that the three methods ran on the same eight comparisons:
+			// four versions against themselves, and four real pairs, exchanged.
+			_, _, unit := percentSpan(t, tau+"unit_check_output.txt", "run pair as unit", 1)
+			low, high, names := percentSpan(t, tau+"compare_check_output.txt", "Part 3.", 0)
+			itself, exchanged := 0, 0
+			for _, name := range names {
+				switch {
+				case strings.HasSuffix(name, "against itself"):
+					itself++
+				case strings.HasSuffix(name, ", exchanged"):
+					exchanged++
+				}
+			}
+			if !slices.Equal(unit, names) || itself != 4 || exchanged != 4 {
+				t.Errorf("the comparisons of the two recorded outputs are %q and %q, and the README says that they are the same eight", unit, names)
+			}
+			return fmt.Sprintf("| agentab | in %.1f%% to %.1f%% of the comparisons |", low, high)
 		}},
 
 		// Install and run.
@@ -337,7 +375,27 @@ func readmeNumbers() []number {
 		}},
 
 		// Why you can trust a verdict.
-		{text: "A simulation with 2,280 shapes of data tests it", sources: []source{{sim, "the grid has 2280 cells, each with 10000 comparisons"}}},
+		{text: "A simulation with 2,280 shapes of data", sources: []source{{sim, "the grid has 2280 cells, each with 10000 comparisons"}}},
+		{text: "More than half of the shapes have no difference on average", derive: func(t *testing.T) string {
+			data, err := os.ReadFile(sim)
+			if err != nil {
+				t.Fatal(err)
+			}
+			count := func(pattern string) int {
+				m := regexp.MustCompile(pattern).FindStringSubmatch(string(data))
+				if m == nil {
+					t.Fatalf("%s: no line agrees with %q", sim, pattern)
+				}
+				n, _ := strconv.Atoi(m[1])
+				return n
+			}
+			all := count(`the grid has (\d+) cells`)
+			none := count(`all sets but the known shape: (\d+) cells`) + count(`the set known: (\d+) cells`)
+			if 2*none <= all {
+				t.Errorf("%d of %d cells have no difference on average, and the README says more than half", none, all)
+			}
+			return "More than half of the shapes have no difference on average"
+		}},
 		{text: "the rate is not more than 4.93%", sources: []source{
 			{sim, "no difference on average, all sets but the known shape: 1216 cells, better or worse with no margin in not more than 4.93%"},
 		}},
@@ -423,6 +481,80 @@ func span(t *testing.T, column string, files ...string) (low, high float64) {
 		}
 	}
 	return low, high
+}
+
+// percentSpan returns the lowest and the highest percentage of one column of a
+// recorded table, and the name of each row. It reads the lines after the first line
+// that has the text after. A row is a line that ends with a number of tasks and two
+// percentages: column 0 is the first percentage, and column 1 is the second.
+func percentSpan(t *testing.T, file, after string, column int) (low, high float64, names []string) {
+	t.Helper()
+	data, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	low, high = 1e9, -1e9
+	started := false
+	for _, line := range strings.Split(string(data), "\n") {
+		if !started {
+			started = strings.Contains(line, after)
+			continue
+		}
+		fields := strings.Fields(line)
+		n := len(fields)
+		if n < 4 || !strings.HasSuffix(fields[n-1], "%") || !strings.HasSuffix(fields[n-2], "%") {
+			continue
+		}
+		value, err := strconv.ParseFloat(strings.TrimSuffix(fields[n-2+column], "%"), 64)
+		if _, errTasks := strconv.Atoi(fields[n-3]); err != nil || errTasks != nil {
+			continue
+		}
+		low, high = min(low, value), max(high, value)
+		names = append(names, strings.Join(fields[:n-3], " "))
+	}
+	if len(names) == 0 {
+		t.Fatalf("%s: no row after the line with %q", file, after)
+	}
+	return low, high, names
+}
+
+// highestRealRate reads the invariant on real results of each data set. It returns
+// the highest rate of agentab in one line (the column "before", which the limit is
+// for), with the number of tasks and the name of that line.
+func highestRealRate(t *testing.T, files ...string) (rate float64, tasks int, name string) {
+	t.Helper()
+	for _, file := range files {
+		data, err := os.ReadFile(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		lines := 0
+		for _, line := range strings.Split(string(data), "\n") {
+			fields := strings.Fields(line)
+			n := len(fields)
+			if n < 6 || fields[0] == "all" || !strings.HasSuffix(fields[n-1], "%") || !strings.HasSuffix(fields[n-4], "%") {
+				continue
+			}
+			value, err := strconv.ParseFloat(strings.TrimSuffix(fields[n-4], "%"), 64)
+			if err != nil {
+				t.Fatalf("%s: %q: %v", file, line, err)
+			}
+			lines++
+			if value <= rate {
+				continue
+			}
+			for i, field := range fields {
+				if count, err := strconv.Atoi(field); err == nil {
+					rate, tasks, name = value, count, strings.Join(fields[:i], " ")
+					break
+				}
+			}
+		}
+		if lines == 0 {
+			t.Fatalf("%s: no line with a rate", file)
+		}
+	}
+	return rate, tasks, name
 }
 
 // percentRange writes a range of two percentages with no decimal place.
@@ -532,5 +664,51 @@ func TestReadmeInputExample(t *testing.T) {
 	}
 	if !found {
 		t.Error("README.md has no example of a plain file")
+	}
+}
+
+var badgeAddress = regexp.MustCompile(`\(([^()]+)\)`)
+
+// The badges at the start of the README name this module, a workflow that exists,
+// and files that exist. An outside service draws each badge, so this test cannot see
+// what a badge shows.
+func TestReadmeBadges(t *testing.T) {
+	data, err := os.ReadFile("go.mod")
+	if err != nil {
+		t.Fatal(err)
+	}
+	module := strings.Fields(string(data))[1]
+	repository := strings.TrimPrefix(module, "github.com/")
+	readme, err := os.ReadFile("README.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	badges := 0
+	for i, line := range strings.Split(string(readme), "\n") {
+		if !strings.HasPrefix(line, "[![") {
+			continue
+		}
+		badges++
+		for _, m := range badgeAddress.FindAllStringSubmatch(line, -1) {
+			address := m[1]
+			if !strings.HasPrefix(address, "https://") {
+				if _, err := os.Stat(address); err != nil {
+					t.Errorf("README.md, line %d: the badge links to the file %q, which does not exist", i+1, address)
+				}
+				continue
+			}
+			if !strings.Contains(address, repository) {
+				t.Errorf("README.md, line %d: the address %q of a badge does not name the module %s of go.mod", i+1, address, module)
+			}
+			if _, name, ok := strings.Cut(address, "/actions/workflows/"); ok {
+				name, _, _ = strings.Cut(name, "/")
+				if _, err := os.Stat(".github/workflows/" + name); err != nil {
+					t.Errorf("README.md, line %d: the badge names the workflow %q, which does not exist", i+1, name)
+				}
+			}
+		}
+	}
+	if badges == 0 {
+		t.Error("README.md has no badge")
 	}
 }
