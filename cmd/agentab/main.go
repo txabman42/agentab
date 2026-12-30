@@ -59,7 +59,7 @@ const compareUsage = "Usage: agentab compare --baseline FILE... --candidate FILE
 
 // programError is the message for an error of the program: the fault, and the
 // place in the code where it occurred.
-const programError = `agentab: an error of the program: %v
+const programError = `agentab: an error of the program: %s
 This is a fault of agentab. It is not a fault of your input. There is no report and no verdict.
 Please report it at https://github.com/txabman42/agentab/issues with the command and the text below.
 
@@ -76,7 +76,9 @@ func run(args []string, stdout, stderr io.Writer) (code int) {
 	// program, and 2 is the code of "not known" (docs/adr/0023-an-error-of-the-program.md).
 	defer func() {
 		if fault := recover(); fault != nil {
-			_, _ = fmt.Fprintf(stderr, programError, fault, debug.Stack())
+			// The text of a fault can have text from a file in it, so it is made
+			// printable. The stack has no text from a file.
+			_, _ = fmt.Fprintf(stderr, programError, report.Printable(fmt.Sprint(fault)), debug.Stack())
 			code = exitError
 		}
 	}()

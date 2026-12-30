@@ -89,6 +89,27 @@ type brokenWriter struct{}
 
 func (brokenWriter) Write([]byte) (int, error) { panic("the test broke the output") }
 
+// controlWriter is an output with a fault whose text has control characters, as a text
+// from a file can have.
+type controlWriter struct{}
+
+func (controlWriter) Write([]byte) (int, error) { panic("a fault with \x1b[2J in its text") }
+
+// The text of a fault is made printable, as each text from a file is, so that it
+// cannot send control characters to a terminal.
+func TestAnErrorOfTheProgramIsPrintable(t *testing.T) {
+	var stderr bytes.Buffer
+	if code := run([]string{"version"}, controlWriter{}, &stderr); code != exitError {
+		t.Errorf("exit code = %d, want %d", code, exitError)
+	}
+	if strings.ContainsRune(stderr.String(), '\x1b') {
+		t.Errorf("stderr = %q, want no control character", stderr.String())
+	}
+	if want := `agentab: an error of the program: a fault with \x1b[2J in its text`; !strings.Contains(stderr.String(), want) {
+		t.Errorf("stderr = %q, want it to contain %q", stderr.String(), want)
+	}
+}
+
 // An error of the program must not look like a verdict. Without a recover, Go ends the
 // program with exit code 2 after a panic, and 2 is the code of "not known"
 // (docs/adr/0023-an-error-of-the-program.md).

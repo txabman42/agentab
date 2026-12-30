@@ -23,6 +23,8 @@ A review found one such input: a task with about two million runs stopped the co
    <the place in the code where the fault occurred>
    ```
 
+   The text of the fault is made printable before it is shown, as each text from a file is. No fault of the code has text from a file in it today. This rule makes that true for a fault that a later change adds.
+
 3. **The exit code 3 stays one code for all errors:** wrong usage, input that cannot be read, input that is not a comparison, and an error of the program. A program that reads the exit code must do the same thing for each of them: stop, and give the message to a person. The message says which one it is.
 
 ## Limits
