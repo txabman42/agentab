@@ -37,7 +37,7 @@ git tag -a v0.1.0 -m "agentab v0.1.0"
 git push origin v0.1.0
 ```
 
-The tag starts the workflow `.github/workflows/release.yml`. It runs the linter, the tests, the test of the CI example, and the test of the release script. Then it runs `sh scripts/release.sh v0.1.0 dist` and makes a **draft** release with the four archives and `checksums.txt`.
+The tag starts the workflow `.github/workflows/release.yml`. It runs the linter, the tests, the tests of the two examples, and the test of the release script. Then it runs `sh scripts/release.sh v0.1.0 dist` and makes a **draft** release with the four archives and `checksums.txt`.
 
 **The push of the tag makes the module public.** From that moment, `go install github.com/txabman42/agentab/cmd/agentab@v0.1.0` gives this version, and `@latest` gives it also. The Go module proxy can keep the version, and the checksum database of Go keeps its checksum. A tag that moves after that gives a checksum error to a user. So:
 

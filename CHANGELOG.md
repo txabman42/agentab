@@ -2,7 +2,7 @@
 
 This file has each change that a user can see. The text output and the JSON fields can change before version 1.0. Such a change is in this file under "Changed", and a decision record in [`docs/adr/`](docs/adr/) gives the reason.
 
-## 0.1.0 (not released)
+## 0.1.0 (2026-12-31)
 
 The first release.
 
