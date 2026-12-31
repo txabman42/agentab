@@ -52,4 +52,4 @@ agentab was built in steps, and the records name them. These words are not about
 | [0025](0025-the-readme-is-tested.md) | The README is tested against recorded outputs (accepted) |
 | [0026](0026-the-release.md) | The release is a script and a draft (accepted) |
 | [0027](0027-the-readme-is-short.md) | The README is short, and three pages have its details (accepted for the short README, the rest is proposed) |
-| [0028](0028-the-way-to-the-first-verdict.md) | The way to the first verdict: an example that makes result files (proposed) |
+| [0028](0028-the-way-to-the-first-verdict.md) | The way to the first verdict: an example that makes result files (accepted) |

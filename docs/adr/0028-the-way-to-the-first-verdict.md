@@ -1,6 +1,6 @@
 # ADR 0028: The way to the first verdict
 
-Status: proposed. The owner asked for the change (2026-12-30) and left the form to the builder. The form is a proposal until the owner accepts it.
+Status: accepted (2026-12-31). The owner asked for the change (2026-12-30), left the form to the builder, and accepted the record. The command that runs an eval ("Not decided", below) has no answer yet.
 
 ## Context
 
